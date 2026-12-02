@@ -151,6 +151,19 @@ details.card{margin-top:16px}summary{cursor:pointer;font-weight:600;min-height:2
 .logo img{transform:translateX(-50%)}
 @media(max-width:600px){.perch>.dino-g{height:66px;top:-54px}.dino-c{height:92px}}
 @media(prefers-reduced-motion:reduce){.dino-g,.dino-c,.logo img{animation:none}}
+.mwrap{position:relative;order:2}.burger{width:44px;height:44px;padding:0;background:#2a2e32;border:1px solid #3a3f44;display:grid;align-content:center;justify-items:center;gap:5px;position:relative}.burger i{display:block;width:20px;height:2px;background:#f1efea;border-radius:2px}
+.mdot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:var(--acc);border:2px solid #2a2e32}
+.menu{position:absolute;right:0;top:52px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.25);min-width:230px;z-index:20;overflow:hidden}
+.menu a,.menu button{display:block;width:100%;text-align:left;padding:13px 16px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);text-decoration:none;font:600 16px Barlow,sans-serif;min-height:48px}.menu a:hover,.menu button:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.menu a.on{color:var(--acc)}.mhead{padding:12px 16px}.mhead small{display:block;color:var(--mute);font-size:13px}
+.set{max-width:760px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.tgl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.tgl small{display:block;color:var(--mute);font-size:13px}
+.sw{position:relative;width:52px;height:30px;flex:none}.sw input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;min-height:0}.sw span{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s;pointer-events:none}.sw span::after{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}.sw input:checked+span{background:var(--acc)}.sw input:checked+span::after{left:25px}.sw input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}.sw input:disabled+span{opacity:.45}
+.pstat{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}.pstat .dotc{width:10px;height:10px;border-radius:50%;background:var(--mute)}.pstat .dotc.ok{background:#2e9a4a}
+@media(max-width:600px){.tabs{order:3;flex-basis:100%}.g2{grid-template-columns:1fr}}
+.psbig{background:var(--card);border:2px solid var(--acc);border-radius:16px;padding:12px 14px}.pbig{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0}
+.pbig .pl{font:700 clamp(30px,8vw,40px)/1 "Barlow Condensed",sans-serif;padding:8px 16px 8px 10px;border:2px solid var(--line);gap:10px;background:var(--bg)}.pbig .pl i{width:30px;height:30px;border-width:2px}
+.psum{font:700 22px "Barlow Condensed",sans-serif}.rtot{font-size:17px;color:var(--mute)}.rtot b{color:var(--ink);font-size:22px}
 @media(max-width:760px){.calc,.two{grid-template-columns:1fr}.cin{border-right:0;border-bottom:1px solid var(--line)}.exHead{grid-template-columns:88px 1fr}.exImg{width:88px}}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}}
 </style>
@@ -193,8 +206,10 @@ details.card{margin-top:16px}summary{cursor:pointer;font-weight:600;min-height:2
 <div id="app" hidden>
 <header class="top"><div class="wrap">
   <div class="brand"><span id="logo" class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#d22f27"/><circle cx="17" cy="17" r="9" fill="none" stroke="#15171a" stroke-width="2" opacity=".5"/><circle cx="17" cy="17" r="3.5" fill="#f1efea"/></svg></span><h1>Kraftraum</h1></div>
-  <nav class="tabs"><a href="#" id="tList">Übungen</a><a href="#plaene" id="tPlans">Pläne</a><a href="#team" id="tTeam">Team</a><a href="#zugaenge" id="tUsers" hidden>Zugänge</a></nav>
-  <div class="acct"><button class="me" id="meName" aria-label="Mein Konto"></button><button id="logout">Abmelden</button></div>
+  <nav class="tabs"><a href="#" id="tList">Übungen</a><a href="#plaene" id="tPlans">Pläne</a><a href="#team" id="tTeam">Team</a></nav>
+  <div class="mwrap"><button class="burger" id="burger" aria-label="Menü" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i><b class="mdot" id="mDot" hidden></b></button>
+    <div class="menu" id="menu" hidden><div class="mhead"><b id="meName"></b><small id="meRole"></small></div>
+      <a href="#zugaenge" id="tUsers" hidden>Zugänge</a><a href="#einstellungen" id="tSet">Einstellungen</a><button id="logout">Abmelden</button></div></div>
 </div></header>
 <main>
 <section id="vList" class="band"><div class="wrap">
@@ -269,6 +284,17 @@ details.card{margin-top:16px}summary{cursor:pointer;font-weight:600;min-height:2
   </form>
 </div></section>
 
+<section id="vSet" class="band" hidden><div class="wrap set">
+  <h2 style="margin-bottom:14px">Einstellungen</h2>
+  <div class="card"><h3>Konto</h3><p class="note" id="sRole" style="margin-top:0"></p>
+    <form id="accF"><div class="g2"><div><label for="aFirst">Vorname</label><input id="aFirst" required maxlength="40"></div><div><label for="aLast">Nachname</label><input id="aLast" required maxlength="40"></div>
+    <div><label for="aPhone">Telefon (optional)</label><input id="aPhone" type="tel" maxlength="30"></div><div><label for="aUser">Benutzername (zum Anmelden)</label><input id="aUser" required minlength="3" maxlength="30" autocapitalize="none"></div></div>
+    <p class="note" id="aMail"></p><p class="err" id="accE"></p><button class="pri">Konto speichern</button></form>
+    <form id="pwF" style="margin-top:22px;border-top:1px solid var(--line);padding-top:4px"><label for="aPw">Neues Passwort (mind. 6 Zeichen)</label><div class="row" style="margin:0"><input id="aPw" type="password" autocomplete="new-password" minlength="6" required><button>Passwort ändern</button></div><p class="err" id="pwE"></p></form></div>
+  <div class="card" style="margin-top:16px"><h3>Push-Benachrichtigungen</h3><div id="pushBox"><p class="note">Lade …</p></div></div>
+  <div class="card" style="margin-top:16px"><h3>Training</h3><label class="chk" style="margin-top:0"><input type="checkbox" id="sTimer"><span><b>Pausen-Timer im Training</b><br><small>Zählt nach jedem Satz die Pause herunter (lässt sich im Training auch oben umschalten).</small></span></label></div>
+  <div class="card" style="margin-top:16px"><h3>App</h3><p class="note" style="margin-top:0" id="sApp"></p><button id="sInstall">Auf den Home-Bildschirm</button></div>
+</div></section>
 <section id="vTeam" class="band" hidden><div class="wrap">
   <h2 style="margin-bottom:14px">Team-Übersicht</h2><p class="note">Aktuelle Max-Kraft jeder Person pro Übung.</p>
   <div class="scroll card" id="teamTab"></div>
@@ -331,7 +357,7 @@ try{const p=+localStorage.getItem('kr_pct');if(p>=30&&p<=110)S.pct=p}catch(e){}
 const ents=(u,x)=>(((S.maxes[u]||{})[x])||[]);
 const exById=id=>S.ex.find(e=>e.id===id);
 const nameOf=u=>{const p=S.people[u];return p?(p.first_name+' '+p.last_name).trim():'Ehemaliges Mitglied'};
-const imgSrc=e=>e.image_path&&/^[a-z0-9-]+\.jpg$/.test(e.image_path)?S.sb.storage.from('uebungen').getPublicUrl(e.image_path).data.publicUrl:'';
+const imgSrc=e=>!e.image_path||!/^[a-z0-9-]+\.jpg$/.test(e.image_path)?'':e.image_path.startsWith('vorlage-')?'vorlagen/'+e.image_path:S.sb.storage.from('uebungen').getPublicUrl(e.image_path).data.publicUrl;
 const thumb=e=>{const s=imgSrc(e);return s?`<img src="${esc(s)}" alt="" loading="lazy">`:`<span class="ph">${esc((e.name||'?').trim().charAt(0).toUpperCase())}</span>`};
 
 function toast(msg,btn,fn){$('#tMsg').textContent=msg;const b=$('#tBtn');b.hidden=!btn;b.textContent=btn||'';b.onclick=()=>{fn&&fn();$('#toast').hidden=true};$('#toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').hidden=true,btn?7000:4000)}
@@ -434,31 +460,71 @@ $('#vUsers').addEventListener('click',e=>{const b=e.target.closest('button');if(
   if(D.reset){const p=S.people[D.reset];if(p)confirmSheet('Passwort-Link senden',`${nameOf(p.id)} bekommt eine E-Mail an ${p.email}, um ein neues Passwort festzulegen.`,'Ja, senden',async()=>{const{error}=await S.sb.auth.resetPasswordForEmail(p.email,{redirectTo:location.origin+location.pathname});if(error)return error.message;toast('E-Mail zum Zurücksetzen wurde verschickt.')});return}
   if(D.rm){const p=S.people[D.rm];if(p)confirmSheet(D.rj?'Registrierung ablehnen':'Zugang entfernen',`${nameOf(p.id)} ${D.rj?'wird abgelehnt':'wird entfernt'}. Das Konto und alle Max-Werte werden gelöscht.`,D.rj?'Ja, ablehnen':'Ja, entfernen',async()=>{const{error}=await S.sb.rpc('remove_user',{p_id:p.id});if(error)return error.message;toast(D.rj?'Registrierung abgelehnt.':'Zugang entfernt.');await loadAll()})}});
 
-// Mein Konto
-function accountSheet(){const m=S.me;openSheet(`<h3>Mein Konto</h3><p class="note" style="margin:0">${esc(roleOf(m))} · Rechte: ${esc(rightsTxt(m))}</p>
-  <form id="accF"><label for="aFirst">Vorname</label><input id="aFirst" required maxlength="40" value="${esc(m.first_name)}"><label for="aLast">Nachname</label><input id="aLast" required maxlength="40" value="${esc(m.last_name)}">
-  <label for="aPhone">Telefon</label><input id="aPhone" type="tel" maxlength="30" value="${esc(m.phone||'')}"><label for="aUser">Benutzername</label><input id="aUser" required minlength="3" maxlength="30" autocapitalize="none" value="${esc(m.username)}">
-  <p class="note">E-Mail: ${esc(m.email)} (für „Passwort vergessen“)</p><p class="err" id="accE"></p><div class="act"><button type="button" data-close>Schließen</button><button class="pri">Speichern</button></div></form>
-  <form id="pwF" style="margin-top:18px;border-top:1px solid var(--line);padding-top:6px"><label for="aPw">Neues Passwort (mind. 6 Zeichen)</label><input id="aPw" type="password" autocomplete="new-password" minlength="6" required><p class="err" id="pwE"></p><div class="act"><button>Passwort ändern</button></div></form>`);
-  $('#accF').onsubmit=async ev=>{ev.preventDefault();const u=$('#aUser').value.trim();if(!/^[A-Za-z0-9äöüßÄÖÜ._ -]{3,30}$/.test(u))return $('#accE').textContent='Benutzername: 3–30 Zeichen, nur Buchstaben, Zahlen, Leerzeichen, . _ -';
-    const{error}=await S.sb.rpc('update_me',{p_first:$('#aFirst').value,p_last:$('#aLast').value,p_phone:$('#aPhone').value,p_username:u});if(error)return $('#accE').textContent=error.message;
-    closeSheet();toast('Konto gespeichert.');await loadAll()};
-  $('#pwF').onsubmit=async ev=>{ev.preventDefault();const{error}=await S.sb.auth.updateUser({password:$('#aPw').value});if(error)return $('#pwE').textContent=deErr(error.message);closeSheet();toast('Passwort geändert.')}}
-$('#meName').onclick=()=>S.me&&accountSheet();
+// Einstellungen
+function fillSettings(){const m=S.me;if(!m)return;$('#sRole').textContent=`${roleOf(m)} · Rechte: ${rightsTxt(m)}`;
+  for(const[id,v]of[['#aFirst',m.first_name],['#aLast',m.last_name],['#aPhone',m.phone||''],['#aUser',m.username]])if(document.activeElement!==$(id))$(id).value=v||'';
+  $('#aMail').textContent=`E-Mail: ${m.email} (für „Passwort vergessen“)`;$('#sTimer').checked=timerOn;
+  const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  $('#sApp').textContent=sa?'Der Kraftraum läuft gerade als App vom Home-Bildschirm.':'Du nutzt den Kraftraum gerade im Browser. Als App auf dem Home-Bildschirm öffnet er sich ohne Browserleiste.';$('#sInstall').hidden=sa;
+  renderPush()}
+$('#accF').onsubmit=async ev=>{ev.preventDefault();const u=$('#aUser').value.trim();$('#accE').textContent='';if(!/^[A-Za-z0-9äöüßÄÖÜ._ -]{3,30}$/.test(u))return $('#accE').textContent='Benutzername: 3–30 Zeichen, nur Buchstaben, Zahlen, Leerzeichen, . _ -';
+  const{error}=await S.sb.rpc('update_me',{p_first:$('#aFirst').value,p_last:$('#aLast').value,p_phone:$('#aPhone').value,p_username:u});if(error)return $('#accE').textContent=error.message;
+  toast('Konto gespeichert.');await loadAll()};
+$('#pwF').onsubmit=async ev=>{ev.preventDefault();$('#pwE').textContent='';const{error}=await S.sb.auth.updateUser({password:$('#aPw').value});if(error)return $('#pwE').textContent=deErr(error.message);$('#aPw').value='';toast('Passwort geändert.')};
+$('#sTimer').onchange=e=>{timerOn=e.target.checked;$('#rTimer').checked=timerOn;try{localStorage.setItem('kr_timer',timerOn?'1':'0')}catch(x){}};
+$('#sInstall').onclick=()=>$('#instGo').click();
+
+// Menü
+const menuOpen=o=>{$('#menu').hidden=!o;$('#burger').setAttribute('aria-expanded',o?'true':'false')};
+$('#burger').onclick=e=>{e.stopPropagation();menuOpen($('#menu').hidden)};
+document.addEventListener('click',e=>{if(!$('#menu').hidden&&!e.target.closest('#menu'))menuOpen(false)});
+$('#menu').addEventListener('click',e=>{if(e.target.closest('a'))menuOpen(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape')menuOpen(false)});
+
+// Push-Benachrichtigungen
+const P={ok:'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window,key:null,sub:null,on:false,prefs:{plans:true,timer:true},prefsOk:true};
+const b64u=x=>{const pad='='.repeat((4-x.length%4)%4),bin=atob((x+pad).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(bin,c=>c.charCodeAt(0))};
+async function pushKey(){if(P.key)return P.key;const r=await fetch(C.url+'/functions/v1/push');const j=await r.json().catch(()=>({}));if(!r.ok||!j.publicKey)throw new Error('notset');return P.key=j.publicKey}
+async function pushState(){if(P.ok){try{const reg=await navigator.serviceWorker.ready;P.sub=await reg.pushManager.getSubscription();P.on=false;
+    if(P.sub&&Notification.permission==='granted'){const r=await S.sb.rpc('has_push_sub',{p_endpoint:P.sub.endpoint});P.on=!!r.data}}catch(e){P.on=false}}
+  const r=await S.sb.from('push_prefs').select('plans,timer').eq('user_id',S.uid).maybeSingle();P.prefsOk=!r.error;if(r.data)P.prefs=r.data}
+async function renderPush(){const box=$('#pushBox');
+  const iosBrowser=(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))&&!(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches);
+  if(iosBrowser||!P.ok){box.innerHTML=iosBrowser?'<p style="margin-top:0">Auf dem iPhone/iPad funktionieren Push-Benachrichtigungen nur in der <b>App vom Home-Bildschirm</b> (ab iOS 16.4). Leg den Kraftraum zuerst auf den Home-Bildschirm, öffne ihn darüber, melde dich an und schalte Push hier ein.</p><button id="pInst">Auf den Home-Bildschirm</button>':'<p class="note" style="margin-top:0">Dieser Browser unterstützt keine Push-Benachrichtigungen.</p>';
+    if($('#pInst'))$('#pInst').onclick=()=>$('#instGo').click();return}
+  await pushState();
+  if(!P.prefsOk){box.innerHTML='<p class="note" style="margin-top:0">Für Push-Benachrichtigungen fehlt noch der Datenbank-Nachtrag <b>push.sql</b> in Supabase.</p>';return}
+  const denied=Notification.permission==='denied';
+  box.innerHTML=`<div class="pstat"><i class="dotc${P.on?' ok':''}"></i><b>${P.on?'Auf diesem Gerät eingeschaltet':'Auf diesem Gerät ausgeschaltet'}</b></div>
+  ${denied?'<p class="note">Benachrichtigungen sind für diese Seite in den Geräte-Einstellungen blockiert. Erlaube sie dort (iPhone: Einstellungen → Mitteilungen → Kraftraum) und lade die Seite neu.</p>':`<button class="${P.on?'':'pri'}" id="pTog">${P.on?'Auf diesem Gerät ausschalten':'Auf diesem Gerät einschalten'}</button>`}
+  <div style="margin-top:14px"><div class="tgl"><span><b>Neuer Trainingsplan</b><small>Wenn jemand einen neuen Plan erstellt</small></span><label class="sw"><input type="checkbox" data-pp="plans"${P.prefs.plans?' checked':''} aria-label="Neuer Trainingsplan"><span></span></label></div>
+  <div class="tgl"><span><b>Pause vorbei</b><small>Im Training, wenn der Pausen-Timer abläuft – mit nächster Übung, Satz, Wiederholungen und Scheiben pro Seite</small></span><label class="sw"><input type="checkbox" data-pp="timer"${P.prefs.timer?' checked':''} aria-label="Pause vorbei"><span></span></label></div></div>
+  ${P.on?'<button id="pTest" style="margin-top:12px">Test-Benachrichtigung senden</button>':''}<p class="err" id="pErr"></p>`;
+  const err=t=>$('#pErr').textContent=t;
+  if($('#pTog'))$('#pTog').onclick=async e=>{e.target.disabled=true;err('');
+    try{if(P.on){if(P.sub){await S.sb.rpc('delete_push_sub',{p_endpoint:P.sub.endpoint});await P.sub.unsubscribe().catch(()=>{})}toast('Push auf diesem Gerät ausgeschaltet.')}
+      else{const perm_=await Notification.requestPermission();if(perm_!=='granted'){renderPush();return err('Benachrichtigungen wurden nicht erlaubt.')}
+        let key;try{key=await pushKey()}catch(x){e.target.disabled=false;return err('Push ist in Supabase noch nicht fertig eingerichtet (Edge Function „push“ und ihre Schlüssel fehlen).')}
+        const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
+        const j=sub.toJSON(),{error}=await S.sb.rpc('save_push_sub',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});if(error)throw error;toast('Push auf diesem Gerät eingeschaltet.')}}
+    catch(x){console.error(x);err('Das hat nicht geklappt: '+(x.message||x))}renderPush()};
+  box.querySelectorAll('[data-pp]').forEach(c=>c.onchange=async()=>{P.prefs[c.dataset.pp]=c.checked;const{error}=await S.sb.from('push_prefs').upsert({user_id:S.uid,plans:!!P.prefs.plans,timer:!!P.prefs.timer});if(error){err(error.message);c.checked=!c.checked;P.prefs[c.dataset.pp]=c.checked}});
+  if($('#pTest'))$('#pTest').onclick=async e=>{e.target.disabled=true;const{error}=await S.sb.rpc('push_test');e.target.disabled=false;if(error)return err(error.message);toast('Test verschickt – kommt gleich an.')}}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='open'&&typeof e.data.url==='string'){const u=new URL(e.data.url);if(u.origin===location.origin&&u.hash)location.hash=u.hash}});
 
 function applyPerms(){if(window.instCheck)window.instCheck();const n=Object.values(S.people).filter(p=>p.status==='pending').length;
   $('#tUsers').hidden=!perm('users');$('#tUsers').textContent='Zugänge'+(n?` (${n})`:'');
   $('#addBtn').hidden=!perm('exercises');$('#editBtn').hidden=!perm('exercises');$('#maxForm').hidden=!perm('max');
-  $('#meName').textContent=S.me?S.me.first_name:'';}
+  $('#meName').textContent=S.me?S.me.first_name+' '+S.me.last_name:'';$('#meRole').textContent=S.me?roleOf(S.me):'';$('#mDot').hidden=!(perm('users')&&n>0);}
 
-function render(){applyPerms();if(S.view==='list')renderList();else if(S.view==='ex')renderEx();else if(S.view==='team')renderTeam();else if(S.view==='plans')renderPlans();else if(S.view==='plan')renderPlan();else if(S.view==='edit')renderEditMeta();else renderUsers()}
+function render(){applyPerms();if(S.view==='list')renderList();else if(S.view==='ex')renderEx();else if(S.view==='team')renderTeam();else if(S.view==='plans')renderPlans();else if(S.view==='plan')renderPlan();else if(S.view==='edit')renderEditMeta();else if(S.view==='set'){if(S.setShown!==true){S.setShown=true;fillSettings()}}else renderUsers()}
 function route(){if(!$('#run').hidden)closeRun();const h=location.hash.slice(1),m=/^u-([0-9a-f-]{36})$/.exec(h),pm=/^p-([0-9a-f-]{36})$/.exec(h),em=/^pe-([0-9a-f-]{36})$/.exec(h);
-  let v=m?'ex':pm?'plan':em||h==='p-neu'?'edit':h==='plaene'?'plans':h==='team'?'team':h==='zugaenge'&&perm('users')?'users':'list';
+  let v=m?'ex':pm?'plan':em||h==='p-neu'?'edit':h==='plaene'?'plans':h==='einstellungen'?'set':h==='team'?'team':h==='zugaenge'&&perm('users')?'users':'list';
   if(pm&&pm[1]!==S.planId){S.planId=pm[1];S.pwho=null}
   if(v==='edit'&&S.view!=='edit'){S.editReq=em?em[1]:null;startEdit(S.editReq)}
   if(m&&m[1]!==S.cur){S.cur=m[1];S.who=null;S.bar=null}
-  if(v!==S.view)window.scrollTo(0,0);S.view=v;
-  $('#vList').hidden=v!=='list';$('#vEx').hidden=v!=='ex';$('#vTeam').hidden=v!=='team';$('#vUsers').hidden=v!=='users';$('#vPlans').hidden=v!=='plans';$('#vPlan').hidden=v!=='plan';$('#vEdit').hidden=v!=='edit';
+  if(v!==S.view){window.scrollTo(0,0);S.setShown=false}S.view=v;
+  $('#vList').hidden=v!=='list';$('#vEx').hidden=v!=='ex';$('#vTeam').hidden=v!=='team';$('#vUsers').hidden=v!=='users';$('#vPlans').hidden=v!=='plans';$('#vPlan').hidden=v!=='plan';$('#vEdit').hidden=v!=='edit';$('#vSet').hidden=v!=='set';$('#tSet').classList.toggle('on',v==='set');menuOpen(false);
   $('#tPlans').classList.toggle('on',v==='plans'||v==='plan'||v==='edit');
   $('#tList').classList.toggle('on',v==='list'||v==='ex');$('#tTeam').classList.toggle('on',v==='team');$('#tUsers').classList.toggle('on',v==='users');render();if(window.rollDinos)setTimeout(rollDinos,0)}
 addEventListener('hashchange',route);
@@ -525,7 +591,7 @@ async function shrink(file){const url=URL.createObjectURL(file);const im=new Ima
   const k=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
   c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
   return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('Bild')),'image/jpeg',.82))}
-const rmImg=p=>p&&S.sb.storage.from('uebungen').remove([p]).catch(()=>{});
+const rmImg=p=>p&&!p.startsWith('vorlage-')&&S.sb.storage.from('uebungen').remove([p]).catch(()=>{});
 $('#exForm').addEventListener('submit',async ev=>{ev.preventDefault();
   const name=$('#fName').value.trim(),bar=num($('#fBar').value);if(!name){$('#fName').focus();return}
   if(!(bar>=0&&bar<100)){toast('Bitte ein gültiges Stangengewicht eingeben.');return}
@@ -700,11 +766,17 @@ async function openRun(p,start){R.p=p;R.u=S.pwho||S.uid;R.steps=buildSteps(p,sta
   $('#run').hidden=false;document.body.style.overflow='hidden';$('#rPlan').textContent=p.name;
   try{R.wl=await navigator.wakeLock.request('screen')}catch(e){R.wl=null}
   clearInterval(R.tick);R.tick=setInterval(tick,250);renderRun()}
-function closeRun(){clearInterval(R.tick);R.rest=null;R.ci=null;$('#run').hidden=true;document.body.style.overflow='';try{R.wl&&R.wl.release()}catch(e){}R.wl=null}
+function nextTxt(after){const nx=R.steps[after];if(!nx)return'';if(nx.t!=='set')return nx.t==='circ'?'Weiter mit: CoolDown – Gangplan':nx.t==='cool'?'Weiter mit: CoolDown':'Training geschafft!';
+  const it=R.p.data.items[nx.i],L=setLoad(it,nx.k,R.u),reps=/^\s*[\d\s,.-]+\s*$/.test(it.reps)?it.reps+' Wdh.':it.reps;
+  let t=`Nächster Satz: ${itemName(it)} – Satz ${nx.k+1} von ${nx.n} · ${reps}`;if(L&&L.a){t+=` · ${loadTxt(L)} kg`;if(L.bar)t+=L.a.side.length?` · pro Seite: ${sideTxt(L.a.side)} kg`:' · nur Stange'}return t}
+function tpSchedule(){if(!R.rest||!P.on||!P.prefs.timer||!S.sb)return;const sec=Math.round((R.rest.end-Date.now())/1000);if(sec<3)return;R.rest.tp=true;R.rest.cx=false;
+  S.sb.rpc('schedule_timer',{p_seconds:sec,p_title:'Pause vorbei',p_body:nextTxt(R.rest.after)}).then(r=>{if(r.error)console.warn(r.error)},()=>{})}
+function tpCancel(){if(R.rest&&R.rest.tp&&!R.rest.cx){R.rest.cx=true;S.sb.rpc('cancel_timer').then(()=>{},()=>{})}}
+function closeRun(){clearInterval(R.tick);if(R.rest)tpCancel();R.rest=null;R.ci=null;$('#run').hidden=true;document.body.style.overflow='';try{R.wl&&R.wl.release()}catch(e){}R.wl=null}
 function beep(n=1){try{R.ac=R.ac||new (window.AudioContext||window.webkitAudioContext)();for(let k=0;k<n;k++){const o=R.ac.createOscillator(),g=R.ac.createGain();o.frequency.value=880;o.connect(g);g.connect(R.ac.destination);const t=R.ac.currentTime+k*.25;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.start(t);o.stop(t+.21)}}catch(e){}try{navigator.vibrate&&navigator.vibrate(n>1?[200,100,200]:200)}catch(e){}}
 const mmss=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function tick(){const now=Date.now();
-  if(R.rest){const left=(R.rest.end-now)/1000;const n=$('#tNum');if(left<=0){beep(2);R.i=R.rest.after;R.rest=null;renderRun();return}
+  if(R.rest){const left=(R.rest.end-now)/1000;const n=$('#tNum');if(left<=2.5&&!document.hidden)tpCancel();if(left<=0){beep(2);R.i=R.rest.after;R.rest=null;renderRun();return}
     if(n){n.textContent=mmss(left);$('#tRing').style.setProperty('--p',(left/R.rest.total*100)+'%')}if(left<=3.2&&left>3&&!R.rest.w){R.rest.w=1;beep()}}
   if(R.ci&&!R.ci.done){const ph=R.ci.ph[R.ci.k],left=(R.ci.end-now)/1000;if(left<=0){R.ci.k++;if(R.ci.k>=R.ci.ph.length){R.ci.done=true;beep(3)}else{R.ci.end=now+R.ci.ph[R.ci.k].s*1000;beep(R.ci.ph[R.ci.k].t==='work'?2:1)}renderRun();return}
     const n=$('#cNum');if(n){n.textContent=mmss(left);$('#tRing').style.setProperty('--p',(left/ph.s*100)+'%')}}}
@@ -716,7 +788,10 @@ function setView(st){const p=R.p,it=p.data.items[st.i],nr=numbering(p.data.items
   const ps=pctSets(it.pct,it.sets),pk=ps?ps[Math.min(st.k,ps.length-1)]:null;
   let w='';
   if(L&&L.nomax)w=`<div class="card"><b>Kein Max-Wert für ${esc(e.name)}${R.u===S.uid?'':' bei '+esc(nameOf(R.u))}.</b>${R.u===S.uid&&perm('max')?`<form class="add" id="rMax" style="margin-top:8px"><input id="rMaxIn" inputmode="decimal" placeholder="Max in kg" aria-label="Max-Kraft in kg"><button class="pri">Speichern</button></form>`:''}</div>`;
-  else if(L&&L.a)w=`<div class="rw"><span class="num">${loadTxt(L)}</span><span class="u">kg</span><span class="rk">${nf(pk[0])}${pk[1]!==pk[0]?'–'+nf(pk[1]):''} % von ${nf(L.max)} kg</span></div>${platesHtml(L)}${L.bar&&L.a.side.length?'<div class="fig" style="min-height:110px;margin:0"><svg id="runSvg" aria-hidden="true"></svg></div>':''}`;
+  else if(L&&L.a){const pc=`${nf(pk[0])}${pk[1]!==pk[0]?'–'+nf(pk[1]):''} % von ${nf(L.max)} kg`,sd=L.a.side,sum=sd.reduce((a,x)=>a+x,0);
+    if(!L.bar)w=`<div class="rw"><span class="num">${loadTxt(L)}</span><span class="u">kg</span><span class="rk">${pc}</span></div><div class="note">Gesamtgewicht (ohne Stange)</div>`;
+    else w=`<div class="psbig"><div class="rk">Pro Seite auflegen</div>${sd.length?`<div class="pbig">${group(sd).map(([q,n])=>`<span class="pl"><i style="background:${PC[q]}"></i>${n>1?n+' × ':''}${nf(q)}</span>`).join('')}</div><div class="psum">= ${nf(sum)} kg je Seite${L.b?` <span class="note">(bis ${loadTxt(L)} kg gesamt)</span>`:''}</div>`:'<div class="pbig"><span class="pl">Nur die Stange</span></div>'}</div>
+    <div class="rtot">Gesamt <b>${loadTxt(L)} kg</b> · ${pc} · Stange ${nf(L.bar)} kg</div>${sd.length?'<div class="fig" style="min-height:96px;margin:0"><svg id="runSvg" aria-hidden="true"></svg></div>':''}`}
   else if(pk)w=`<div class="rr">${nf(pk[0])}${pk[1]!==pk[0]?'–'+nf(pk[1]):''} %</div>`;
   return`<div class="rk">Übung ${pos} von ${exNo.length} · ${esc(nr[st.i])}.</div><div class="rn">${esc(itemName(it))}</div>
   <div class="rset" aria-label="Satz ${st.k+1} von ${st.n}">${Array.from({length:st.n},(_,k)=>`<i class="${k<st.k?'d':k===st.k?'c':''}"></i>`).join('')}</div>
@@ -728,9 +803,9 @@ function renderRun(){const st=R.steps[R.i],m=$('#rMain'),tot=R.steps.length-1,li
   $('#rBarFill').style.width=(R.i/Math.max(1,tot)*100)+'%';const sets=R.steps.filter(x=>x.t==='set'),done=R.steps.slice(0,R.rest?R.rest.after:R.i).filter(x=>x.t==='set').length;
   $('#rProg').textContent=`${done} von ${sets.length} Sätzen · Gewichte für ${R.u===S.uid?'mich':nameOf(R.u)}`;
   $('#rNext').textContent=nextLabel();$('#rPrev').disabled=R.i===0&&!R.rest;
-  if(R.rest){const nx=R.steps[R.rest.after];let nt='';if(nx&&nx.t==='set'){const it=R.p.data.items[nx.i],L=setLoad(it,nx.k,R.u);nt=`${esc(itemName(it))} – Satz ${nx.k+1} von ${nx.n}${L&&L.a?' – '+loadTxt(L)+' kg':''}`}else if(nx)nt=nx.t==='circ'?'CoolDown – Gangplan':nx.t==='cool'?'CoolDown':'Fertig';
+  if(R.rest){const nx=R.steps[R.rest.after];let nt='';if(nx&&nx.t==='set'){const it=R.p.data.items[nx.i],L=setLoad(it,nx.k,R.u);nt=`${esc(itemName(it))} – Satz ${nx.k+1} von ${nx.n}${L&&L.a?' – '+loadTxt(L)+' kg':''}${L&&L.a&&L.bar&&L.a.side.length?'<br><span style="font-size:26px;color:var(--acc)">pro Seite: '+esc(sideTxt(L.a.side))+' kg</span>':''}`}else if(nx)nt=nx.t==='circ'?'CoolDown – Gangplan':nx.t==='cool'?'CoolDown':'Fertig';
     m.innerHTML=`<div class="timer"><div class="rk">Pause</div><div class="ring" id="tRing"><div><span class="num" id="tNum">${mmss((R.rest.end-Date.now())/1000)}</span></div></div><div class="tb"><button id="tMinus">− 15 s</button><button id="tPlus">+ 15 s</button></div><div><div class="rk">Als Nächstes</div><b style="font-size:20px">${nt}</b></div>${R.rest.dino?`<img src="dinos/${R.rest.dino}.webp" class="dino dino-run" alt="">`:''}</div>`;
-    $('#tPlus').onclick=()=>{R.rest.end+=15000;R.rest.total+=15};$('#tMinus').onclick=()=>{R.rest.end-=15000};return}
+    $('#tPlus').onclick=()=>{R.rest.end+=15000;R.rest.total+=15;tpSchedule()};$('#tMinus').onclick=()=>{R.rest.end-=15000;if(R.rest.end-Date.now()>3000)tpSchedule();else tpCancel()};return}
   if(st.t==='warm')m.innerHTML=`<div class="rk">Zuerst</div><div class="rn">WarmUp</div><ul class="hist">${lines(R.p.data.warmup).map(x=>`<li style="font-size:18px">${esc(x)}</li>`).join('')}</ul>`;
   else if(st.t==='set'){m.innerHTML=setView(st);if(R.ro)R.ro.disconnect();const sv=$('#runSvg');if(sv){const L=setLoad(R.p.data.items[st.i],st.k,R.u);R.ro=new ResizeObserver(()=>barSvg(sv,L.a.side));R.ro.observe(sv)}
     const f=$('#rMax');if(f)f.onsubmit=async ev=>{ev.preventDefault();const kg=num($('#rMaxIn').value);if(!(kg>0&&kg<1000))return toast('Bitte ein gültiges Gewicht eingeben.');const it=R.p.data.items[st.i];const{error}=await S.sb.from('maxes').insert({exercise_id:it.ex,kg:Math.round(kg*100)/100});if(error)return fail(error);await loadAll();renderRun()}}
@@ -743,20 +818,20 @@ function renderRun(){const st=R.steps[R.i],m=$('#rMain'),tot=R.steps.length-1,li
   else if(st.t==='cool')m.innerHTML=`<div class="rk">Zum Schluss</div><div class="rn">CoolDown</div><ul class="hist">${lines(R.p.data.cooldown).map(x=>`<li style="font-size:18px">${esc(x)}</li>`).join('')}</ul>`;
   else m.innerHTML=`<div class="timer"><img src="dinos/${pick(['posen','daumen','trinken'])}.webp" class="dino" alt="" style="height:min(34vh,260px)"><div class="rn">Training geschafft!</div><div class="rr">${sets.length} Sätze aus „${esc(R.p.name)}“</div></div>`}
 $('#rNext').onclick=()=>{try{R.ac=R.ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
-  if(R.rest){R.i=R.rest.after;R.rest=null;renderRun();return}
+  if(R.rest){tpCancel();R.i=R.rest.after;R.rest=null;renderRun();return}
   const st=R.steps[R.i];if(!st)return;if(st.t==='done'){closeRun();return}
   if(st.t==='circ'&&R.ci&&!R.ci.done)R.ci=null;
   const nx=R.i+1,ns=R.steps[nx];
-  if(st.t==='set'&&timerOn&&ns&&ns.t!=='done'){const s=restSec(R.p.data.items[st.i].rest);if(s>0){R.rest={end:Date.now()+s*1000,total:s,after:nx,dino:Math.random()<.5?pick(['trinken','trinken','daumen','scheibe']):null};renderRun();return}}
+  if(st.t==='set'&&timerOn&&ns&&ns.t!=='done'){const s=restSec(R.p.data.items[st.i].rest);if(s>0){R.rest={end:Date.now()+s*1000,total:s,after:nx,dino:Math.random()<.5?pick(['trinken','trinken','daumen','scheibe']):null};tpSchedule();renderRun();return}}
   R.i=Math.min(nx,R.steps.length-1);renderRun();$('#rMain').scrollTop=0};
-$('#rPrev').onclick=()=>{if(R.rest){R.rest=null;renderRun();return}R.ci=null;R.i=Math.max(0,R.i-1);renderRun()};
+$('#rPrev').onclick=()=>{if(R.rest){tpCancel();R.rest=null;renderRun();return}R.ci=null;R.i=Math.max(0,R.i-1);renderRun()};
 $('#rClose').onclick=()=>{if(R.steps[R.i]&&R.steps[R.i].t==='done')return closeRun();confirmSheet('Training beenden?','Dein Fortschritt in diesem Durchgang wird nicht gespeichert.','Ja, beenden',async()=>{closeRun()})};
 $('#rList').onclick=()=>{const it=R.p.data.items,nr=numbering(it),seen=new Set(),rows=[];
   R.steps.forEach((s,idx)=>{const key=s.t==='set'?'s'+s.i:s.t;if(seen.has(key)||s.t==='done')return;seen.add(key);
     const cur=R.steps[R.i]&&(R.steps[R.i].t==='set'?'s'+R.steps[R.i].i:R.steps[R.i].t)===key;
     rows.push(`<button data-j="${idx}" class="${cur?'cur':''}"><span>${s.t==='set'?`${esc(nr[s.i])}. <b>${esc(itemName(it[s.i]))}</b>`:`<b>${s.t==='warm'?'WarmUp':s.t==='circ'?'CoolDown – Gangplan':'CoolDown'}</b>`}</span><span class="note">${s.t==='set'?esc(it[s.i].sets)+' × '+esc(it[s.i].reps):''}</span></button>`)});
   openSheet(`<h3>Übersicht – springen zu</h3><div class="olist">${rows.join('')}</div><div class="act"><button type="button" data-close>Schließen</button></div>`);
-  $('#sheet').querySelector('.olist').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;R.rest=null;R.ci=null;R.i=+b.dataset.j;closeSheet();renderRun()}};
+  $('#sheet').querySelector('.olist').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;if(R.rest)tpCancel();R.rest=null;R.ci=null;R.i=+b.dataset.j;closeSheet();renderRun()}};
 document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&!$('#run').hidden&&!R.wl){try{R.wl=await navigator.wakeLock.request('screen')}catch(e){}}});
 
 
@@ -845,6 +920,7 @@ async function enter(){const{data:{session}}=await S.sb.auth.getSession();if(!se
   S.me=me;if(me.status!=='active'){showAuth('pend');return}
   $('#auth').hidden=true;$('#app').hidden=false;
   route();
+  pushState().catch(()=>{});
   try{await loadAll()}catch(e){console.error(e);$('#status').textContent='Daten konnten nicht geladen werden. Ist das Supabase-Projekt pausiert?'}
   if(!chan){chan=S.sb.channel('kraftraum');for(const t of['exercises','maxes','settings','profiles','plans'])chan.on('postgres_changes',{event:'*',schema:'public',table:t},reload);chan.subscribe()}
 }
