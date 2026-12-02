@@ -193,6 +193,7 @@ a.brand{color:inherit;text-decoration:none}
 .ci{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}.ci select,.ci input{width:100%}.ci>input{grid-column:1/2}
 #printArea{display:none}@keyframes spin{to{transform:rotate(360deg)}}
 @media print{@page{size:A4;margin:10mm}html{zoom:1!important}body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block}body.printing{background:#fff}#printArea .pdfdoc{width:auto;padding:0}}
+.rsatz{color:var(--mute);font-size:16px;font-weight:500;margin-top:2px}.rwdh{font:700 clamp(40px,11vw,60px)/1 "Barlow Condensed",sans-serif;color:var(--ink)}
 .lastx{display:inline-flex;align-items:baseline;gap:6px;flex-wrap:wrap;background:color-mix(in srgb,var(--acc) 9%,var(--card));border:1px dashed var(--acc);border-radius:10px;padding:5px 10px;font-size:15px;align-self:flex-start}.lastx b{font:700 20px "Barlow Condensed",sans-serif}
 .adj1{display:flex;align-items:center;gap:6px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px}.adj1 button{min-height:44px;padding:0 4px;font-size:15px;flex:1 1 0;min-width:0}
 .adj1 button[data-kg^="-"]{background:color-mix(in srgb,#d22f27 22%,var(--card));border:2px solid #d22f27;color:light-dark(#b3241d,#ffa39c);font-weight:700}
@@ -894,7 +895,7 @@ function setView(st){const p=R.p,it=p.data.items[st.i],nr=numbering(p.data.items
   const adj=lg&&e&&!isStabi(e)?`<div class="adj1"><button type="button" data-kg="-5" aria-label="5 kg weniger">−5</button><button type="button" data-kg="-2.5" aria-label="2,5 kg weniger">−2,5</button><label class="kgw"><input id="rKg" inputmode="decimal" value="${E.kg!=null?esc(nfIn(E.kg)):''}" placeholder="kg" aria-label="Gewicht in kg gesamt"><span>kg</span></label><button type="button" data-kg="2.5" aria-label="2,5 kg mehr">+2,5</button><button type="button" data-kg="5" aria-label="5 kg mehr">+5</button></div>`:'';
   return`<div class="rk">Übung ${pos} von ${exNo.length} · ${esc(nr[st.i])}.</div><div class="rn">${esc(itemName(it))}</div>
   <div class="rset" aria-label="Satz ${st.k+1} von ${st.n}">${Array.from({length:st.n},(_,k)=>`<i class="${k<st.k?'d':k===st.k?'c':''}"></i>`).join('')}</div>
-  <div class="rr">Satz ${st.k+1} von ${st.n} · ${esc(it.reps)}${/^\s*[\d\s,.-]+\s*$/.test(it.reps)?' Wdh.':''}</div>${lastHtml}${w}${adj}
+  <div class="rsatz">Satz ${st.k+1} von ${st.n}</div><div class="rwdh">${esc(it.reps)}${/^\s*[\d\s,.-]+\s*$/.test(it.reps)?' Wdh.':''}</div>${lastHtml}${w}${adj}
   ${it.note?`<div class="note" style="font-size:16px">${esc(it.note)}</div>`:''}${img?`<img class="rimg" src="${esc(img)}" alt="">`:''}
   ${it.rest?`<div class="note">Pause danach: ${esc(it.rest)}${timerOn?'':' (Timer aus)'}</div>`:''}`}
 function nextLabel(){const st=R.steps[R.i];if(R.rest)return'Pause überspringen →';if(!st)return'';return st.t==='set'?'Satz geschafft ✓':st.t==='warm'?"Los geht's →":st.t==='cool'?'Training beenden ✓':st.t==='done'?'Schließen':'Weiter →'}
