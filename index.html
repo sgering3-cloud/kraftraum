@@ -446,7 +446,7 @@ function accountSheet(){const m=S.me;openSheet(`<h3>Mein Konto</h3><p class="not
   $('#pwF').onsubmit=async ev=>{ev.preventDefault();const{error}=await S.sb.auth.updateUser({password:$('#aPw').value});if(error)return $('#pwE').textContent=deErr(error.message);closeSheet();toast('Passwort geändert.')}}
 $('#meName').onclick=()=>S.me&&accountSheet();
 
-function applyPerms(){const n=Object.values(S.people).filter(p=>p.status==='pending').length;
+function applyPerms(){if(window.instCheck)window.instCheck();const n=Object.values(S.people).filter(p=>p.status==='pending').length;
   $('#tUsers').hidden=!perm('users');$('#tUsers').textContent='Zugänge'+(n?` (${n})`:'');
   $('#addBtn').hidden=!perm('exercises');$('#editBtn').hidden=!perm('exercises');$('#maxForm').hidden=!perm('max');
   $('#meName').textContent=S.me?S.me.first_name:'';}
@@ -764,13 +764,18 @@ document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&!$('
 {const standalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
   const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/.test(ua),mac=/Macintosh/.test(ua)&&!ios;
   const safari=/Safari/.test(ua)&&!/Chrome|CriOS|FxiOS|EdgiOS|OPiOS|Edg\//.test(ua),iosOther=ios&&/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
-  let prompt=null;
-  const show=()=>{if(!standalone())$('#inst').hidden=false};const hide=()=>{$('#inst').hidden=true};
+  let prompt=null;const bip='onbeforeinstallprompt' in window;
+  const known=()=>{try{if(localStorage.getItem('kr_inst')==='1')return true}catch(e){}return !!(S.me&&S.me.app_installed)};
+  const markInstalled=()=>{try{localStorage.setItem('kr_inst','1')}catch(e){}if(S.sb&&S.me&&!S.me.app_installed){S.me.app_installed=true;S.sb.rpc('mark_app_installed').then(()=>{},()=>{})}};
+  // Chrome/Edge/Android: Balken nur, wenn der Browser die Installation anbietet (ist sie schon installiert, bietet er nichts an).
+  const want=()=>!standalone()&&(bip?!!prompt:!known());
+  const show=()=>{$('#inst').hidden=!want()};const hide=()=>{$('#inst').hidden=true};
+  window.instCheck=()=>{if(standalone()){hide();markInstalled()}else show()};
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e;show()});
-  addEventListener('appinstalled',()=>{prompt=null;hide();toast('Kraftraum ist jetzt auf deinem Home-Bildschirm.')});
-  matchMedia('(display-mode: standalone)').addEventListener?.('change',e=>{if(e.matches)hide()});
-  show();
+  addEventListener('appinstalled',()=>{prompt=null;markInstalled();hide();toast('Kraftraum ist jetzt auf deinem Home-Bildschirm.')});
+  matchMedia('(display-mode: standalone)').addEventListener?.('change',e=>{if(e.matches){hide();markInstalled()}});
+  window.instCheck();
   $('#instX').onclick=hide;
   const shareIcon='<svg class="ios-share" width="20" height="22" viewBox="0 0 20 22" aria-label="Teilen-Symbol"><path d="M10 1v13M5.5 5.5 10 1l4.5 4.5M6 9H3.5A1.5 1.5 0 0 0 2 10.5v9A1.5 1.5 0 0 0 3.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 16.5 9H14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function guide(){let h;
@@ -779,7 +784,8 @@ document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&!$('
     else if(android)h=`<ol class="steps"><li>Oben rechts auf das Menü <b>⋮</b> tippen.</li><li><b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b> wählen.</li><li>Mit <b>Installieren</b> bzw. <b>Hinzufügen</b> bestätigen.</li></ol>`;
     else if(mac&&safari)h=`<ol class="steps"><li>In der Menüleiste auf <b>Ablage</b> klicken.</li><li><b>„Zum Dock hinzufügen …“</b> wählen und bestätigen.</li></ol><p class="note">Dann liegt der Kraftraum als App im Dock.</p>`;
     else h=`<ol class="steps"><li>Rechts in der Adressleiste auf das <b>Installieren-Symbol</b> (Bildschirm mit Pfeil) klicken – oder im Browser-Menü <b>⋮</b> auf <b>„Kraftraum installieren“</b> bzw. <b>„App installieren“</b>.</li><li>Mit <b>Installieren</b> bestätigen.</li></ol>`;
-    openSheet(`<h3>Kraftraum auf den Home-Bildschirm</h3>${h}<div class="act"><button type="button" class="pri" data-close>Verstanden</button></div>`)}
+    openSheet(`<h3>Kraftraum auf den Home-Bildschirm</h3>${h}<p class="note">Danach den Kraftraum einmal über das neue Symbol öffnen und anmelden – dann verschwindet dieser Hinweis auch hier im Browser.</p><div class="act"><button type="button" id="instHave">Ist schon installiert</button><button type="button" class="pri" data-close>Verstanden</button></div>`);
+    $('#instHave').onclick=()=>{markInstalled();hide();closeSheet()}}
   $('#instGo').onclick=async()=>{if(prompt){prompt.prompt();const r=await prompt.userChoice.catch(()=>null);prompt=null;if(r&&r.outcome==='accepted')hide();return}guide()};
 }
 
