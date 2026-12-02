@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kraftraum</title>
+<meta name="theme-color" content="#15171a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kraftraum">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1efea,#121416);--ink:light-dark(#15171a,#eceae4);--card:light-dark(#fff,#1c1f22);--line:light-dark(#dcd8cf,#2d3135);--mute:light-dark(#6f7377,#8f959a);--acc:#d22f27;--steel:light-dark(#8d949a,#6c7379);--iron:#15171a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+.band{padding:clamp(18px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:clamp(32px,6vw,48px);text-wrap:balance}h3{font-size:22px;margin-bottom:10px}
+.top{background:var(--iron);color:#f1efea;padding:14px max(4vw,16px)}
+.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}.brand h1{font-size:28px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}.tabs a{color:#f1efea;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:600;opacity:.7}
+.tabs a.on{opacity:1;background:#2a2e32}
+.acct{display:flex;align-items:center;gap:8px;font-size:14px;opacity:.85}.acct button{min-height:36px;padding:0 12px;font-size:14px;background:#2a2e32;color:#f1efea;border-color:#3a3f44}
+button,.btn{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;padding:0 4px;min-height:36px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-weight:600;font-size:14px;color:var(--mute);margin:14px 0 6px}
+.row{display:flex;gap:10px;align-items:center;margin-bottom:18px}.row input{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
+.tile{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s}
+.tile:hover{transform:translateY(-2px)}
+.th{aspect-ratio:16/10;background:#22262a;display:grid;place-items:center;overflow:hidden}
+.th img,.exImg img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{font:700 64px "Barlow Condensed",sans-serif;color:#f1efea;opacity:.9}
+.tb{padding:12px 14px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.tb b{font-size:18px}.tb span{font-size:14px;color:var(--mute);white-space:nowrap}
+.note{color:var(--mute);font-size:14px}
+.err{color:var(--acc);font-weight:600;min-height:1.5em;margin:10px 0 0}
+.back{display:inline-block;color:var(--mute);text-decoration:none;font-weight:600;padding:8px 0;margin-bottom:8px}
+.exHead{display:grid;grid-template-columns:140px 1fr;gap:18px;align-items:center;margin-bottom:20px}
+.exImg{width:140px;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#22262a;display:grid;place-items:center}
+.exHead p{margin:8px 0;white-space:pre-wrap;max-width:68ch}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute)}
+.meta button{min-height:36px;padding:0 12px;font-size:14px}
+.calc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.cin{padding:20px;border-right:1px solid var(--line)}.cout{padding:20px;display:flex;flex-direction:column}
+.maxBig{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:10px}.maxBig .num{font-size:44px}
+.maxBig small{color:var(--mute);font-size:14px;flex-basis:100%}
+.pctRow{display:flex;justify-content:space-between;align-items:baseline}.pctRow output{font:700 28px "Barlow Condensed",sans-serif;color:var(--acc)}
+input[type=range]{accent-color:var(--acc);padding:0;border:0;background:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{min-height:40px;padding:0 10px;font-size:15px}.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.res{display:flex;align-items:baseline;gap:8px}.res .num{font-size:clamp(64px,12vw,104px);color:var(--acc)}.res span:last-child{font:700 28px "Barlow Condensed",sans-serif}
+#resNote{color:var(--mute);font-size:15px;min-height:1.5em}
+.fig{position:relative;min-height:150px;margin:10px 0}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.side{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:600}
+.pl{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.pl i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.3)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+form.add{display:flex;gap:8px}form.add input{flex:1}
+.hist,.tl{list-style:none;margin:14px 0 0;padding:0}
+.hist li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.hist li .num{font-size:22px}.hist li time{color:var(--mute);font-size:14px;margin-right:auto}
+.hist li.cur .num{font-size:34px;color:var(--acc)}.hist li.cur{border-top:0}
+.hist li.old{padding-left:22px;opacity:.5}
+.x{min-height:36px;width:36px;padding:0;border:0;background:none;color:var(--mute);font-size:20px}
+.tl li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line)}
+.tl li .num{font-size:24px;text-align:right}.tl small{grid-column:1/-1;color:var(--mute);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.on td{background:color-mix(in srgb,var(--acc) 12%,transparent);font-weight:600}
+.pt tbody tr{cursor:pointer}
+details.card{margin-top:16px}summary{cursor:pointer;font-weight:600;min-height:28px}
+.ptg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ptg button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.scroll{overflow-x:auto}
+.users li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.users li b{margin-right:auto}.users li small{color:var(--mute);flex-basis:100%;order:2}
+.users button{min-height:38px;padding:0 12px;font-size:14px}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--ink);color:var(--bg)}
+.authWrap{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:var(--iron)}
+.authCard{background:var(--card);border-radius:20px;padding:26px;width:min(420px,100%)}
+.authCard .brand{margin-bottom:6px}.authCard .brand h1{font-size:34px}
+.authCard .act{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;align-items:center}.authCard .act .pri{flex:1}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:10}
+.dlg{background:var(--card);border-radius:18px;padding:22px;width:min(520px,100%);max-height:92vh;overflow:auto}
+.dlg .act{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.dlg .act .del{margin-right:auto;color:var(--acc)}
+#prev{margin-top:10px;max-width:160px;border-radius:10px;display:block}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--iron);color:#f1efea;padding:10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:20;max-width:calc(100% - 32px)}
+#toast button{min-height:36px;background:none;color:#fff;border-color:#555}
+@media(max-width:760px){.calc,.two{grid-template-columns:1fr}.cin{border-right:0;border-bottom:1px solid var(--line)}.exHead{grid-template-columns:88px 1fr}.exImg{width:88px}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}}
+</style>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head><body>
+
+<!-- Anmeldung -->
+<div class="authWrap" id="auth" hidden><div class="authCard">
+  <div class="brand"><svg width="38" height="38" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#d22f27"/><circle cx="17" cy="17" r="9" fill="none" stroke="#15171a" stroke-width="2" opacity=".5"/><circle cx="17" cy="17" r="3.5" fill="#f1efea"/></svg><h1>Kraftraum</h1></div>
+  <p class="note" id="aHint">Melde dich an, um Übungen und Max-Kraft zu sehen.</p>
+  <form id="fLogin">
+    <label for="lEmail">E-Mail</label><input id="lEmail" type="email" autocomplete="email" required>
+    <label for="lPw">Passwort</label><input id="lPw" type="password" autocomplete="current-password" required>
+    <div class="act"><button class="pri">Anmelden</button></div>
+    <div class="act"><button type="button" class="link" data-go="reg">Registrieren</button><button type="button" class="link" data-go="forgot">Passwort vergessen?</button></div>
+  </form>
+  <form id="fReg" hidden>
+    <label for="rFirst">Vorname</label><input id="rFirst" autocomplete="given-name" required maxlength="40">
+    <label for="rLast">Nachname</label><input id="rLast" autocomplete="family-name" required maxlength="40">
+    <label for="rEmail">E-Mail</label><input id="rEmail" type="email" autocomplete="email" required>
+    <label for="rPw">Passwort (mind. 8 Zeichen)</label><input id="rPw" type="password" autocomplete="new-password" minlength="8" required>
+    <label for="rPw2">Passwort wiederholen</label><input id="rPw2" type="password" autocomplete="new-password" minlength="8" required>
+    <div class="act"><button class="pri">Registrieren</button><button type="button" class="link" data-go="login">Zur Anmeldung</button></div>
+  </form>
+  <form id="fForgot" hidden>
+    <label for="fEmail">E-Mail</label><input id="fEmail" type="email" autocomplete="email" required>
+    <div class="act"><button class="pri">Link zum Zurücksetzen senden</button><button type="button" class="link" data-go="login">Zurück</button></div>
+  </form>
+  <form id="fNewPw" hidden>
+    <label for="nPw">Neues Passwort (mind. 8 Zeichen)</label><input id="nPw" type="password" autocomplete="new-password" minlength="8" required>
+    <div class="act"><button class="pri">Passwort speichern</button></div>
+  </form>
+  <div id="pend" hidden><p><b>Dein Zugang wartet auf Freigabe.</b></p><p class="note">Ein Admin muss dich noch freischalten. Danach siehst du hier alles.</p>
+    <div class="act"><button class="pri" id="pRe">Erneut prüfen</button><button type="button" class="link" id="pOut">Abmelden</button></div></div>
+  <p class="err" id="aErr" role="alert"></p>
+</div></div>
+
+<!-- App -->
+<div id="app" hidden>
+<header class="top"><div class="wrap">
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#d22f27"/><circle cx="17" cy="17" r="9" fill="none" stroke="#15171a" stroke-width="2" opacity=".5"/><circle cx="17" cy="17" r="3.5" fill="#f1efea"/></svg><h1>Kraftraum</h1></div>
+  <nav class="tabs"><a href="#" id="tList">Übungen</a><a href="#team" id="tTeam">Team</a><a href="#zugaenge" id="tUsers" hidden>Zugänge</a></nav>
+  <div class="acct"><span id="meName"></span><button id="logout">Abmelden</button></div>
+</div></header>
+<main>
+<section id="vList" class="band"><div class="wrap">
+  <div class="row"><input id="q" type="search" placeholder="Übung suchen" aria-label="Übung suchen"><button id="addBtn" class="pri">+ Übung</button></div>
+  <div id="grid" class="grid"></div>
+  <p id="status" class="note">Lade Daten …</p>
+</div></section>
+
+<section id="vEx" class="band" hidden><div class="wrap">
+  <a class="back" href="#">← Alle Übungen</a>
+  <div class="exHead"><div class="exImg" id="exImg"></div>
+    <div><h2 id="exName"></h2><p id="exDesc"></p>
+      <div class="meta"><span>Stange: <b id="exBar"></b> kg</span><button id="editBtn">Bearbeiten</button></div></div></div>
+  <div class="calc">
+    <div class="cin">
+      <label for="whoSel">Max-Kraft von</label><select id="whoSel"></select>
+      <div class="maxBig"><span class="num" id="maxVal">–</span><span class="num" style="font-size:24px">kg</span><small id="maxDate"></small></div>
+      <div class="pctRow"><label for="pct">Prozent</label><output id="pctOut">50 %</output></div>
+      <input id="pct" type="range" min="30" max="110" step="2.5" value="50">
+      <div class="chips" id="chips"></div>
+      <label for="barIn">Stange (kg)</label><input id="barIn" type="text" inputmode="decimal">
+    </div>
+    <div class="cout">
+      <div class="res"><span class="num" id="resKg">–</span><span>kg</span></div>
+      <div id="resNote"></div>
+      <div class="fig"><svg id="barSvg" role="img" aria-label="Beladene Langhantel"></svg></div>
+      <div class="side" id="perSide"></div>
+    </div>
+  </div>
+  <div class="two">
+    <div class="card"><h3>Meine Max-Kraft</h3>
+      <form class="add" id="maxForm"><input id="maxIn" type="text" inputmode="decimal" placeholder="neuer Wert in kg" aria-label="Neuer Max-Wert in kg"><button class="pri">Speichern</button></form>
+      <ol class="hist" id="hist"></ol></div>
+    <div class="card"><h3>Team bei dieser Übung</h3><ol class="tl" id="teamEx"></ol></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Prozenttabelle</h3><div class="scroll"><table class="pt"><thead><tr><th class="n">%</th><th class="n">Gewicht</th><th>Pro Seite</th></tr></thead><tbody id="ptab"></tbody></table></div></div>
+  <details class="card"><summary>Verfügbare Scheiben im Kraftraum</summary><p class="note">Gilt für alle. Der Rechner nutzt nur ausgewählte Scheiben (je Seite beliebig viele).</p><div class="ptg" id="ptg"></div></details>
+</div></section>
+
+<section id="vTeam" class="band" hidden><div class="wrap">
+  <h2 style="margin-bottom:14px">Team-Übersicht</h2><p class="note">Aktuelle Max-Kraft jeder Person pro Übung.</p>
+  <div class="scroll card" id="teamTab"></div>
+</div></section>
+
+<section id="vUsers" class="band" hidden><div class="wrap">
+  <h2 style="margin-bottom:14px">Zugänge</h2>
+  <div class="two" style="margin-top:0">
+    <div class="card"><h3>Warten auf Freigabe</h3><ul class="users tl" id="uPend"></ul></div>
+    <div class="card"><h3>Freigegeben</h3><ul class="users tl" id="uAct"></ul></div>
+  </div>
+</div></section>
+</main>
+</div>
+
+<div class="ov" id="ov" hidden><form class="dlg" id="exForm">
+  <h3 id="dlgT">Neue Übung</h3>
+  <label for="fName">Übungsname *</label><input id="fName" required maxlength="80">
+  <label for="fDesc">Beschreibung (optional)</label><textarea id="fDesc" maxlength="2000"></textarea>
+  <label for="fBar">Gewicht der Stange (kg)</label><input id="fBar" type="text" inputmode="decimal" value="10">
+  <label for="fImg">Bild (optional)</label><input id="fImg" type="file" accept="image/*">
+  <img id="prev" alt="" hidden><button type="button" id="fRm" hidden style="margin-top:8px">Bild entfernen</button>
+  <div class="act"><button type="button" class="del" id="fDel" hidden>Löschen</button><button type="button" id="fCancel">Abbrechen</button><button class="pri" id="fSave">Speichern</button></div>
+</form></div>
+<div id="toast" hidden role="status"><span id="tMsg"></span><button id="tBtn" hidden></button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=n=>Number(n).toLocaleString('de-DE',{maximumFractionDigits:2});
+const nfIn=n=>String(Math.round(n*100)/100).replace('.',',');
+const fd=ts=>new Date(ts).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+const num=v=>{const n=parseFloat(String(v).trim().replace(',','.'));return isFinite(n)?n:NaN};
+const ALL=[25,20,15,10,5,2.5,1.25,0.5];
+const PC={25:'#d22f27',20:'#1f5fbf',15:'#e8b41c',10:'#2e9a4a',5:'#f2f1ec',2.5:'#d22f27',1.25:'#a3a8ad',0.5:'#a3a8ad'};
+const PH={25:1,20:1,15:.88,10:.74,5:.52,2.5:.42,1.25:.34,0.5:.28};
+const PW={25:30,20:26,15:22,10:18,5:12,2.5:9,1.25:7,0.5:5};
+const PCTS=[50,60,65,70,75,80,85,90,95,100];
+const S={sb:null,uid:null,me:null,ex:[],maxes:{},people:{},plates:[25,20,15,10,5,2.5,1.25],view:'list',cur:null,who:null,bar:null,pct:50,loaded:false,side:[],editId:null,img:undefined,recovery:false};
+try{const p=+localStorage.getItem('kr_pct');if(p>=30&&p<=110)S.pct=p}catch(e){}
+
+const ents=(u,x)=>(((S.maxes[u]||{})[x])||[]);
+const exById=id=>S.ex.find(e=>e.id===id);
+const nameOf=u=>{const p=S.people[u];return p?(p.first_name+' '+p.last_name).trim():'Ehemaliges Mitglied'};
+const imgSrc=e=>e.image_path&&/^[a-z0-9-]+\.jpg$/.test(e.image_path)?S.sb.storage.from('uebungen').getPublicUrl(e.image_path).data.publicUrl:'';
+const thumb=e=>{const s=imgSrc(e);return s?`<img src="${esc(s)}" alt="" loading="lazy">`:`<span class="ph">${esc((e.name||'?').trim().charAt(0).toUpperCase())}</span>`};
+
+function toast(msg,btn,fn){$('#tMsg').textContent=msg;const b=$('#tBtn');b.hidden=!btn;b.textContent=btn||'';b.onclick=()=>{fn&&fn();$('#toast').hidden=true};$('#toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').hidden=true,btn?7000:4000)}
+const fail=e=>{console.error(e);toast(e&&e.message&&/Berechtigung|nicht/.test(e.message)?e.message:'Das hat nicht geklappt. Bitte nochmal versuchen.')};
+
+// ---------- Rechner ----------
+function calc(target,bar){
+  const pl=[...S.plates].sort((a,b)=>b-a),t=Math.round(target*100),b=Math.round(bar*100);
+  if(!pl.length||t<=b)return{total:Math.max(bar,0),side:[]};
+  const mn=Math.round(pl[pl.length-1]*100);let per=Math.round((t-b)/2/mn)*mn;const side=[];
+  for(const p of pl){const q=Math.round(p*100);while(per>=q){side.push(p);per-=q}}
+  return{total:(b+2*side.reduce((a,p)=>a+Math.round(p*100),0))/100,side};
+}
+const group=side=>{const m=new Map();side.forEach(p=>m.set(p,(m.get(p)||0)+1));return[...m]};
+const sideTxt=side=>side.length?group(side).map(([p,n])=>(n>1?n+' × ':'')+nf(p)).join(' + '):'nur Stange';
+
+function draw(){const s=$('#barSvg'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const cy=H/2,cx=W/2,gap=Math.max(34,W*.17),avail=cx-gap-18,side=S.side;
+  const tot=side.reduce((a,p)=>a+PW[p]+2,0)||1,k=Math.min(1.5,avail/tot);
+  let g=`<rect x="${cx-gap}" y="${cy-4}" width="${gap*2}" height="8" rx="3" fill="var(--steel)"/>`;
+  for(const d of[-1,1]){const c=cx+d*gap;
+    g+=`<rect x="${d<0?6:c}" y="${cy-8}" width="${cx-gap-6}" height="16" rx="4" fill="var(--steel)"/>`;
+    g+=`<rect x="${c-(d<0?10:0)}" y="${cy-H*.13}" width="10" height="${H*.26}" rx="3" fill="var(--ink)" opacity=".75"/>`;
+    let x=c+d*10;for(const p of side){const w=PW[p]*k,h=PH[p]*H*.94,rx=d>0?x+1:x-1-w;
+      g+=`<rect x="${rx}" y="${cy-h/2}" width="${w}" height="${h}" rx="3" fill="${PC[p]}" stroke="rgba(0,0,0,.35)"/>`;x+=d*(w+2*k)}}
+  s.innerHTML=g}
+const ro=new ResizeObserver(draw);ro.observe($('#barSvg'));
+
+// ---------- Ansichten ----------
+function renderList(){
+  const q=$('#q').value.trim().toLowerCase(),xs=S.ex.filter(e=>(e.name||'').toLowerCase().includes(q));
+  $('#grid').innerHTML=xs.map(e=>{const m=ents(S.uid,e.id)[0];return`<a class="tile" href="#u-${esc(e.id)}"><div class="th">${thumb(e)}</div><div class="tb"><b>${esc(e.name)}</b><span>${m?'Max '+nf(m.kg)+' kg':'kein Max'}</span></div></a>`}).join('');
+  $('#status').textContent=!S.loaded?'Lade Daten …':!S.ex.length?'Noch keine Übungen – leg mit „+ Übung“ die erste an.':!xs.length?'Keine Übung passt zur Suche.':'';
+}
+
+function renderEx(){const e=exById(S.cur);
+  if(!e){$('#exName').textContent=S.loaded?'Übung nicht gefunden':'Lade …';return}
+  $('#exImg').innerHTML=thumb(e);$('#exName').textContent=e.name||'';$('#exDesc').textContent=e.description||'';
+  $('#exBar').textContent=nf(e.bar_kg);
+  const ids=[...new Set([S.uid,...Object.keys(S.maxes).filter(u=>ents(u,e.id).length)])];
+  if(!S.who||!ids.includes(S.who))S.who=S.uid;
+  $('#whoSel').innerHTML=ids.map(u=>`<option value="${esc(u)}" ${u===S.who?'selected':''}>${esc(u===S.uid?'Mir ('+nameOf(u)+')':nameOf(u))}</option>`).join('');
+  if(document.activeElement!==$('#barIn'))$('#barIn').value=nfIn(S.bar??e.bar_kg);
+  const h=ents(S.uid,e.id);
+  $('#hist').innerHTML=h.length?h.map((x,i)=>`<li class="${i?'old':'cur'}"><span class="num">${nf(x.kg)} kg</span><time>${i?'':'aktuell · '}${fd(x.ts)}</time><button class="x" data-id="${esc(x.id)}" aria-label="Eintrag löschen">×</button></li>`).join(''):'<li class="note">Noch kein Wert. Trag oben deine Max-Kraft ein.</li>';
+  const t=Object.keys(S.maxes).map(u=>[u,ents(u,e.id)]).filter(([,a])=>a.length).sort((a,b)=>b[1][0].kg-a[1][0].kg);
+  $('#teamEx').innerHTML=t.length?t.map(([u,a])=>`<li><span>${esc(nameOf(u))}</span><span class="num">${nf(a[0].kg)} kg</span><small>seit ${fd(a[0].ts)}${a[1]?` · vorher ${nf(a[1].kg)} kg`:''}</small></li>`).join(''):'<li class="note">Noch niemand hat hier einen Wert.</li>';
+  renderCalc();
+}
+
+function renderCalc(){const e=exById(S.cur);if(!e)return;
+  const m=S.who?ents(S.who,e.id)[0]:null,bar=S.bar??e.bar_kg;
+  $('#pct').value=S.pct;$('#pctOut').textContent=nf(S.pct)+' %';
+  $('#chips').innerHTML=PCTS.map(p=>`<button type="button" data-p="${p}" class="${p===S.pct?'on':''}">${p} %</button>`).join('');
+  $('#ptg').innerHTML=ALL.map(p=>`<button type="button" data-pl="${p}" class="${S.plates.includes(p)?'on':''}"><span class="pl" style="border:0;padding:0"><i style="background:${PC[p]}"></i>${nf(p)} kg</span></button>`).join('');
+  $('#maxVal').textContent=m?nf(m.kg):'–';$('#maxDate').textContent=m?'eingetragen am '+fd(m.ts):'Noch kein Max-Wert eingetragen';
+  if(!m){$('#resKg').textContent='–';$('#resNote').textContent='Trag zuerst eine Max-Kraft ein.';S.side=[];draw();$('#perSide').innerHTML='';$('#ptab').innerHTML='';return}
+  const target=m.kg*S.pct/100,r=calc(target,bar);S.side=r.side;
+  $('#resKg').textContent=nf(r.total);
+  $('#resNote').textContent=target<bar?`Ziel ${nf(target)} kg liegt unter dem Stangengewicht`:Math.abs(r.total-target)>.009?`Rechnerisch ${nf(target)} kg – gerundet auf auflegbare Scheiben`:`${nf(S.pct)} % von ${nf(m.kg)} kg`;
+  draw();
+  const sum=r.side.reduce((a,p)=>a+p,0);
+  $('#perSide').innerHTML=r.side.length?'<span>Pro Seite:</span>'+group(r.side).map(([p,n])=>`<span class="pl"><i style="background:${PC[p]}"></i>${n>1?n+' × ':''}${nf(p)} kg</span>`).join('')+`<span class="note">= ${nf(sum)} kg je Seite</span>`:'<span>Nur die Stange, keine Scheiben</span>';
+  $('#ptab').innerHTML=[50,55,60,65,70,75,80,85,90,95,100].map(p=>{const x=calc(m.kg*p/100,bar);return`<tr data-p="${p}" class="${p===S.pct?'on':''}"><td class="n">${p} %</td><td class="n">${nf(x.total)} kg</td><td>${sideTxt(x.side)}</td></tr>`}).join('');
+}
+
+function renderTeam(){
+  const us=Object.keys(S.maxes).filter(u=>S.ex.some(e=>ents(u,e.id).length)).sort((a,b)=>nameOf(a).localeCompare(nameOf(b),'de'));
+  const xs=S.ex.filter(e=>us.some(u=>ents(u,e.id).length));
+  $('#teamTab').innerHTML=us.length?`<table><thead><tr><th>Person</th>${xs.map(e=>`<th class="n">${esc(e.name)}</th>`).join('')}</tr></thead><tbody>${us.map(u=>`<tr><td>${esc(nameOf(u))}</td>${xs.map(e=>{const m=ents(u,e.id)[0];return`<td class="n">${m?nf(m.kg)+' kg':'–'}</td>`}).join('')}</tr>`).join('')}</tbody></table>`:'<p class="note">Noch keine Max-Werte eingetragen.</p>';
+}
+
+function renderUsers(){
+  const ps=Object.values(S.people).sort((a,b)=>nameOf(a.id).localeCompare(nameOf(b.id),'de'));
+  const pend=ps.filter(p=>p.status==='pending'),act=ps.filter(p=>p.status==='active');
+  $('#uPend').innerHTML=pend.length?pend.map(p=>`<li><b>${esc(nameOf(p.id))}</b><button class="pri" data-a="approve" data-id="${esc(p.id)}">Freigeben</button><button data-a="remove" data-id="${esc(p.id)}">Ablehnen</button><small>${esc(p.email)} · registriert ${fd(p.created_at)}</small></li>`).join(''):'<li class="note">Niemand wartet.</li>';
+  $('#uAct').innerHTML=act.map(p=>`<li><b>${esc(nameOf(p.id))}</b>${p.is_admin?'<span class="tag">Admin</span>':''}${p.id===S.uid||p.is_super?'':`<button data-a="admin" data-v="${p.is_admin?0:1}" data-id="${esc(p.id)}">${p.is_admin?'Admin entziehen':'Zum Admin machen'}</button><button data-a="remove" data-id="${esc(p.id)}">Entfernen</button>`}<small>${esc(p.email)}</small></li>`).join('');
+}
+
+function render(){if(S.view==='list')renderList();else if(S.view==='ex')renderEx();else if(S.view==='team')renderTeam();else renderUsers()}
+function route(){const h=location.hash.slice(1),m=/^u-([0-9a-f-]{36})$/.exec(h);
+  let v=m?'ex':h==='team'?'team':h==='zugaenge'&&S.me&&S.me.is_admin?'users':'list';
+  if(m&&m[1]!==S.cur){S.cur=m[1];S.who=null;S.bar=null}
+  if(v!==S.view)window.scrollTo(0,0);S.view=v;
+  $('#vList').hidden=v!=='list';$('#vEx').hidden=v!=='ex';$('#vTeam').hidden=v!=='team';$('#vUsers').hidden=v!=='users';
+  $('#tList').classList.toggle('on',v==='list'||v==='ex');$('#tTeam').classList.toggle('on',v==='team');$('#tUsers').classList.toggle('on',v==='users');render()}
+addEventListener('hashchange',route);
+
+// ---------- Daten ----------
+async function loadAll(){const sb=S.sb;
+  const [ex,mx,pr,st]=await Promise.all([
+    sb.from('exercises').select('*'),
+    sb.from('maxes').select('id,user_id,exercise_id,kg,created_at').order('created_at',{ascending:false}),
+    sb.from('profiles').select('*'),
+    sb.from('settings').select('plates').eq('id',1).maybeSingle()]);
+  for(const r of[ex,mx,pr,st])if(r.error)throw r.error;
+  S.ex=ex.data.sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  const m={};for(const r of mx.data){((m[r.user_id]=m[r.user_id]||{})[r.exercise_id]=m[r.user_id][r.exercise_id]||[]).push({id:r.id,kg:+r.kg,ts:r.created_at})}
+  for(const u in m)for(const x in m[u])m[u][x].sort((a,b)=>new Date(b.ts)-new Date(a.ts));S.maxes=m;
+  S.people={};for(const p of pr.data)S.people[p.id]=p;
+  if(st.data&&Array.isArray(st.data.plates))S.plates=st.data.plates.map(Number);
+  S.loaded=true;render();
+}
+let rt;const reload=()=>{clearTimeout(rt);rt=setTimeout(()=>loadAll().catch(console.error),300)};
+
+// Max-Kraft
+$('#maxForm').addEventListener('submit',async ev=>{ev.preventDefault();const kg=num($('#maxIn').value);
+  if(!(kg>0&&kg<1000)){toast('Bitte ein Gewicht zwischen 0 und 1000 kg eingeben.');return}
+  const b=ev.submitter||$('#maxForm button');b.disabled=true;
+  const{error}=await S.sb.from('maxes').insert({exercise_id:S.cur,kg:Math.round(kg*100)/100});b.disabled=false;
+  if(error)return fail(error);S.who=S.uid;$('#maxIn').value='';toast(`Neue Max-Kraft: ${nf(kg)} kg`);await loadAll()});
+$('#hist').addEventListener('click',async ev=>{const b=ev.target.closest('[data-id]');if(!b)return;
+  const old=ents(S.uid,S.cur).find(x=>x.id===b.dataset.id),ex=S.cur;if(!old)return;
+  const{error}=await S.sb.from('maxes').delete().eq('id',old.id);if(error)return fail(error);await loadAll();
+  toast(`${nf(old.kg)} kg gelöscht`,'Rückgängig',async()=>{const r=await S.sb.from('maxes').insert({exercise_id:ex,kg:old.kg,created_at:old.ts});if(r.error)fail(r.error);await loadAll()})});
+
+// Rechner-Eingaben
+const setPct=p=>{S.pct=Math.min(110,Math.max(30,p));try{localStorage.setItem('kr_pct',S.pct)}catch(e){}renderCalc()};
+$('#pct').addEventListener('input',e=>setPct(+e.target.value));
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)setPct(+b.dataset.p)});
+$('#ptab').addEventListener('click',e=>{const r=e.target.closest('[data-p]');if(r)setPct(+r.dataset.p)});
+$('#whoSel').addEventListener('change',e=>{S.who=e.target.value;renderCalc()});
+$('#barIn').addEventListener('input',e=>{const v=num(e.target.value);S.bar=v>=0&&v<100?v:null;renderCalc()});
+$('#ptg').addEventListener('click',async e=>{const b=e.target.closest('[data-pl]');if(!b)return;const p=+b.dataset.pl;
+  const list=S.plates.includes(p)?S.plates.filter(x=>x!==p):[...S.plates,p].sort((a,b)=>b-a);
+  if(!list.length){toast('Mindestens eine Scheibe muss ausgewählt sein.');return}S.plates=list;renderCalc();
+  const{error}=await S.sb.from('settings').update({plates:list}).eq('id',1);if(error)fail(error)});
+$('#q').addEventListener('input',renderList);
+
+// Zugänge
+$('#vUsers').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.dataset.id,a=b.dataset.a;
+  if(a==='remove'&&!b.dataset.c){b.dataset.c='1';b.textContent='Wirklich?';return}
+  b.disabled=true;
+  const r=a==='approve'?await S.sb.rpc('approve_user',{p_id:id}):a==='admin'?await S.sb.rpc('set_admin',{p_id:id,p_admin:b.dataset.v==='1'}):await S.sb.rpc('remove_user',{p_id:id});
+  if(r.error){b.disabled=false;return fail(r.error)}toast(a==='approve'?'Freigegeben':a==='admin'?'Rechte geändert':'Zugang entfernt');await loadAll()});
+
+// Übung anlegen / bearbeiten
+function openDlg(id){const e=id?exById(id):null;S.editId=id||null;S.img=undefined;
+  $('#dlgT').textContent=e?'Übung bearbeiten':'Neue Übung';$('#fName').value=e?e.name:'';$('#fDesc').value=e?e.description||'':'';
+  $('#fBar').value=nfIn(e?e.bar_kg:10);$('#fImg').value='';
+  const s=e?imgSrc(e):'';$('#prev').hidden=!s;if(s)$('#prev').src=s;$('#fRm').hidden=!s;
+  $('#fDel').hidden=!e||!(e.created_by===S.uid||S.me.is_admin);$('#fDel').textContent='Löschen';$('#fDel').dataset.c='';$('#ov').hidden=false;$('#fName').focus()}
+const closeDlg=()=>{$('#ov').hidden=true};
+$('#addBtn').onclick=()=>openDlg();$('#editBtn').onclick=()=>openDlg(S.cur);$('#fCancel').onclick=closeDlg;
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeDlg()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeDlg()});
+$('#fImg').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{S.img=await shrink(f);$('#prev').src=URL.createObjectURL(S.img);$('#prev').hidden=false;$('#fRm').hidden=false}catch(err){toast('Bild konnte nicht gelesen werden.')}});
+$('#fRm').onclick=()=>{S.img=null;$('#prev').hidden=true;$('#fRm').hidden=true;$('#fImg').value=''};
+async function shrink(file){const url=URL.createObjectURL(file);const im=new Image();im.src=url;await im.decode();
+  const k=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('Bild')),'image/jpeg',.82))}
+const rmImg=p=>p&&S.sb.storage.from('uebungen').remove([p]).catch(()=>{});
+$('#exForm').addEventListener('submit',async ev=>{ev.preventDefault();
+  const name=$('#fName').value.trim(),bar=num($('#fBar').value);if(!name){$('#fName').focus();return}
+  if(!(bar>=0&&bar<100)){toast('Bitte ein gültiges Stangengewicht eingeben.');return}
+  const old=S.editId?exById(S.editId):null,body={name,description:$('#fDesc').value.trim()||null,bar_kg:bar};$('#fSave').disabled=true;
+  try{
+    if(S.img===null)body.image_path=null;
+    else if(S.img){const path=crypto.randomUUID()+'.jpg';const up=await S.sb.storage.from('uebungen').upload(path,S.img,{contentType:'image/jpeg',cacheControl:'31536000'});if(up.error)throw up.error;body.image_path=path}
+    let r;if(old)r=await S.sb.from('exercises').update(body).eq('id',old.id);else r=await S.sb.from('exercises').insert(body).select('id').single();
+    if(r.error){if(body.image_path)rmImg(body.image_path);throw r.error}
+    if(old&&'image_path' in body&&old.image_path)rmImg(old.image_path);
+    closeDlg();toast('Übung gespeichert');await loadAll();if(!old)location.hash='u-'+r.data.id}
+  catch(e){fail(e)}finally{$('#fSave').disabled=false}});
+$('#fDel').onclick=async()=>{const b=$('#fDel');if(!b.dataset.c){b.dataset.c='1';b.textContent='Wirklich löschen? Alle Max-Werte dazu gehen verloren.';return}
+  const e=exById(S.editId);const{error}=await S.sb.from('exercises').delete().eq('id',S.editId);if(error)return fail(error);
+  if(e)rmImg(e.image_path);closeDlg();location.hash='';toast('Übung gelöscht');await loadAll()};
+
+// ---------- Anmeldung ----------
+const aErr=t=>{$('#aErr').textContent=t||''};
+function showAuth(which){$('#app').hidden=true;$('#auth').hidden=false;aErr('');
+  for(const[id,k]of[['#fLogin','login'],['#fReg','reg'],['#fForgot','forgot'],['#fNewPw','newpw'],['#pend','pend']])$(id).hidden=k!==which;
+  $('#aHint').textContent={login:'Melde dich an, um Übungen und Max-Kraft zu sehen.',reg:'Neu hier? Nach der Registrierung schaltet dich ein Admin frei.',forgot:'Du bekommst eine E-Mail mit einem Link.',newpw:'Lege ein neues Passwort fest.',pend:''}[which]}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showAuth(b.dataset.go));
+const busy=(f,on)=>f.querySelectorAll('button').forEach(b=>b.disabled=on);
+const deErr=m=>/Invalid login/i.test(m)?'E-Mail oder Passwort stimmt nicht.':/already registered|already been registered/i.test(m)?'Diese E-Mail ist schon registriert.':/Email not confirmed/i.test(m)?'Bitte bestätige zuerst deine E-Mail.':/rate limit/i.test(m)?'Zu viele Versuche. Bitte später nochmal.':/Password/i.test(m)?'Das Passwort ist zu kurz oder zu einfach.':m;
+$('#fLogin').addEventListener('submit',async e=>{e.preventDefault();busy(e.target,true);aErr('');
+  const{error}=await S.sb.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lPw').value});busy(e.target,false);if(error)aErr(deErr(error.message))});
+$('#fReg').addEventListener('submit',async e=>{e.preventDefault();aErr('');
+  if($('#rPw').value!==$('#rPw2').value)return aErr('Die Passwörter stimmen nicht überein.');busy(e.target,true);
+  const{data,error}=await S.sb.auth.signUp({email:$('#rEmail').value.trim(),password:$('#rPw').value,options:{data:{first_name:$('#rFirst').value.trim(),last_name:$('#rLast').value.trim()},emailRedirectTo:location.origin+location.pathname}});
+  busy(e.target,false);if(error)return aErr(deErr(error.message));if(!data.session){showAuth('login');aErr('');$('#aHint').textContent='Fast geschafft: Bitte bestätige den Link in deiner E-Mail und melde dich dann an.'}});
+$('#fForgot').addEventListener('submit',async e=>{e.preventDefault();busy(e.target,true);
+  const{error}=await S.sb.auth.resetPasswordForEmail($('#fEmail').value.trim(),{redirectTo:location.origin+location.pathname});busy(e.target,false);
+  if(error)return aErr(deErr(error.message));showAuth('login');$('#aHint').textContent='Falls die E-Mail registriert ist, ist der Link unterwegs. Schau auch im Spam-Ordner.'});
+$('#fNewPw').addEventListener('submit',async e=>{e.preventDefault();busy(e.target,true);
+  const{error}=await S.sb.auth.updateUser({password:$('#nPw').value});busy(e.target,false);if(error)return aErr(deErr(error.message));
+  S.recovery=false;toast('Neues Passwort gespeichert');enter()});
+$('#pRe').onclick=()=>enter();
+$('#pOut').onclick=$('#logout').onclick=async()=>{await S.sb.auth.signOut();S.uid=null;showAuth('login')};
+
+let chan=null;
+async function enter(){const{data:{session}}=await S.sb.auth.getSession();if(!session){showAuth('login');return}
+  if(S.recovery){showAuth('newpw');return}
+  S.uid=session.user.id;
+  const{data:me,error}=await S.sb.from('profiles').select('*').eq('id',S.uid).maybeSingle();
+  if(error||!me){showAuth('login');aErr('Profil nicht gefunden. Bitte nochmal anmelden oder einen Admin fragen.');return}
+  S.me=me;if(me.status!=='active'){showAuth('pend');return}
+  $('#auth').hidden=true;$('#app').hidden=false;$('#meName').textContent=me.first_name;$('#tUsers').hidden=!me.is_admin;
+  route();
+  try{await loadAll()}catch(e){console.error(e);$('#status').textContent='Daten konnten nicht geladen werden. Ist das Supabase-Projekt pausiert?'}
+  if(!chan){chan=S.sb.channel('kraftraum');for(const t of['exercises','maxes','settings','profiles'])chan.on('postgres_changes',{event:'*',schema:'public',table:t},reload);chan.subscribe()}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.uid&&S.loaded)reload()});
+
+// ---------- Start ----------
+const C=window.KRAFT_CONFIG||{};
+if(!C.url||/HIER_/.test(C.url)||!C.key||/HIER_/.test(C.key)){showAuth('login');$('#fLogin').hidden=true;$('#aHint').textContent='Noch nicht eingerichtet: In config.js fehlen die Supabase-Adresse und der Schlüssel.'}
+else if(!window.supabase||!window.supabase.createClient){showAuth('login');$('#fLogin').hidden=true;$('#aHint').textContent='Die Seite konnte nicht vollständig laden. Bitte Internetverbindung prüfen und neu laden.'}
+else{
+  S.sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true}});
+  S.sb.auth.onAuthStateChange((ev)=>{
+    if(ev==='PASSWORD_RECOVERY'){S.recovery=true;showAuth('newpw')}
+    else if(ev==='SIGNED_IN'&&!S.uid)setTimeout(enter,0);
+    else if(ev==='SIGNED_OUT'){S.uid=null;S.loaded=false;showAuth('login')}});
+  enter();
+}
+}
+</script>
+</body></html>
