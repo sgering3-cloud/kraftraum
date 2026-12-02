@@ -1,18 +1,21 @@
 -- =====================================================================
---  Kraftraum – Datenbank
+--  Kraftraum – Datenbank (komplette Neuinstallation)
 --  Einmal komplett im Supabase "SQL Editor" einfügen und auf "Run" tippen.
+--  Für ein bestehendes Projekt stattdessen die Nachträge im Ordner supabase/ nutzen.
 -- =====================================================================
 
 -- ---------- Tabellen ----------------------------------------------------
 
 create table public.profiles (
   id          uuid primary key references auth.users(id) on delete cascade,
+  username    text not null unique check (username ~ '^[a-z0-9äöüß._ -]{3,30}$' and username = trim(username)),
   first_name  text not null check (char_length(first_name) between 1 and 40),
   last_name   text not null check (char_length(last_name) between 1 and 40),
+  phone       text check (phone is null or char_length(phone) between 5 and 30),
   email       text not null,
   status      text not null default 'pending' check (status in ('pending','active')),
-  is_admin    boolean not null default false,
   is_super    boolean not null default false,
+  perms       jsonb not null default '{}'::jsonb,
   created_at  timestamptz not null default now()
 );
 
@@ -44,19 +47,28 @@ create table public.settings (
 );
 insert into public.settings default values;
 
--- ---------- Hilfsfunktionen --------------------------------------------
+-- ---------- Rechte des angemeldeten Nutzers ------------------------------
+-- Rechte: max (eigene Max-Kraft), exercises (Übungen verwalten), plates (Scheiben),
+--         maxall (Max-Werte anderer löschen), users (Zugänge verwalten)
 
 create or replace function public.me_active() returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from profiles where id = auth.uid() and status = 'active')
 $$;
 
-create or replace function public.me_admin() returns boolean
+create or replace function public.me_perm(p text) returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from profiles where id = auth.uid() and status = 'active' and is_admin)
+  select coalesce((
+    select is_super or coalesce((perms ->> p)::boolean, false)
+    from profiles where id = auth.uid() and status = 'active'), false)
 $$;
 
--- ---------- Registrierung: Profil anlegen (erster Nutzer = Admin) --------
+create or replace function public.me_super() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select is_super from profiles where id = auth.uid() and status = 'active'), false)
+$$;
+
+-- ---------- Registrierung: Profil anlegen (erster Nutzer = SuperAdmin) ---
 
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
@@ -64,51 +76,87 @@ declare first_user boolean;
 begin
   lock table profiles in exclusive mode;
   select not exists (select 1 from profiles) into first_user;
-  insert into profiles (id, first_name, last_name, email, status, is_admin, is_super)
+  insert into profiles (id, username, first_name, last_name, phone, email, status, is_super)
   values (
     new.id,
-    coalesce(nullif(trim(new.raw_user_meta_data ->> 'first_name'), ''), 'Unbekannt'),
-    coalesce(nullif(trim(new.raw_user_meta_data ->> 'last_name'), ''), '-'),
+    lower(trim(new.raw_user_meta_data ->> 'username')),
+    trim(new.raw_user_meta_data ->> 'first_name'),
+    trim(new.raw_user_meta_data ->> 'last_name'),
+    nullif(trim(new.raw_user_meta_data ->> 'phone'), ''),
     new.email,
     case when first_user then 'active' else 'pending' end,
-    first_user, first_user);
+    first_user);
   return new;
 end $$;
 
 create trigger on_auth_user_created
   after insert on auth.users for each row execute function public.handle_new_user();
 
--- ---------- Zugänge verwalten (nur Admins) -------------------------------
+-- ---------- Login mit Benutzername --------------------------------------
 
-create or replace function public.approve_user(p_id uuid) returns void
+create or replace function public.login_email(p_username text) returns text
+language sql stable security definer set search_path = public, auth as $$
+  select u.email from auth.users u join profiles p on p.id = u.id
+  where p.username = lower(trim(p_username))
+$$;
+
+create or replace function public.username_free(p_username text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select not exists (select 1 from profiles where username = lower(trim(p_username)))
+$$;
+
+-- ---------- Eigenes Konto ändern ----------------------------------------
+
+create or replace function public.update_me(p_first text, p_last text, p_phone text, p_username text) returns void
 language plpgsql security definer set search_path = public as $$
 begin
-  if not me_admin() then raise exception 'Keine Berechtigung.'; end if;
-  update profiles set status = 'active' where id = p_id;
+  if auth.uid() is null then raise exception 'Nicht angemeldet.'; end if;
+  if exists (select 1 from profiles where username = lower(trim(p_username)) and id <> auth.uid()) then
+    raise exception 'Dieser Benutzername ist schon vergeben.'; end if;
+  update profiles set first_name = trim(p_first), last_name = trim(p_last),
+    phone = nullif(trim(p_phone), ''), username = lower(trim(p_username))
+  where id = auth.uid();
 end $$;
 
-create or replace function public.set_admin(p_id uuid, p_admin boolean) returns void
+-- ---------- Zugänge verwalten (nur mit Recht "users") --------------------
+
+create or replace function public.approve_user(p_id uuid, p_perms jsonb) returns void
 language plpgsql security definer set search_path = public as $$
 begin
-  if not me_admin() then raise exception 'Keine Berechtigung.'; end if;
-  if p_id = auth.uid() then raise exception 'Du kannst deine eigenen Rechte nicht ändern.'; end if;
-  update profiles set is_admin = p_admin where id = p_id and not is_super and status = 'active';
+  if not me_perm('users') then raise exception 'Keine Berechtigung.'; end if;
+  if not me_super() then p_perms := coalesce(p_perms, '{}'::jsonb) - 'users'; end if;
+  update profiles set status = 'active', perms = coalesce(p_perms, '{}'::jsonb)
+  where id = p_id and not is_super;
+end $$;
+
+create or replace function public.set_perms(p_id uuid, p_perms jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not me_perm('users') then raise exception 'Keine Berechtigung.'; end if;
+  if not me_super() then
+    p_perms := (coalesce(p_perms, '{}'::jsonb) - 'users') || jsonb_build_object('users',
+      coalesce((select (perms ->> 'users')::boolean from profiles where id = p_id), false));
+  end if;
+  update profiles set perms = coalesce(p_perms, '{}'::jsonb) where id = p_id and not is_super;
 end $$;
 
 create or replace function public.remove_user(p_id uuid) returns void
 language plpgsql security definer set search_path = public, auth as $$
 begin
-  if not me_admin() then raise exception 'Keine Berechtigung.'; end if;
+  if not me_perm('users') then raise exception 'Keine Berechtigung.'; end if;
   if p_id = auth.uid() then raise exception 'Du kannst dich nicht selbst entfernen.'; end if;
   if exists (select 1 from profiles where id = p_id and is_super) then
-    raise exception 'Der Haupt-Admin kann nicht entfernt werden.'; end if;
+    raise exception 'Der SuperAdmin kann nicht entfernt werden.'; end if;
+  if not me_super() and exists (select 1 from profiles where id = p_id and coalesce((perms ->> 'users')::boolean, false)) then
+    raise exception 'Nur der SuperAdmin kann Verwalter entfernen.'; end if;
   delete from auth.users where id = p_id;
 end $$;
 
-revoke execute on function public.approve_user(uuid), public.set_admin(uuid, boolean),
-  public.remove_user(uuid) from public, anon;
-grant execute on function public.approve_user(uuid), public.set_admin(uuid, boolean),
-  public.remove_user(uuid) to authenticated;
+revoke execute on function public.approve_user(uuid, jsonb), public.set_perms(uuid, jsonb),
+  public.remove_user(uuid), public.update_me(text, text, text, text) from public, anon;
+grant execute on function public.approve_user(uuid, jsonb), public.set_perms(uuid, jsonb),
+  public.remove_user(uuid), public.update_me(text, text, text, text) to authenticated;
+grant execute on function public.login_email(text), public.username_free(text) to anon, authenticated;
 
 -- ---------- Zeitstempel bei Änderungen ---------------------------------
 
@@ -124,27 +172,27 @@ alter table public.exercises enable row level security;
 alter table public.maxes     enable row level security;
 alter table public.settings  enable row level security;
 
--- Profile: eigenes immer, alle anderen nur für freigegebene Nutzer. Änderungen nur über die Funktionen oben.
+-- Profile: eigenes immer, alle anderen für Freigeschaltete. Änderungen nur über die Funktionen oben.
 create policy profiles_read on public.profiles for select to authenticated
   using (id = auth.uid() or me_active());
 
--- Übungen: alle Freigegebenen lesen, anlegen und bearbeiten; löschen darf der Ersteller oder ein Admin.
+-- Übungen: alle Freigeschalteten lesen, Recht "exercises" verwaltet.
 create policy ex_read   on public.exercises for select to authenticated using (me_active());
-create policy ex_insert on public.exercises for insert to authenticated with check (me_active());
-create policy ex_update on public.exercises for update to authenticated using (me_active()) with check (me_active());
-create policy ex_delete on public.exercises for delete to authenticated
-  using (me_active() and (created_by = auth.uid() or me_admin()));
+create policy ex_insert on public.exercises for insert to authenticated with check (me_perm('exercises'));
+create policy ex_update on public.exercises for update to authenticated using (me_perm('exercises')) with check (me_perm('exercises'));
+create policy ex_delete on public.exercises for delete to authenticated using (me_perm('exercises'));
 
--- Max-Kraft: alle Freigegebenen sehen alles, jeder trägt nur eigene Werte ein und löscht nur eigene (Admins alle).
+-- Max-Kraft: alle Freigeschalteten sehen alles. Recht "max": eigene Werte eintragen und löschen.
+-- Recht "maxall": Werte anderer löschen.
 create policy max_read   on public.maxes for select to authenticated using (me_active());
 create policy max_insert on public.maxes for insert to authenticated
-  with check (me_active() and user_id = auth.uid());
+  with check (me_perm('max') and user_id = auth.uid());
 create policy max_delete on public.maxes for delete to authenticated
-  using (me_active() and (user_id = auth.uid() or me_admin()));
+  using ((me_perm('max') and user_id = auth.uid()) or me_perm('maxall'));
 
--- Scheiben: alle Freigegebenen lesen und ändern.
+-- Scheiben: alle Freigeschalteten lesen, Recht "plates" ändert.
 create policy set_read   on public.settings for select to authenticated using (me_active());
-create policy set_update on public.settings for update to authenticated using (me_active()) with check (me_active());
+create policy set_update on public.settings for update to authenticated using (me_perm('plates')) with check (me_perm('plates'));
 
 grant select on public.profiles to authenticated;
 grant select, insert, update, delete on public.exercises to authenticated;
@@ -159,10 +207,10 @@ values ('uebungen', 'uebungen', true, 2097152, array['image/jpeg'])
 on conflict (id) do nothing;
 
 create policy img_insert on storage.objects for insert to authenticated
-  with check (bucket_id = 'uebungen' and public.me_active());
+  with check (bucket_id = 'uebungen' and public.me_perm('exercises'));
 create policy img_delete on storage.objects for delete to authenticated
-  using (bucket_id = 'uebungen' and public.me_active());
+  using (bucket_id = 'uebungen' and public.me_perm('exercises'));
 
 -- ---------- Live-Aktualisierung ----------------------------------------------
 
-alter publication supabase_realtime add table public.exercises, public.maxes, public.settings;
+alter publication supabase_realtime add table public.exercises, public.maxes, public.settings, public.profiles;
