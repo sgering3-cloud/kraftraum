@@ -1067,29 +1067,101 @@ $('#lbDel').onclick=()=>{const ph=LB.list[LB.i];if(!canDelPhoto(ph))return;confi
   const{error}=await S.sb.from('photos').delete().eq('id',ph.id);if(error)return error.message;S.sb.storage.from('fotos').remove([ph.path,ph.thumb]).catch(()=>{});
   LB.list=LB.list.filter(x=>x.id!==ph.id);toast('Foto gelöscht.');await loadAll();if(!LB.list.length)closeLb();else{LB.i=Math.min(LB.i,LB.list.length-1);showLb()}})};
 
-// ---------- Plan importieren (Foto/PDF) ----------
+// Liest einen Plan aus Wörtern mit Position (aus PDF-Text oder Texterkennung).
+// pages: [{w,h,words:[{t,x0,x1,y0,y1}]}] – y wächst nach unten.
+function parsePlanWords(pages){
+  const lines=[];
+  pages.forEach((pg,pi)=>{const ws=pg.words.filter(w=>String(w.t).trim()).map(w=>({...w,t:String(w.t).trim(),yc:(w.y0+w.y1)/2,h:Math.max(4,w.y1-w.y0)})).sort((a,b)=>a.yc-b.yc);
+    const ls=[];for(const w of ws){const l=ls.find(l=>Math.abs(l.yc-w.yc)<Math.min(l.h,w.h)*.55);if(l){l.ws.push(w);l.yc=(l.yc*(l.ws.length-1)+w.yc)/l.ws.length}else ls.push({yc:w.yc,h:w.h,ws:[w],pw:pg.w,ph:pg.h,pi})}
+    ls.forEach(l=>{l.ws.sort((a,b)=>a.x0-b.x0);l.text=l.ws.map(w=>w.t).join(' ').replace(/\s+/g,' ').trim()});lines.push(...ls.sort((a,b)=>a.yc-b.yc))});
+  const out={name:'',plan_date:null,warmup:[],items:[],circuit:{on:false,rounds:3,work:40,rest:20,pause:120,items:[]},cooldown:[]};
+  const isCap=t=>/^übung\s*\d+(\.\d+)?\s*:/i.test(t);
+  // Kopf: Datum, Name in der Mitte
+  for(const l of lines.slice(0,8)){const m=l.text.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);if(m&&!out.plan_date){out.plan_date=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+    const mid=l.ws.filter(w=>{const c=(w.x0+w.x1)/2;return c>l.pw*.28&&c<l.pw*.72&&!/\d{1,2}\.\d{1,2}\.\d{4}/.test(w.t)});
+    const near=lines.filter(o=>o.pi===l.pi&&Math.abs(o.yc-l.yc)<l.h*1.6).flatMap(o=>o.ws).filter(w=>{const c=(w.x0+w.x1)/2;return c>l.pw*.28&&c<l.pw*.72&&!/\d{1,2}\.\d{1,2}\.\d{4}/.test(w.t)});
+    out.name=(mid.length?mid:near).sort((a,b)=>a.x0-b.x0).map(w=>w.t).join(' ').trim()}}
+  // Tabellenkopf finden
+  const KEY=t=>{t=t.toLowerCase().replace(/[.:]/g,'');if(/^übung$|^uebung$|^ubung$/.test(t))return'name';if(/^sätze$|^saetze$|^satze$|^sätz$/.test(t))return'sets';if(/^wdh$|^wiederholungen$/.test(t))return'reps';
+    if(/^pause$/.test(t))return'rest';if(/^%|max|maxkraft|intensität/.test(t))return'pct';if(/^bemerkung|^anmerkung|^gerät|^ausführung|^hinweis/.test(t))return'note';if(/^\d$/.test(t))return'digit';return null};
+  let hi=-1,cols=null;
+  for(let i=0;i<lines.length;i++){const l=lines[i];if(isCap(l.text))continue;const ks=l.ws.map(w=>KEY(w.t));if(ks.includes('name')&&(ks.includes('sets')||ks.includes('reps')||ks.includes('rest'))){hi=i;
+    cols=[];l.ws.forEach((w,j)=>{let k=ks[j];if(!k){const prev=cols[cols.length-1];if(prev&&/^\//.test(w.t)){prev.x1=w.x1;return}if(prev){prev.x1=w.x1;return}return}
+      if(k==='digit'){const prev=cols[cols.length-1];if(prev&&(prev.key==='reps'||prev.key==='set')){prev.key='set';prev.k=+w.t;prev.x1=w.x1}return}
+      const prev=cols[cols.length-1];if(k==='pct'&&prev&&prev.key==='pct'){prev.x1=w.x1;return}
+      cols.push({key:k,x0:w.x0,x1:w.x1})});
+    cols.forEach(c=>c.xc=(c.x0+c.x1)/2);break}}
+  // WarmUp und CoolDown als Textblöcke
+  const block=(startRe,stopRe,from)=>{const res=[];for(let i=from;i<lines.length;i++){const t=lines[i].text;const m=t.match(startRe);if(!m)continue;const inline=t.slice(m.index+m[0].length).replace(/^[:\s-]+/,'').trim();if(inline)res.push(inline);
+      for(let j=i+1;j<lines.length;j++){const u=lines[j].text;if(stopRe.test(u)||isCap(u)||(j===hi))break;if(u.length>1)res.push(u)}break}return res};
+  out.warmup=block(/^\s*(opt\.?\s*)?warm\s*-?\s*up\b/i,/hauptteil|^\s*übung\b|cool\s*-?\s*down|^\s*\d+\.?\s/i,0).filter(t=>!/^übung\b/i.test(t));
+  const cdIdx=lines.findIndex((l,i)=>i>hi&&/^\s*(opt\.?\s*)?cool\s*-?\s*down\b(?!\s*-?\s*gang)/i.test(l.text));
+  if(cdIdx>=0)out.cooldown=block(/^\s*(opt\.?\s*)?cool\s*-?\s*down\b/i,/gangplan|^\s*übung\s*\d|hauptteil|^\s*\d+\.\s+\S/i,cdIdx);
+  // Hauptteil-Zeilen
+  const nrRe=/^(\d{1,2}(?:\.\d)?)\.?$/;
+  if(cols){const nameC=cols.find(c=>c.key==='name'),noteC=cols.find(c=>c.key==='note'),numCols=cols.filter(c=>c!==nameC&&c!==noteC),firstNum=numCols.length?Math.min(...numCols.map(c=>c.x0)):Infinity;
+    let row=null;const rows=[];const lh=lines[hi].h;let lastY=lines[hi].yc;
+    for(let i=hi+1;i<lines.length;i++){const l=lines[i];if(l.pi!==lines[hi].pi&&!row)break;
+      if(isCap(l.text)||/cool\s*-?\s*down|gangplan|runden\s*:|erklärung(en)?\s*:|^\s*hauptteil/i.test(l.text)||l.yc-lastY>lh*4.5)break;lastY=l.yc;
+      let ws=[...l.ws];const f=ws[0]&&ws[0].t.match(/^(\d{1,2}(?:\.\d)?)\.?(?:\s+(.*))?$/);
+      let nr=null;if(f&&ws[0].x0<nameC.x0+4&&(nrRe.test(ws[0].t)||f[2])){nr=f[1];if(f[2])ws[0]={...ws[0],t:f[2],x0:nameC.x0};else ws=ws.slice(1)}
+      if(nr){row={nr,cells:{}};rows.push(row)}else if(!row)continue;
+      for(const w of ws){let k;const c=(w.x0+w.x1)/2;
+        if(noteC&&w.x0>=noteC.x0-8)k='note';else if(w.x0<firstNum-6)k='name';
+        else{let best=null,bd=1e9;for(const col of numCols){const d=Math.abs(col.xc-c);if(d<bd){bd=d;best=col}}k=best?(best.key==='set'?'set'+best.k:best.key):'name'}
+        row.cells[k]=((row.cells[k]||'')+' '+w.t).trim()}}
+    for(const r of rows){const g=k=>(r.cells[k]||'').replace(/\s+/g,' ').trim();let name=g('name');if(!name)continue;
+      const setsTxt=g('sets'),repsTxt=g('reps');const setN=parseInt((setsTxt.match(/\d+/)||[])[0])||null;
+      let pct='';const per=Object.keys(r.cells).filter(k=>/^set\d+$/.test(k)).sort((a,b)=>+a.slice(3)-+b.slice(3)).map(k=>g(k).replace(/[%\s]/g,'')).filter(Boolean);
+      if(per.length)pct=per.join('/');else if(g('pct'))pct=g('pct').replace(/%/g,'').replace(/\s*[–-]\s*/g,'-').replace(/\s/g,'');
+      let note=g('note');const pm=(setsTxt+' '+repsTxt).match(/pro\s*seite/i);if(pm&&!/pro seite/i.test(note))note=(note?note+', ':'')+'pro Seite';
+      if(/^[—–-]$/.test(note))note='';
+      const pn=note.match(/^\s*(\d{2,3}(?:\s*%?\s*\/\s*\d{2,3})+)\s*%?\s*(.*)$/);if(pn&&!pct){pct=pn[1].replace(/[%\s]/g,'');note=pn[2].trim()}
+      out.items.push({name:name.replace(/\s*\((pro\s*seite)\)\s*$/i,''),sub:/\.\d/.test(r.nr),sets:setN||(per.length||3),reps:repsTxt.replace(/\(?pro\s*seite\)?/i,'').trim()||'',rest:g('rest'),pct,note})}}
+  // Gangplan
+  const gi=lines.findIndex(l=>/\d+\s*runden/i.test(l.text));
+  if(gi>=0){const t=lines[gi].text,n=(re)=>{const m=t.match(re);return m?+m[1]:null};
+    out.circuit.on=true;out.circuit.rounds=n(/(\d+)\s*runden/i)||3;out.circuit.work=n(/(\d+)\s*s(?:ek)?\.?\s*(?:übung|belastung|arbeit)/i)||40;out.circuit.rest=n(/(\d+)\s*s(?:ek)?\.?\s*pause/i)??20;
+    const rp=t.match(/(\d+)\s*(min|s)\.?\s*pause\s*nach/i);out.circuit.pause=rp?(+rp[1])*(rp[2].toLowerCase()==='min'?60:1):120;
+    const an=lines[gi].ws.find(w=>/^anmerkung/i.test(w.t));
+    for(let i=gi+1;i<lines.length;i++){const l=lines[i];if(isCap(l.text)||/cool\s*-?\s*down|hauptteil|warm\s*up/i.test(l.text))break;
+      const f=l.ws[0]&&l.ws[0].t.match(/^(\d{1,2})\.?(?:\s+(.*))?$/);if(!f){const last=out.circuit.items[out.circuit.items.length-1];if(last&&l.text.length>2&&!an)last.name+=' '+l.text;continue}
+      let ws=[...l.ws];if(f[2])ws[0]={...ws[0],t:f[2]};else ws=ws.slice(1);
+      const name=ws.filter(w=>!an||w.x0<an.x0-8).map(w=>w.t).join(' ').trim(),note=an?ws.filter(w=>w.x0>=an.x0-8).map(w=>w.t).join(' ').replace(/^[—–-]$/,'').trim():'';
+      if(name)out.circuit.items.push({name,note})}
+    if(!out.circuit.items.length)out.circuit.on=false}
+  return out}
+
+// ---------- Plan importieren (Foto/PDF) – kostenlos im Browser ----------
 const normN=t=>String(t||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]/g,'');
 function matchEx(name){const n=normN(name);if(!n)return null;let e=S.ex.find(x=>normN(x.name)===n);if(e)return e;
   e=S.ex.find(x=>{const m=normN(x.name);return m.length>3&&n.length>3&&(m.includes(n)||n.includes(m))});return e||null}
-const toB64=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(b)});
+const libs={};const loadLib=(url)=>libs[url]||(libs[url]=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=url;sc.onload=res;sc.onerror=()=>{delete libs[url];rej(new Error('Hilfsprogramm konnte nicht geladen werden – Internetverbindung prüfen.'))};document.head.appendChild(sc)}));
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',TESS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+async function ocrCanvases(canvases,say){await loadLib(TESS);const w=await Tesseract.createWorker('deu',1,{logger:m=>{if(m.status==='recognizing text')say(`Texterkennung … ${Math.round(m.progress*100)} %`);else if(/load/.test(m.status))say('Texterkennung wird vorbereitet …')}});
+  try{const pages=[];for(const c of canvases){const{data}=await w.recognize(c);pages.push({w:c.width,h:c.height,words:(data.words||[]).filter(x=>x.confidence>25).map(x=>({t:x.text,x0:x.bbox.x0,x1:x.bbox.x1,y0:x.bbox.y0,y1:x.bbox.y1}))})}return pages}finally{w.terminate()}}
+async function fileToCanvas(file,max){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return c}finally{URL.revokeObjectURL(url)}}
+async function pdfPages(file,say){await loadLib(PDFJS);pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const doc=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;const n=Math.min(doc.numPages,4),text=[],canv=[];
+  for(let i=1;i<=n;i++){say(`Lese Seite ${i} von ${n} …`);const pg=await doc.getPage(i),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent();
+    text.push({w:vp.width,h:vp.height,words:tc.items.filter(t=>t.str&&t.str.trim()).map(t=>({t:t.str,x0:t.transform[4],x1:t.transform[4]+t.width,y0:vp.height-t.transform[5]-Math.abs(t.transform[3]||t.height||10),y1:vp.height-t.transform[5]}))})}
+  const parsed=parsePlanWords(text);if(parsed.items.length)return parsed;
+  say('Die PDF enthält den Plan als Bild – starte Texterkennung …');
+  for(let i=1;i<=n;i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:2.2}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:g,viewport:vp}).promise;canv.push(c)}
+  return parsePlanWords(await ocrCanvases(canv,say))}
 async function importPlan(file){if(!file)return;const pdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name);
   if(/\.pages$/i.test(file.name))return toast('Pages-Dateien kann ich nicht lesen – bitte in Pages als PDF exportieren oder ein Foto machen.');
-  if(pdf&&file.size>10*1024*1024)return toast('Die PDF ist zu groß (max. 10 MB).');
-  openSheet(`<h3>Plan wird gelesen …</h3><p>Das dauert meist 10–30 Sekunden.</p><div class="ring" style="width:80px;--p:30%;margin:16px auto;animation:spin 1s linear infinite"><div></div></div><p class="err" id="impE"></p><div class="act"><button type="button" data-close>Abbrechen</button></div>`);
-  try{let type,data;
-    if(pdf){type='application/pdf';data=await toB64(file)}else{const r=await shrinkTo(file,2200,.88);type='image/jpeg';data=await toB64(r.b)}
-    const{data:res,error}=await S.sb.functions.invoke('plan-import',{body:{type,data,known:S.ex.map(e=>e.name)}});
-    if(error){let m=error.message;try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(x){}throw new Error(m)}
-    if($('#ov2').hidden)return;const pl=res&&res.plan;if(!pl||!Array.isArray(pl.items))throw new Error('Kein Plan erkannt.');
-    const lines=v=>Array.isArray(v)?v.map(String).join('\n'):String(v||'');
-    const items=pl.items.filter(x=>x&&x.name).map(x=>{const e=matchEx(x.name);return{ex:e?e.id:'',name:e?'':String(x.name).slice(0,80),custom:!e,sets:Math.max(1,Math.min(20,parseInt(x.sets)||3)),reps:String(x.reps??'').slice(0,20),rest:String(x.rest??'').slice(0,20),pct:String(x.pct??'').replace(/%/g,'').trim().slice(0,60),note:String(x.note??'').slice(0,120),sub:!!x.sub}});
-    if(items[0])items[0].sub=false;
-    const c=pl.circuit||{};const circuit={on:!!(c.on&&Array.isArray(c.items)&&c.items.length),rounds:+c.rounds||3,work:+c.work||40,rest:+c.rest>=0?+c.rest:20,pause:+c.pause>=0?+c.pause:120,
-      items:(Array.isArray(c.items)?c.items:[]).filter(x=>x&&x.name).map(x=>{const e=matchEx(x.name);return{ex:e?e.id:'',name:e?'':String(x.name).slice(0,80),custom:!e,note:String(x.note??'').slice(0,80)}})};
-    S.importDraft={name:String(pl.name||'').slice(0,80),plan_date:/^\d{4}-\d{2}-\d{2}$/.test(pl.plan_date||'')?pl.plan_date:todayYmd(),for_whom:pl.for_whom?String(pl.for_whom).slice(0,60):'',
-      data:{color:'red',warmup:lines(pl.warmup),items,circuit,cooldown:lines(pl.cooldown)}};
+  if(file.size>25*1024*1024)return toast('Die Datei ist zu groß (max. 25 MB).');
+  openSheet(`<h3>Plan wird gelesen …</h3><p id="impS">Einen Moment …</p><div class="ring" style="width:80px;--p:30%;margin:16px auto;animation:spin 1s linear infinite"><div></div></div><p class="note">Fotos: möglichst gerade und scharf, gutes Licht. Bei Fotos dauert die Texterkennung 20–60 Sekunden.</p><p class="err" id="impE"></p><div class="act"><button type="button" data-close>Abbrechen</button></div>`);
+  const say=t=>{const e=$('#impS');if(e)e.textContent=t};
+  try{const pl=pdf?await pdfPages(file,say):parsePlanWords(await ocrCanvases([await fileToCanvas(file,2400)],say));
+    if($('#ov2').hidden)return;if(!pl.items.length)throw new Error('Keine Übungstabelle erkannt. Am besten klappt es mit einer PDF aus Pages (Ablage → Exportieren → PDF) oder einem geraden, scharfen Foto.');
+    const items=pl.items.map(x=>{const e=matchEx(x.name);return{ex:e?e.id:'',name:e?'':String(x.name).slice(0,80),custom:!e,sets:Math.max(1,Math.min(20,parseInt(x.sets)||3)),reps:String(x.reps??'').slice(0,20),rest:String(x.rest??'').slice(0,20),pct:String(x.pct??'').slice(0,60),note:String(x.note??'').slice(0,120),sub:!!x.sub}});
+    if(items[0])items[0].sub=false;const c=pl.circuit;
+    const circuit={...c,items:c.items.map(x=>{const e=matchEx(x.name);return{ex:e?e.id:'',name:e?'':String(x.name).slice(0,80),custom:!e,note:String(x.note||'').slice(0,80)}})};
+    S.importDraft={name:String(pl.name||'').slice(0,80),plan_date:pl.plan_date||todayYmd(),for_whom:'',data:{color:'red',warmup:pl.warmup.join('\n'),items,circuit,cooldown:pl.cooldown.join('\n')}};
     closeSheet();location.hash='p-neu';toast(`${items.length} Übungen erkannt – bitte prüfen und speichern.`)}
-  catch(x){console.error(x);const e=$('#impE');if(e)e.textContent='Das hat nicht geklappt: '+(x.message||x)}}
+  catch(x){console.error(x);const e=$('#impE');if(e)e.textContent=x.message||String(x);say('Das hat nicht geklappt.')}}
 $('#plImp').onchange=e=>{importPlan(e.target.files[0]);e.target.value=''};
 
 // ---------- Plan als PDF / Drucken ----------
