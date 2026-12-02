@@ -137,6 +137,10 @@ details.card{margin-top:16px}summary{cursor:pointer;font-weight:600;min-height:2
 .ring{width:min(70vw,300px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:conic-gradient(var(--acc) var(--p,100%),var(--line) 0)}.ring>div{width:88%;aspect-ratio:1;border-radius:50%;background:var(--bg);display:grid;place-items:center}
 .olist button{display:flex;width:100%;justify-content:space-between;text-align:left;margin-bottom:6px;min-height:48px}.olist button.cur{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 @media(max-width:600px){.tabs a{padding:8px 9px}.brand h1{font-size:24px}.g3,.g4{grid-template-columns:1fr 1fr}.it .ig{grid-template-columns:60px 1fr 1fr}.it .ig>div:nth-child(4){grid-column:1/-1}.rbot{grid-template-columns:1fr 1fr}.rbot .pri{grid-column:1/-1;order:-1;min-height:58px}}
+.inst{display:flex;align-items:center;gap:10px;background:var(--acc);color:#fff;padding:10px max(4vw,14px);padding-top:max(10px,env(safe-area-inset-top));font-weight:600;position:relative;z-index:12}
+.inst img{width:34px;height:34px;border-radius:8px;flex:none}.inst span{flex:1;line-height:1.3}.inst small{display:block;font-weight:400;opacity:.9;font-size:13px}
+.inst button{min-height:40px;padding:0 14px;font-size:15px;border:0}.inst .go{background:#fff;color:var(--acc)}.inst .x{color:#fff;width:40px;font-size:20px;background:none}
+.steps{margin:10px 0 0;padding-left:22px}.steps li{margin:8px 0}.steps b{white-space:nowrap}.ios-share{display:inline-block;vertical-align:-4px}
 @media(max-width:760px){.calc,.two{grid-template-columns:1fr}.cin{border-right:0;border-bottom:1px solid var(--line)}.exHead{grid-template-columns:88px 1fr}.exImg{width:88px}}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}}
 </style>
@@ -144,6 +148,7 @@ details.card{margin-top:16px}summary{cursor:pointer;font-weight:600;min-height:2
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 </head><body>
 
+<div class="inst" id="inst" hidden role="region" aria-label="App installieren"><img src="icon-192.png" alt=""><span>Als App installieren<small>Kraftraum auf den Home-Bildschirm legen</small></span><button class="go" id="instGo">Installieren</button><button class="x" id="instX" aria-label="Hinweis schließen">✕</button></div>
 <!-- Anmeldung -->
 <div class="authWrap" id="auth" hidden><div class="authCard">
   <div class="brand"><svg width="38" height="38" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#d22f27"/><circle cx="17" cy="17" r="9" fill="none" stroke="#15171a" stroke-width="2" opacity=".5"/><circle cx="17" cy="17" r="3.5" fill="#f1efea"/></svg><h1>Kraftraum</h1></div>
@@ -744,6 +749,29 @@ $('#rList').onclick=()=>{const it=R.p.data.items,nr=numbering(it),seen=new Set()
   $('#sheet').querySelector('.olist').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;R.rest=null;R.ci=null;R.i=+b.dataset.j;closeSheet();renderRun()}};
 document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&!$('#run').hidden&&!R.wl){try{R.wl=await navigator.wakeLock.request('screen')}catch(e){}}});
 
+
+// ---------- Auf den Home-Bildschirm ----------
+{const standalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/.test(ua),mac=/Macintosh/.test(ua)&&!ios;
+  const safari=/Safari/.test(ua)&&!/Chrome|CriOS|FxiOS|EdgiOS|OPiOS|Edg\//.test(ua),iosOther=ios&&/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  let prompt=null;
+  const show=()=>{if(!standalone())$('#inst').hidden=false};const hide=()=>{$('#inst').hidden=true};
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e;show()});
+  addEventListener('appinstalled',()=>{prompt=null;hide();toast('Kraftraum ist jetzt auf deinem Home-Bildschirm.')});
+  matchMedia('(display-mode: standalone)').addEventListener?.('change',e=>{if(e.matches)hide()});
+  show();
+  $('#instX').onclick=hide;
+  const shareIcon='<svg class="ios-share" width="20" height="22" viewBox="0 0 20 22" aria-label="Teilen-Symbol"><path d="M10 1v13M5.5 5.5 10 1l4.5 4.5M6 9H3.5A1.5 1.5 0 0 0 2 10.5v9A1.5 1.5 0 0 0 3.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 16.5 9H14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function guide(){let h;
+    if(ios&&!iosOther)h=`<p>Auf dem iPhone/iPad geht das nur über das Teilen-Menü von Safari:</p><ol class="steps"><li>Unten (iPad: oben rechts) auf <b>Teilen</b> ${shareIcon} tippen.</li><li>Nach unten scrollen und <b>„Zum Home-Bildschirm“</b> wählen.</li><li>Oben rechts auf <b>Hinzufügen</b> tippen.</li></ol><p class="note">Siehst du „Zum Home-Bildschirm“ nicht? Ganz unten auf „Aktionen bearbeiten …“ tippen und es hinzufügen.</p>`;
+    else if(iosOther)h=`<p>So geht es in diesem Browser auf dem iPhone/iPad:</p><ol class="steps"><li>Auf <b>Teilen</b> ${shareIcon} tippen (in Chrome oben in der Adressleiste).</li><li><b>„Zum Home-Bildschirm“</b> wählen und <b>Hinzufügen</b> tippen.</li></ol><p class="note">Klappt das nicht, öffne die Seite in <b>Safari</b> und mach es dort.</p>`;
+    else if(android)h=`<ol class="steps"><li>Oben rechts auf das Menü <b>⋮</b> tippen.</li><li><b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b> wählen.</li><li>Mit <b>Installieren</b> bzw. <b>Hinzufügen</b> bestätigen.</li></ol>`;
+    else if(mac&&safari)h=`<ol class="steps"><li>In der Menüleiste auf <b>Ablage</b> klicken.</li><li><b>„Zum Dock hinzufügen …“</b> wählen und bestätigen.</li></ol><p class="note">Dann liegt der Kraftraum als App im Dock.</p>`;
+    else h=`<ol class="steps"><li>Rechts in der Adressleiste auf das <b>Installieren-Symbol</b> (Bildschirm mit Pfeil) klicken – oder im Browser-Menü <b>⋮</b> auf <b>„Kraftraum installieren“</b> bzw. <b>„App installieren“</b>.</li><li>Mit <b>Installieren</b> bestätigen.</li></ol>`;
+    openSheet(`<h3>Kraftraum auf den Home-Bildschirm</h3>${h}<div class="act"><button type="button" class="pri" data-close>Verstanden</button></div>`)}
+  $('#instGo').onclick=async()=>{if(prompt){prompt.prompt();const r=await prompt.userChoice.catch(()=>null);prompt=null;if(r&&r.outcome==='accepted')hide();return}guide()};
+}
 
 // ---------- Anmeldung ----------
 const aErr=t=>{$('#aErr').textContent=t||''};
