@@ -184,6 +184,10 @@ a.brand{color:inherit;text-decoration:none}
 .fpop img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.fpop.bye{animation:dbye .45s ease-in both}
 .fperch{position:absolute;z-index:3;width:76px;padding:4px 4px 12px;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.25);transform:rotate(5deg);right:12px;top:-58px;pointer-events:none;animation:dpop .55s cubic-bezier(.3,1.6,.5,1) both}.fperch img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
 .upl{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;margin:8px 0}.upl img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.tile2{display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-decoration:none;color:inherit;transition:transform .15s}.tile2:hover{transform:translateY(-2px)}
+.tile2 .ti{width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);display:grid;place-items:center;margin-bottom:6px}.tile2 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile2 b{font-size:18px}.tile2 small{color:var(--mute);font-size:14px}.setc{margin-top:0!important}.setc>h3{display:none}
 @media(max-width:760px){.calc,.two{grid-template-columns:1fr}.cin{border-right:0;border-bottom:1px solid var(--line)}.exHead{grid-template-columns:88px 1fr}.exImg{width:88px}}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}}
 </style>
@@ -306,14 +310,15 @@ a.brand{color:inherit;text-decoration:none}
 </div></section>
 
 <section id="vSet" class="band" hidden><div class="wrap set">
-  <h2 style="margin-bottom:14px">Einstellungen</h2>
-  <div class="card"><h3>Konto</h3><p class="note" id="sRole" style="margin-top:0"></p>
+  <a class="back" id="setBack" href="#einstellungen" hidden>← Einstellungen</a><h2 style="margin-bottom:14px" id="setTitle">Einstellungen</h2>
+  <div class="tiles" id="setTiles"><a class="tile2" href="#e-konto"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span><b>Konto</b><small>Name, Telefon, Benutzername, Passwort</small></a><a class="tile2" href="#e-push"><span class="ti"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><b>Push-Benachrichtigungen</b><small>Neuer Plan, Pause vorbei</small></a><a class="tile2" href="#e-design"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></span><b>Design</b><small>Hell/Dunkel, Farbe, Startseite, Schriftgröße</small></a><a class="tile2" href="#e-training"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></span><b>Training</b><small>Pausen-Timer</small></a><a class="tile2" href="#e-app"><span class="ti"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span><b>App</b><small>Auf den Home-Bildschirm</small></a></div>
+  <div class="card setc" data-sec="konto"><h3>Konto</h3><p class="note" id="sRole" style="margin-top:0"></p>
     <form id="accF"><div class="g2"><div><label for="aFirst">Vorname</label><input id="aFirst" required maxlength="40"></div><div><label for="aLast">Nachname</label><input id="aLast" required maxlength="40"></div>
     <div><label for="aPhone">Telefon (optional)</label><input id="aPhone" type="tel" maxlength="30"></div><div><label for="aUser">Benutzername (zum Anmelden)</label><input id="aUser" required minlength="3" maxlength="30" autocapitalize="none"></div></div>
     <p class="note" id="aMail"></p><p class="err" id="accE"></p><button class="pri">Konto speichern</button></form>
     <form id="pwF" style="margin-top:22px;border-top:1px solid var(--line);padding-top:4px"><label for="aPw">Neues Passwort (mind. 6 Zeichen)</label><div class="row" style="margin:0"><input id="aPw" type="password" autocomplete="new-password" minlength="6" required><button>Passwort ändern</button></div><p class="err" id="pwE"></p></form></div>
-  <div class="card" style="margin-top:16px"><h3>Push-Benachrichtigungen</h3><div id="pushBox"><p class="note">Lade …</p></div></div>
-  <div class="card" style="margin-top:16px"><h3>Design</h3>
+  <div class="card setc" data-sec="push" style="margin-top:16px"><h3>Push-Benachrichtigungen</h3><div id="pushBox"><p class="note">Lade …</p></div></div>
+  <div class="card setc" data-sec="design" style="margin-top:16px"><h3>Design</h3>
     <label>Darstellung</label><div class="seg" id="dTheme"><button type="button" data-v="auto">Automatisch</button><button type="button" data-v="light">Hell</button><button type="button" data-v="dark">Dunkel</button></div>
     <label>Akzentfarbe</label><div class="colors" id="dAcc"></div>
     <label for="dStart">Startseite (beim Öffnen und beim Tippen auf „Kraftraum“)</label><select id="dStart"><option value="">Übungen</option><option value="max">Meine Max-Kraft</option><option value="plaene">Trainingspläne</option><option value="team">Team</option><option value="fotos">Fotos</option></select>
@@ -321,8 +326,8 @@ a.brand{color:inherit;text-decoration:none}
     <div class="tgl" style="margin-top:8px"><span><b>Fotos aus dem Kraftraum zwischendurch</b><small>Ab und zu ploppt irgendwo klein ein Foto aus der Foto-Cloud auf</small></span><label class="sw"><input type="checkbox" id="dFotos" aria-label="Fotos zwischendurch"><span></span></label></div>
     <div class="tgl"><span><b>Dinos zwischendurch</b><small>Die Dinos tauchen hier und da auf</small></span><label class="sw"><input type="checkbox" id="dDinos" aria-label="Dinos zwischendurch"><span></span></label></div>
   </div>
-  <div class="card" style="margin-top:16px"><h3>Training</h3><label class="chk" style="margin-top:0"><input type="checkbox" id="sTimer"><span><b>Pausen-Timer im Training</b><br><small>Zählt nach jedem Satz die Pause herunter (lässt sich im Training auch oben umschalten).</small></span></label></div>
-  <div class="card" style="margin-top:16px"><h3>App</h3><p class="note" style="margin-top:0" id="sApp"></p><button id="sInstall">Auf den Home-Bildschirm</button></div>
+  <div class="card setc" data-sec="training" style="margin-top:16px"><h3>Training</h3><label class="chk" style="margin-top:0"><input type="checkbox" id="sTimer"><span><b>Pausen-Timer im Training</b><br><small>Zählt nach jedem Satz die Pause herunter (lässt sich im Training auch oben umschalten).</small></span></label></div>
+  <div class="card setc" data-sec="app" style="margin-top:16px"><h3>App</h3><p class="note" style="margin-top:0" id="sApp"></p><button id="sInstall">Auf den Home-Bildschirm</button></div>
 </div></section>
 <section id="vMax" class="band" hidden><div class="wrap">
   <h2 style="margin-bottom:6px">Meine Max-Kraft</h2><p class="note" style="margin-top:0">Aktueller Wert pro Übung, darunter der vorherige. Tippen öffnet Rechner und Verlauf.</p>
@@ -561,11 +566,12 @@ function applyPerms(){if(window.instCheck)window.instCheck();const n=Object.valu
 
 function render(){applyPerms();if(S.view==='list')renderList();else if(S.view==='ex')renderEx();else if(S.view==='team')renderTeam();else if(S.view==='plans')renderPlans();else if(S.view==='plan')renderPlan();else if(S.view==='edit')renderEditMeta();else if(S.view==='set'){if(S.setShown!==true){S.setShown=true;fillSettings();fillDesign()}}else if(S.view==='max')renderMax();else if(S.view==='fotos')renderFotos();else renderUsers()}
 function route(){if(!$('#run').hidden)closeRun();const h=location.hash.slice(1),m=/^u-([0-9a-f-]{36})$/.exec(h),pm=/^p-([0-9a-f-]{36})$/.exec(h),em=/^pe-([0-9a-f-]{36})$/.exec(h);
-  let v=m?'ex':pm?'plan':em||h==='p-neu'?'edit':h==='plaene'?'plans':h==='einstellungen'?'set':h==='max'?'max':h==='fotos'?'fotos':h==='team'?'team':h==='zugaenge'&&perm('users')?'users':'list';
+  let v=m?'ex':pm?'plan':em||h==='p-neu'?'edit':h==='plaene'?'plans':h==='einstellungen'||/^e-(konto|push|design|training|app)$/.test(h)?'set':h==='max'?'max':h==='fotos'?'fotos':h==='team'?'team':h==='zugaenge'&&perm('users')?'users':'list';
   if(pm&&pm[1]!==S.planId){S.planId=pm[1];S.pwho=null}
   if(v==='edit'&&S.view!=='edit'){S.editReq=em?em[1]:null;startEdit(S.editReq)}
   if(m&&m[1]!==S.cur){S.cur=m[1];S.who=null;S.bar=null}
-  if(v!==S.view){window.scrollTo(0,0);S.setShown=false}S.view=v;
+  const sub=v==='set'&&h.startsWith('e-')?h.slice(2):'';if(v!==S.view||sub!==S.setSub){window.scrollTo(0,0);S.setShown=false}S.setSub=sub;S.view=v;
+  if(v==='set'){$('#setTiles').hidden=!!sub;$('#setBack').hidden=!sub;document.querySelectorAll('#vSet .setc').forEach(c=>c.hidden=c.dataset.sec!==sub);$('#setTitle').textContent=sub?({konto:'Konto',push:'Push-Benachrichtigungen',design:'Design',training:'Training',app:'App'})[sub]:'Einstellungen'}
   $('#vList').hidden=v!=='list';$('#vEx').hidden=v!=='ex';$('#vTeam').hidden=v!=='team';$('#vUsers').hidden=v!=='users';$('#vPlans').hidden=v!=='plans';$('#vPlan').hidden=v!=='plan';$('#vEdit').hidden=v!=='edit';$('#vSet').hidden=v!=='set';$('#vMax').hidden=v!=='max';$('#vFotos').hidden=v!=='fotos';$('#tFotos').classList.toggle('on',v==='fotos');$('#tMax').classList.toggle('on',v==='max');$('#tSet').classList.toggle('on',v==='set');menuOpen(false);
   $('#tPlans').classList.toggle('on',v==='plans'||v==='plan'||v==='edit');
   $('#tList').classList.toggle('on',v==='list'||v==='ex');$('#tTeam').classList.toggle('on',v==='team');$('#tUsers').classList.toggle('on',v==='users');render();if(window.rollDinos)setTimeout(rollDinos,0)}
