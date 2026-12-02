@@ -448,15 +448,16 @@ const group=side=>{const m=new Map();side.forEach(p=>m.set(p,(m.get(p)||0)+1));r
 const sideTxt=side=>side.length?group(side).map(([p,n])=>(n>1?n+' × ':'')+nf(p)).join(' + '):'nur Stange';
 
 function draw(){barSvg($('#barSvg'),S.side)}
-function barSvg(s,side){const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
-  const cy=H/2,cx=W/2,gap=Math.max(34,W*.17),avail=cx-gap-18;
+function barSvg(s,side,labels){const W=s.clientWidth,H0=s.clientHeight;if(!W||!H0)return;
+  const top=labels?14:0,H=H0-top,cy=top+H/2,cx=W/2,gap=Math.max(34,W*.17),avail=cx-gap-18;
   const tot=side.reduce((a,p)=>a+PW[p]+2,0)||1,k=Math.min(1.5,avail/tot);
   let g=`<rect x="${cx-gap}" y="${cy-4}" width="${gap*2}" height="8" rx="3" fill="var(--steel)"/>`;
   for(const d of[-1,1]){const c=cx+d*gap;
     g+=`<rect x="${d<0?6:c}" y="${cy-8}" width="${cx-gap-6}" height="16" rx="4" fill="var(--steel)"/>`;
     g+=`<rect x="${c-(d<0?10:0)}" y="${cy-H*.13}" width="10" height="${H*.26}" rx="3" fill="var(--ink)" opacity=".75"/>`;
     let x=c+d*10;for(const p of side){const w=PW[p]*k,h=PH[p]*H*.94,rx=d>0?x+1:x-1-w;
-      g+=`<rect x="${rx}" y="${cy-h/2}" width="${w}" height="${h}" rx="3" fill="${PC[p]}" stroke="rgba(0,0,0,.35)"/>`;x+=d*(w+2*k)}}
+      g+=`<rect x="${rx}" y="${cy-h/2}" width="${w}" height="${h}" rx="3" fill="${PC[p]}" stroke="rgba(0,0,0,.35)"/>`;
+      if(labels)g+=`<text x="${rx+w/2}" y="${cy-h/2-3}" text-anchor="middle" font-size="10" font-weight="700" font-family="Barlow,sans-serif" fill="var(--mute)">${String(p).replace('.',',')}</text>`;x+=d*(w+2*k)}}
   s.innerHTML=g}
 const ro=new ResizeObserver(draw);ro.observe($('#barSvg'));
 
@@ -854,6 +855,8 @@ async function openRun(p,start){R.p=p;R.u=S.pwho||S.uid;R.sid=crypto.randomUUID(
   $('#run').hidden=false;document.body.style.overflow='hidden';$('#rPlan').textContent=p.name;
   try{R.wl=await navigator.wakeLock.request('screen')}catch(e){R.wl=null}
   clearInterval(R.tick);R.tick=setInterval(tick,250);renderRun()}
+function nextLoad(nx){const it=R.p.data.items[nx.i],e=it.ex&&exById(it.ex);if(!e||isStabi(e))return null;const E=R.log[nx.i+'-'+nx.k],L=setLoad(it,nx.k,R.u);
+  const kg=E&&E.kg!=null?E.kg:(L&&L.a?L.a.total:null);if(kg==null)return null;const bar=+e.bar_kg,C2=bar?calc(kg,bar):null;return{total:C2?C2.total:kg,side:C2?C2.side:[],bar}}
 function nextTxt(after){const nx=R.steps[after];if(!nx)return'';if(nx.t!=='set')return nx.t==='circ'?'Weiter mit: CoolDown – Gangplan':nx.t==='cool'?'Weiter mit: CoolDown':'Training geschafft!';
   const it=R.p.data.items[nx.i],L=setLoad(it,nx.k,R.u),reps=/^\s*[\d\s,.-]+\s*$/.test(it.reps)?it.reps+' Wdh.':it.reps;
   let t=`Nächster Satz: ${itemName(it)} – Satz ${nx.k+1} von ${nx.n} · ${reps}`;if(L&&L.a){t+=` · ${loadTxt(L)} kg`;if(L.bar)t+=L.a.side.length?` · pro Seite: ${sideTxt(L.a.side)} kg`:' · nur Stange'}return t}
@@ -903,9 +906,9 @@ function renderRun(){const st=R.steps[R.i],m=$('#rMain'),tot=R.steps.length-1,li
   $('#rBarFill').style.width=(R.i/Math.max(1,tot)*100)+'%';const sets=R.steps.filter(x=>x.t==='set'),done=R.steps.slice(0,R.rest?R.rest.after:R.i).filter(x=>x.t==='set').length;
   $('#rProg').textContent=`${done} von ${sets.length} Sätzen · Gewichte für ${R.u===S.uid?'mich':nameOf(R.u)}`;
   $('#rNext').textContent=nextLabel();$('#rPrev').disabled=R.i===0&&!R.rest;
-  if(R.rest){const nx=R.steps[R.rest.after];let nt='';if(nx&&nx.t==='set'){const it=R.p.data.items[nx.i],L=setLoad(it,nx.k,R.u);nt=`${esc(itemName(it))} – Satz ${nx.k+1} von ${nx.n}${L&&L.a?' – '+loadTxt(L)+' kg':''}${L&&L.a&&L.bar&&L.a.side.length?'<br><span style="font-size:26px;color:var(--acc)">pro Seite: '+esc(sideTxt(L.a.side))+' kg</span>':''}`}else if(nx)nt=nx.t==='circ'?'CoolDown – Gangplan':nx.t==='cool'?'CoolDown':'Fertig';
-    m.innerHTML=`<div class="timer"><div class="rk">Pause</div><div class="ring" id="tRing"><div><span class="num" id="tNum">${mmss((R.rest.end-Date.now())/1000)}</span></div></div><div class="tb"><button id="tMinus">− 15 s</button><button id="tPlus">+ 15 s</button></div><div><div class="rk">Als Nächstes</div><b style="font-size:20px">${nt}</b></div>${R.rest.dino?`<img src="dinos/${R.rest.dino}.webp" class="dino dino-run" alt="">`:''}</div>`;
-    $('#tPlus').onclick=()=>{R.rest.end+=15000;R.rest.total+=15;tpSchedule()};$('#tMinus').onclick=()=>{R.rest.end-=15000;if(R.rest.end-Date.now()>3000)tpSchedule();else tpCancel()};return}
+  if(R.rest){const nx=R.steps[R.rest.after];let nt='';let nl=null;if(nx&&nx.t==='set'){const it=R.p.data.items[nx.i];nl=nextLoad(nx);nt=`${esc(itemName(it))} – Satz ${nx.k+1} von ${nx.n}${nl?' – '+nf(nl.total)+' kg':''}${nl&&nl.bar&&nl.side.length?'<br><span style="font-size:26px;color:var(--acc)">pro Seite: '+esc(sideTxt(nl.side))+' kg</span>':''}`}else if(nx)nt=nx.t==='circ'?'CoolDown – Gangplan':nx.t==='cool'?'CoolDown':'Fertig';
+    m.innerHTML=`<div class="timer"><div class="rk">Pause</div><div class="ring" id="tRing"><div><span class="num" id="tNum">${mmss((R.rest.end-Date.now())/1000)}</span></div></div><div class="tb"><button id="tMinus">− 15 s</button><button id="tPlus">+ 15 s</button></div><div><div class="rk">Als Nächstes</div><b style="font-size:20px">${nt}</b>${nl&&nl.bar&&nl.side.length?'<div class="fig" style="min-height:92px;margin:6px 0 0;width:min(100%,420px)"><svg id="restSvg" aria-hidden="true"></svg></div>':''}</div>${R.rest.dino?`<img src="dinos/${R.rest.dino}.webp" class="dino dino-run" alt="">`:''}</div>`;
+    if(R.ro)R.ro.disconnect();if($('#restSvg')){const sv=$('#restSvg'),sd=nl.side;R.ro=new ResizeObserver(()=>barSvg(sv,sd,true));R.ro.observe(sv)}$('#tPlus').onclick=()=>{R.rest.end+=15000;R.rest.total+=15;tpSchedule()};$('#tMinus').onclick=()=>{R.rest.end-=15000;if(R.rest.end-Date.now()>3000)tpSchedule();else tpCancel()};return}
   if(st.t==='warm')m.innerHTML=`<div class="rk">Zuerst</div><div class="rn">WarmUp</div><ul class="hist">${lines(R.p.data.warmup).map(x=>`<li style="font-size:18px">${esc(x)}</li>`).join('')}</ul>`;
   else if(st.t==='set'){m.innerHTML=setView(st);if(R.ro)R.ro.disconnect();const sv=$('#runSvg');if(sv){const it=R.p.data.items[st.i],e=it.ex&&exById(it.ex),E=R.log[logKey(st)],L=setLoad(it,st.k,R.u),kg=E&&E.kg!=null?E.kg:(L&&L.a?L.a.total:0),sd=calc(kg,+e.bar_kg).side;R.ro=new ResizeObserver(()=>barSvg(sv,sd));R.ro.observe(sv)}
     const E=R.log[logKey(st)];if(E){m.querySelectorAll('[data-kg]').forEach(b=>b.onclick=()=>{E.kg=Math.max(0,Math.round(((E.kg??0)+ +b.dataset.kg)/1.25)*1.25);renderRun()});
