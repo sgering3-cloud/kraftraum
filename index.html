@@ -114,6 +114,13 @@ details.card{margin-top:16px}summary{cursor:pointer;font-weight:600;min-height:2
 .ci{display:flex;gap:8px;margin-bottom:8px}.ci input:first-child{flex:2}.ci input{flex:1.3}.ci button{min-height:44px;padding:0 12px}
 .pl-l{display:grid;gap:10px}.pc{display:grid;grid-template-columns:8px 1fr auto;gap:0 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 0;text-decoration:none;color:inherit;overflow:hidden}
 .pc i{align-self:stretch;margin:-12px 0}.pc b{font-size:18px}.pc small{display:block;color:var(--mute);font-size:14px}.pc .d{font:700 20px "Barlow Condensed",sans-serif;text-align:right;white-space:nowrap}
+.ftool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}.ftool select{flex:1 1 200px;max-width:360px;margin:0}
+.fbar{display:flex;gap:8px;margin-left:auto}.fbt{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;font-weight:600}
+.fbt[aria-expanded="true"],.fbt.act{border-color:var(--acc);color:var(--acc)}.fcnt{background:var(--acc);color:#fff;border-radius:99px;font-size:12px;min-width:20px;height:20px;display:inline-grid;place-items:center;padding:0 6px}
+.fsearch{margin:0 0 12px}.fsearch input{width:100%}
+.fpanel{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:4px 14px 14px;margin:0 0 14px}.fpanel .fgl{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin-top:12px}
+.fpanel .fend{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px}.fhit{font-size:13px;color:var(--mute)}
+mark.fm{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;border-radius:3px}
 .tagc{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;border:1px solid var(--line);margin-left:6px;vertical-align:2px}
 .grp{font:700 18px "Barlow Condensed",sans-serif;color:var(--mute);margin:18px 0 8px}
 .ph-h{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin-bottom:14px}.ph-h h2{margin-right:auto}.ph-h span{color:var(--mute)}
@@ -308,7 +315,9 @@ a.brand{color:inherit;text-decoration:none}
 
 <section id="vPlans" class="band" hidden><div class="wrap">
   <div class="row" style="justify-content:space-between;flex-wrap:wrap"><h2>Trainingspläne</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn" style="display:inline-grid;place-items:center;cursor:pointer" title="Foto oder PDF eines bestehenden Plans einlesen">⇪ Plan hochladen<input type="file" id="plImp" accept="image/*,application/pdf,.pdf" hidden></label><a class="btn pri" href="#p-neu" style="display:inline-grid;place-items:center;text-decoration:none">+ Neuer Plan</a></div></div>
-  <div class="row"><input id="pq" type="search" placeholder="Plan suchen (Name, Person, Art)" aria-label="Plan suchen"></div>
+  <div class="ftool"><div class="fbar"><button type="button" class="fbt" id="plSBtn" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Suche</span></button><button type="button" class="fbt" id="plFBtn" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filter</span><span class="fcnt" id="plFCnt" hidden></span></button></div></div>
+  <div class="fsearch" id="plSWrap" hidden><input id="pq" type="search" placeholder="Suchen: Name, Art, Übung, Person, Datum …" aria-label="Pläne durchsuchen"></div>
+  <div class="fpanel" id="plFPanel" hidden></div>
   <div id="planList"></div>
 </div></section>
 
@@ -363,7 +372,10 @@ a.brand{color:inherit;text-decoration:none}
 </div></section>
 <section id="vBuch" class="band" hidden><div class="wrap">
   <h2 style="margin-bottom:6px">Trainingsbuch</h2><p class="note" style="margin-top:0">Alle gespeicherten Sätze aus dem Trainingsmodus – geplant und tatsächlich gemacht. Sichtbar für dich und die Trainer.</p>
-  <select id="buchWho" hidden style="max-width:360px;margin-bottom:12px" aria-label="Trainingsbuch von"></select><div id="buchList"></div>
+  <div class="ftool"><select id="buchWho" hidden aria-label="Trainingsbuch von"></select><div class="fbar"><button type="button" class="fbt" id="buSBtn" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Suche</span></button><button type="button" class="fbt" id="buFBtn" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filter</span><span class="fcnt" id="buFCnt" hidden></span></button></div></div>
+  <div class="fsearch" id="buSWrap" hidden><input id="bq" type="search" placeholder="Suchen: Übung, Plan, Art, Datum …" aria-label="Trainingsbuch durchsuchen"></div>
+  <div class="fpanel" id="buFPanel" hidden></div>
+  <div id="buchList"></div>
 </div></section>
 <section id="vMax" class="band" hidden><div class="wrap">
   <h2 style="margin-bottom:6px">Meine Max-Kraft</h2><p class="note" style="margin-top:0">Aktueller Wert pro Übung, darunter der vorherige. Tippen öffnet Rechner und Verlauf.</p>
@@ -742,16 +754,41 @@ const loadTxt=L=>L.a.total===(L.b?L.b.total:L.a.total)?nf(L.a.total):nf(L.a.tota
 const pctTxt=t=>{const p=String(t??'').trim();return p?p.replace(/\s*%/g,'').split('/').map(x=>x.trim()).join(' / ')+' %':''};
 
 // Liste
-function renderPlans(){const q=$('#pq').value.trim().toLowerCase(),t=todayYmd();
+const F=(()=>{let f={};try{f=JSON.parse(localStorage.getItem('kr_filter')||'{}')}catch(e){}return{pl:{sort:'plan',cats:[],when:'all',...(f.pl||{})},bu:{sort:'new',cats:[],range:'all',plan:'',...(f.bu||{})}}})();
+const FG={pl:[['sort','Sortieren',[['plan','Nach Plandatum'],['new','Neueste zuerst'],['old','Älteste zuerst'],['created','Zuletzt erstellt'],['name','Name A–Z']]],['cats','Art',null],['when','Zeitraum',[['all','Alle'],['up','Heute & demnächst'],['past','Frühere']]]],
+  bu:[['sort','Sortieren',[['new','Neueste zuerst'],['old','Älteste zuerst']]],['cats','Art',null],['range','Zeitraum',[['all','Alle'],['7','Letzte 7 Tage'],['30','Letzte 30 Tage'],['90','Letzte 3 Monate'],['year','Dieses Jahr']]],['plan','Plan',null]]};
+const FDEF={pl:{sort:'plan',cats:[],when:'all'},bu:{sort:'new',cats:[],range:'all',plan:''}};
+function fCount(k){const f=F[k],d=FDEF[k];return Object.keys(d).filter(x=>Array.isArray(d[x])?f[x].length:f[x]!==d[x]).length}
+const fNorm=t=>String(t??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
+function fTerms(q){return fNorm(q).split(/\s+/).filter(Boolean)}
+function fHit(hay,terms){const h=fNorm(hay);return terms.every(t=>h.includes(t))}
+function fMark(text,terms){let h=esc(text);if(!terms.length)return h;const src=fNorm(text);const marks=[];terms.forEach(t=>{let i=src.indexOf(t);while(i>=0&&t){marks.push([i,i+t.length]);i=src.indexOf(t,i+t.length)}});if(!marks.length||src.length!==String(text).length)return h;
+  marks.sort((a,b)=>a[0]-b[0]);let out='',pos=0;marks.forEach(([a,b])=>{if(a<pos)return;out+=esc(String(text).slice(pos,a))+'<mark class="fm">'+esc(String(text).slice(a,b))+'</mark>';pos=b});return out+esc(String(text).slice(pos))}
+function fPanel(k,extra,render){const box=$('#'+k+'FPanel'),f=F[k];
+  const grp=(g,label,opts,multi)=>`<div class="fgl">${label}</div><div class="chips">${opts.map(([v,l])=>`<button type="button" class="${(multi?f[g].includes(v):f[g]===v)?'on':''}" data-g="${g}" data-v="${esc(v)}" aria-pressed="${multi?f[g].includes(v):f[g]===v}">${esc(l)}</button>`).join('')}</div>`;
+  box.innerHTML=FG[k].map(([g,label,opts])=>g==='cats'?grp(g,label+' <span style="text-transform:none;font-weight:500">(mehrere möglich)</span>',Object.entries(CAT),true):g==='plan'?(extra.plans.length?grp(g,label,[['','Alle'],...extra.plans]):''):grp(g,label,opts)).join('')+`<div class="fend"><span class="fhit" id="${k}FHit"></span><button type="button" data-freset>Zurücksetzen</button></div>`;
+  box.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g,v=b.dataset.v;if(Array.isArray(f[g]))f[g]=f[g].includes(v)?f[g].filter(x=>x!==v):[...f[g],v];else f[g]=v;fSave();render()});
+  box.querySelector('[data-freset]').onclick=()=>{Object.assign(f,JSON.parse(JSON.stringify(FDEF[k])));fSave();render()}}
+function fSave(){try{localStorage.setItem('kr_filter',JSON.stringify(F))}catch(e){}}
+function fUi(k,qSel,render){const n=fCount(k),c=$('#'+k+'FCnt');c.hidden=!n;c.textContent=n;$('#'+k+'FBtn').classList.toggle('act',!!n);$('#'+k+'SBtn').classList.toggle('act',!!$(qSel).value.trim())}
+function fWire(k,qSel,render){const sb=$('#'+k+'SBtn'),fb=$('#'+k+'FBtn'),sw=$('#'+k+'SWrap'),fp=$('#'+k+'FPanel');
+  sb.onclick=()=>{const o=sw.hidden;sw.hidden=!o;sb.setAttribute('aria-expanded',o);if(o)$(qSel).focus();else if($(qSel).value){$(qSel).value='';render()}};
+  fb.onclick=()=>{const o=fp.hidden;fp.hidden=!o;fb.setAttribute('aria-expanded',o)};$(qSel).addEventListener('input',render)}
+function planHay(p){const d=p.data||{};return[p.name,p.for_whom,CAT[p.category],p.category,nameOf(p.created_by),fdate(p.plan_date),p.plan_date,(d.items||[]).map(it=>itemName(it)+' '+(it.note||'')).join(' '),d.warmup,d.cooldown,d.circuit&&d.circuit.on?(d.circuit.items||[]).map(cName).join(' ')+' Gangplan':''].join(' ')}
+function renderPlans(){const q=$('#pq').value.trim(),terms=fTerms(q),t=todayYmd(),f=F.pl;
+  if(S.loaded&&S.plansOk)fPanel('pl',{},renderPlans);fUi('pl','#pq');
   if(!S.loaded){$('#planList').innerHTML='<p class="note">Lade …</p>';return}
   if(!S.plansOk){$('#planList').innerHTML='<p class="note">Für Trainingspläne fehlt noch der Datenbank-Nachtrag <b>plaene.sql</b> in Supabase.</p>';return}
-  const ps=S.plans.filter(p=>!q||[p.name,p.for_whom,CAT[p.category],nameOf(p.created_by)].join(' ').toLowerCase().includes(q));
-  const up=ps.filter(p=>p.plan_date>=t).sort((a,b)=>a.plan_date.localeCompare(b.plan_date)),old=ps.filter(p=>p.plan_date<t);
-  const card=p=>{const n=((p.data||{}).items||[]).length;return`<a class="pc" href="#p-${esc(p.id)}"><i style="background:${pcol(p)}"></i><div><b>${esc(p.name)}</b>${p.category?`<span class="tagc">${esc(CAT[p.category]||'')}</span>`:''}<small>${p.for_whom?'für '+esc(p.for_whom)+' · ':''}${n} Übung${n===1?'':'en'} · von ${esc(nameOf(p.created_by))}</small></div><span class="d">${fdate(p.plan_date)}</span></a>`};
-  $('#planList').innerHTML=!S.plans.length?(D.dinos?'<img src="dinos/kettlebell.webp" class="dino dino-e" alt="">':'')+'<p class="note" style="text-align:center">Noch keine Trainingspläne. Leg mit „+ Neuer Plan“ den ersten an.</p>':!ps.length?'<p class="note">Kein Plan passt zur Suche.</p>':
-    (up.length?`<div class="grp">Heute und demnächst</div><div class="pl-l">${up.map(card).join('')}</div>`:'')+(old.length?`<div class="grp">Frühere Pläne</div><div class="pl-l">${old.map(card).join('')}</div>`:'');
+  const ps=S.plans.filter(p=>(!f.cats.length||f.cats.includes(p.category))&&(f.when==='all'||(f.when==='up'?p.plan_date>=t:p.plan_date<t))&&(!terms.length||fHit(planHay(p),terms)));
+  const hitEx=p=>{if(!terms.length)return'';const xs=[...new Set(((p.data||{}).items||[]).map(itemName).filter(n=>terms.some(tt=>fNorm(n).includes(tt))))];return xs.length?`<small>enthält ${xs.map(x=>fMark(x,terms)).join(', ')}</small>`:''};
+  const card=p=>{const n=((p.data||{}).items||[]).length;return`<a class="pc" href="#p-${esc(p.id)}"><i style="background:${pcol(p)}"></i><div><b>${fMark(p.name,terms)}</b>${p.category?`<span class="tagc">${fMark(CAT[p.category]||'',terms)}</span>`:''}<small>${p.for_whom?'für '+fMark(p.for_whom,terms)+' · ':''}${n} Übung${n===1?'':'en'} · von ${fMark(nameOf(p.created_by),terms)}</small>${hitEx(p)}</div><span class="d">${fdate(p.plan_date)}</span></a>`};
+  const hit=$('#plFHit');if(hit)hit.textContent=`${ps.length} von ${S.plans.length} Plänen`;
+  const by=f.sort==='plan'?null:f.sort==='new'?(a,b)=>b.plan_date.localeCompare(a.plan_date):f.sort==='old'?(a,b)=>a.plan_date.localeCompare(b.plan_date):f.sort==='created'?(a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')):(a,b)=>a.name.localeCompare(b.name,'de');
+  let body;if(by)body=`<div class="pl-l">${ps.slice().sort(by).map(card).join('')}</div>`;
+  else{const up=ps.filter(p=>p.plan_date>=t).sort((a,b)=>a.plan_date.localeCompare(b.plan_date)),old=ps.filter(p=>p.plan_date<t);body=(up.length?`<div class="grp">Heute und demnächst</div><div class="pl-l">${up.map(card).join('')}</div>`:'')+(old.length?`<div class="grp">Frühere Pläne</div><div class="pl-l">${old.map(card).join('')}</div>`:'')}
+  $('#planList').innerHTML=!S.plans.length?(D.dinos?'<img src="dinos/kettlebell.webp" class="dino dino-e" alt="">':'')+'<p class="note" style="text-align:center">Noch keine Trainingspläne. Leg mit „+ Neuer Plan“ den ersten an.</p>':!ps.length?'<p class="note">Kein Plan passt zu Suche und Filter.</p>':body;
 }
-$('#pq').addEventListener('input',renderPlans);
+fWire('pl','#pq',renderPlans);
 
 // Ansicht
 function renderPlan(){const p=planById(S.planId),v=$('#planView');
@@ -1312,13 +1349,19 @@ async function renderBuch(){const box=$('#buchList');if(!S.loaded){box.innerHTML
     if(sel.options.length!==ppl.length)sel.innerHTML=ppl.map(p=>`<option value="${esc(p.id)}"${p.id===who?' selected':''}>${esc(p.id===S.uid?'Mein Trainingsbuch':nameOf(p.id))}</option>`).join('')}else sel.hidden=true;
   let list=S.wsets.filter(w=>w.user_id===who);
   if(who!==S.uid){box.innerHTML='<p class="note">Lade …</p>';const r=await S.sb.from('workout_sets').select('*').eq('user_id',who).order('done_at',{ascending:false}).limit(1500);list=r.data||[]}
-  const ss=sessionsOf(list);
-  box.innerHTML=!ss.length?`<p class="note">${who===S.uid?'Noch keine Trainings gespeichert. Starte einen Plan mit „▶ Training starten“ – jeder Satz landet automatisch hier.':'Noch keine Trainings gespeichert.'}</p>`:ss.map(x=>{const exs=new Map();x.ws.forEach(w=>{const k=w.item_idx+'|'+w.ex_name;if(!exs.has(k))exs.set(k,[]);exs.get(k).push(w)});
-    return`<details class="sess2"><summary><b>${esc(x.plan||'Training')}</b><span class="note">${esc(fd(x.date+'T12:00'))} · ${exs.size} Übungen · ${x.ws.length} Sätze</span></summary>
-    ${[...exs].map(([k,ws])=>`<div class="sx"><h4>${esc(k.split('|')[1])}</h4>${ws.map(w=>{const d=w.planned_kg!=null&&w.kg!=null?Math.round((w.kg-w.planned_kg)*100)/100:null;return`<div class="sr"><span class="note">Satz ${w.set_no}</span><span><b>${w.kg!=null?nf(w.kg)+' kg':'–'}${w.reps!=null?' × '+w.reps:''}</b>${w.planned_kg!=null?` <span class="note">geplant ${nf(w.planned_kg)} kg</span>`:''}</span>${d==null?'':d>0?`<span class="badge up">+${nf(d)}</span>`:d<0?`<span class="badge dn">${nf(d)}</span>`:'<span class="badge eq">=</span>'}</div>`}).join('')}</div>`).join('')}
+  const all=sessionsOf(list),f=F.bu,q=$('#bq').value.trim(),terms=fTerms(q),catOfS=x=>{const pp=S.plans.find(p=>p.id===x.ws[0].plan_id);return pp?pp.category:null};
+  const pnames=[...new Set(all.map(x=>x.plan).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));if(f.plan&&!pnames.includes(f.plan))f.plan='';
+  fPanel('bu',{plans:pnames.map(n=>[n,n])},renderBuch);fUi('bu','#bq');
+  const now=new Date(),since=f.range==='all'?'':f.range==='year'?now.getFullYear()+'-01-01':new Date(now-(+f.range)*864e5).toISOString().slice(0,10);
+  let ss=all.filter(x=>(!f.cats.length||f.cats.includes(catOfS(x)))&&(!since||x.date>=since)&&(!f.plan||x.plan===f.plan)&&(!terms.length||fHit([x.plan,CAT[catOfS(x)],catOfS(x),fd(x.date+'T12:00'),x.date,x.ws.map(w=>w.ex_name).join(' ')].join(' '),terms)));
+  if(f.sort==='old')ss=ss.slice().reverse();const fh=$('#buFHit');if(fh)fh.textContent=`${ss.length} von ${all.length} Trainings`;
+  box.innerHTML=!all.length?`<p class="note">${who===S.uid?'Noch keine Trainings gespeichert. Starte einen Plan mit „▶ Training starten“ – jeder Satz landet automatisch hier.':'Noch keine Trainings gespeichert.'}</p>`:!ss.length?'<p class="note">Kein Training passt zu Suche und Filter.</p>':ss.map(x=>{const exs=new Map();x.ws.forEach(w=>{const k=w.item_idx+'|'+w.ex_name;if(!exs.has(k))exs.set(k,[]);exs.get(k).push(w)});
+    const exHit=terms.length&&x.ws.some(w=>terms.some(tt=>fNorm(w.ex_name).includes(tt)));
+    return`<details class="sess2"${exHit?' open':''}><summary><b>${fMark(x.plan||'Training',terms)}${catOfS(x)?` <span class="tagc">${esc(CAT[catOfS(x)])}</span>`:''}</b><span class="note">${esc(fd(x.date+'T12:00'))} · ${exs.size} Übungen · ${x.ws.length} Sätze</span></summary>
+    ${[...exs].map(([k,ws])=>`<div class="sx"><h4>${fMark(k.split('|')[1],terms)}</h4>${ws.map(w=>{const d=w.planned_kg!=null&&w.kg!=null?Math.round((w.kg-w.planned_kg)*100)/100:null;return`<div class="sr"><span class="note">Satz ${w.set_no}</span><span><b>${w.kg!=null?nf(w.kg)+' kg':'–'}${w.reps!=null?' × '+w.reps:''}</b>${w.planned_kg!=null?` <span class="note">geplant ${nf(w.planned_kg)} kg</span>`:''}</span>${d==null?'':d>0?`<span class="badge up">+${nf(d)}</span>`:d<0?`<span class="badge dn">${nf(d)}</span>`:'<span class="badge eq">=</span>'}</div>`}).join('')}</div>`).join('')}
     ${who===S.uid?`<button type="button" class="del" data-delsess="${esc(x.sid)}" style="margin:8px 0 4px">Training löschen</button>`:''}</details>`}).join('');
   box.querySelectorAll('[data-delsess]').forEach(b=>b.onclick=()=>confirmSheet('Training löschen','Alle Sätze dieses Trainings werden aus deinem Trainingsbuch gelöscht.','Ja, löschen',async()=>{const{error}=await S.sb.from('workout_sets').delete().eq('session_id',b.dataset.delsess).eq('user_id',S.uid);if(error)return error.message;S.wsets=S.wsets.filter(w=>w.session_id!==b.dataset.delsess);toast('Training gelöscht.');renderBuch()}))}
-$('#buchWho').onchange=()=>renderBuch();
+$('#buchWho').onchange=()=>renderBuch();fWire('bu','#bq',renderBuch);
 function lastCell(it){if(!it.ex)return'–';const ls=lastSession(it.ex);if(!ls)return'–';const kgs=ls.map(w=>w.kg!=null?nf(w.kg):'–'),un=[...new Set(kgs)];
   return`${un.length===1?un[0]:kgs.join(' / ')} kg<small>${esc(fd(ls[0].session_date+'T12:00').slice(0,6))} · ${ls.map(w=>w.reps??'–').join('/')} Wdh.</small>`}
 function nachtragen(p){const items=p.data.items||[],nr=numbering(items),sid=crypto.randomUUID();
