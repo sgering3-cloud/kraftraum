@@ -1003,13 +1003,11 @@ $('#fUp').onchange=e=>{uploadSheet([...e.target.files],null);e.target.value=''};
 function uploadSheet(files,planId){files=files.filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name));if(!files.length)return;
   if(files.length>30){toast('Bitte höchstens 30 Fotos auf einmal.');files=files.slice(0,30)}
   const urls=files.map(f=>URL.createObjectURL(f));
-  const plans=[...S.plans].sort((a,b)=>b.plan_date.localeCompare(a.plan_date));
   openSheet(`<h3>${files.length} Foto${files.length===1?'':'s'} hochladen</h3><div class="upl">${urls.map(u=>`<img src="${esc(u)}" alt="">`).join('')}</div>
-  <form id="upF"><div class="g2"><div><label for="upD">Datum</label><input type="date" id="upD" value="${todayYmd()}" required></div>
-  <div><label for="upP">Zu Trainingsplan (optional)</label><select id="upP"><option value="">– keiner –</option>${plans.map(p=>`<option value="${esc(p.id)}"${p.id===planId?' selected':''}>${esc(p.name)} (${fdate(p.plan_date)})</option>`).join('')}</select></div></div>
-  <label for="upC">Beschreibung (optional, gilt für alle)</label><input id="upC" maxlength="200" placeholder="z. B. Kreuzheben-Tag">
+  <form id="upF">
+  <label for="upC" style="margin-top:4px">Beschreibung (optional, gilt für alle)</label><input id="upC" maxlength="200" placeholder="z. B. Kreuzheben-Tag">
   <p class="note" id="upS"></p><p class="err" id="upE"></p><div class="act"><button type="button" data-close>Abbrechen</button><button class="pri" id="upGo">Hochladen</button></div></form>`);
-  $('#upF').onsubmit=async ev=>{ev.preventDefault();const go=$('#upGo');go.disabled=true;$('#upE').textContent='';const day=$('#upD').value||todayYmd(),plan=$('#upP').value||null,cap=$('#upC').value.trim()||null;let ok=0;
+  $('#upF').onsubmit=async ev=>{ev.preventDefault();const go=$('#upGo');go.disabled=true;$('#upE').textContent='';const day=todayYmd(),plan=planId||null,cap=$('#upC').value.trim()||null;let ok=0;
     for(const[i,f]of files.entries()){$('#upS').textContent=`Lade ${i+1} von ${files.length} hoch …`;
       try{const big=await shrinkTo(f,2048,.86),sm=await shrinkTo(f,480,.75),id=crypto.randomUUID(),path=id+'.jpg',th=id+'-t.jpg',st=S.sb.storage.from('fotos');
         let r=await st.upload(path,big.b,{contentType:'image/jpeg',cacheControl:'31536000'});if(r.error)throw r.error;
