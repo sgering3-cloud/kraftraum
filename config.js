@@ -1,6 +1,6 @@
 // Verbindung zu deiner Supabase-Datenbank.
 // Der "Publishable" Schlüssel darf öffentlich sein – die Sicherheit regelt die Datenbank.
 window.KRAFT_CONFIG = {
-  url: 'HIER_PROJECT_URL_EINTRAGEN',
-  key: 'HIER_PUBLISHABLE_KEY_EINTRAGEN'
+  url: 'https://oshjdnvdfoaxbbnjhhvk.supabase.co',
+  key: 'sb_publishable_WVQM65WiYKX0ewiwba1WVA_Oxd-wJS9'
 };
