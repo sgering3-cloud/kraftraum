@@ -201,6 +201,7 @@ a.brand{color:inherit;text-decoration:none}
 .sess2{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}.sess2 summary{display:flex;flex-direction:column;padding:12px 14px;cursor:pointer;min-height:0}.sess2 summary b{font-size:18px}
 .sx h4{margin:0;padding:6px 14px;background:var(--ink);color:var(--bg);font:700 17px "Barlow Condensed",sans-serif}.sr{display:grid;grid-template-columns:64px 1fr auto;gap:8px;padding:7px 14px;border-top:1px solid var(--line);align-items:center}.sr b{font:700 19px "Barlow Condensed",sans-serif}.sess2 .del{margin-left:14px!important}
 .ntx{border-bottom:1px solid var(--line);padding:8px 0}.ntr{display:grid;grid-template-columns:56px 1fr auto 1fr;gap:6px;align-items:center;margin-top:6px}.ntr input{min-height:40px;padding:4px 8px}
+@media(max-width:380px){.tabs{gap:0}.tabs a{padding:8px 6px;font-size:14px}}
 @media(max-width:760px){.calc,.two{grid-template-columns:1fr}.cin{border-right:0;border-bottom:1px solid var(--line)}.exHead{grid-template-columns:88px 1fr}.exImg{width:88px}}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}}
 </style>
@@ -244,10 +245,10 @@ a.brand{color:inherit;text-decoration:none}
 <div id="app" hidden>
 <header class="top"><div class="wrap">
   <a class="brand" id="home" href="#" title="Zur Startseite (lädt neu)"><span id="logo" class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#d22f27"/><circle cx="17" cy="17" r="9" fill="none" stroke="#15171a" stroke-width="2" opacity=".5"/><circle cx="17" cy="17" r="3.5" fill="#f1efea"/></svg></span><h1>Kraftraum</h1></a>
-  <nav class="tabs"><a href="#" id="tList">Übungen</a><a href="#max" id="tMax">Max-Kraft</a><a href="#plaene" id="tPlans">Pläne</a><a href="#team" id="tTeam">Team</a><a href="#fotos" id="tFotos">Fotos</a></nav>
+  <nav class="tabs"><a href="#max" id="tMax">Max-Kraft</a><a href="#plaene" id="tPlans">Pläne</a><a href="#team" id="tTeam">Team</a><a href="#buch" id="tBuch">Tagebuch</a><a href="#fotos" id="tFotos">Fotos</a></nav>
   <div class="mwrap"><button class="burger" id="burger" aria-label="Menü" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i><b class="mdot" id="mDot" hidden></b></button>
     <div class="menu" id="menu" hidden><div class="mhead"><b id="meName"></b><small id="meRole"></small></div>
-      <a href="#buch" id="tBuch">Trainingsbuch</a><a href="#stabi" id="tStabi">Stabi-Übungen</a><a href="#zugaenge" id="tUsers" hidden>Zugänge</a><a href="#einstellungen" id="tSet">Einstellungen</a><button id="logout">Abmelden</button></div></div>
+      <a href="#" id="tList">Übungen</a><a href="#stabi" id="tStabi">Stabi-Übungen</a><a href="#zugaenge" id="tUsers" hidden>Zugänge</a><a href="#einstellungen" id="tSet">Einstellungen</a><button id="logout">Abmelden</button></div></div>
 </div></header>
 <main>
 <section id="vList" class="band"><div class="wrap">
