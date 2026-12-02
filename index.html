@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f1efea,#121416);--ink:light-dark(#15171a,#eceae4);--card:light-dark(#fff,#1c1f22);--line:light-dark(#dcd8cf,#2d3135);--mute:light-dark(#6f7377,#8f959a);--acc:#d22f27;--steel:light-dark(#8d949a,#6c7379);--iron:#15171a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 [hidden]{display:none!important}
@@ -164,9 +165,29 @@ details.card{margin-top:16px}summary{cursor:pointer;font-weight:600;min-height:2
 .psbig{background:var(--card);border:2px solid var(--acc);border-radius:16px;padding:12px 14px}.pbig{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0}
 .pbig .pl{font:700 clamp(30px,8vw,40px)/1 "Barlow Condensed",sans-serif;padding:8px 16px 8px 10px;border:2px solid var(--line);gap:10px;background:var(--bg)}.pbig .pl i{width:30px;height:30px;border-width:2px}
 .psum{font:700 22px "Barlow Condensed",sans-serif}.rtot{font-size:17px;color:var(--mute)}.rtot b{color:var(--ink);font-size:22px}
+a.brand{color:inherit;text-decoration:none}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:420px}.seg button{padding:0 8px}.seg button{border:0;border-radius:0;min-height:44px}.seg button+button{border-left:1px solid var(--line)}.seg button.on{background:var(--acc);color:#fff}
+.zl{display:flex;justify-content:space-between;color:var(--mute);font-weight:700;align-items:baseline}
+.mx{display:grid;grid-template-columns:56px 1fr auto;gap:0 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px 8px 8px;text-decoration:none;color:inherit}
+.mx .t{width:56px;height:56px;border-radius:10px;overflow:hidden;background:#22262a;display:grid;place-items:center}.mx .t img{width:100%;height:100%;object-fit:cover}.mx .t .ph{font-size:28px}
+.mx b{font-size:18px}.mx small{display:block;color:var(--mute);font-size:13px}.mx .k{font:700 30px "Barlow Condensed",sans-serif;color:var(--acc);text-align:right;white-space:nowrap}.mx .k small{font:400 13px Barlow,sans-serif;color:var(--mute)}
+.fday{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 8px;flex-wrap:wrap}.fday h3{margin:0}.fday button{min-height:38px;font-size:14px;padding:0 12px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}.fgrid button{padding:0;border:0;border-radius:10px;overflow:hidden;aspect-ratio:1;background:var(--line);min-height:0;position:relative}.fgrid img{width:100%;height:100%;object-fit:cover;display:block}
+.fgrid .cap{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font-size:12px;padding:14px 6px 4px;text-align:left}
+.strip{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.strip button{flex:none;width:96px;height:96px;padding:0;border:0;border-radius:10px;overflow:hidden;scroll-snap-align:start;min-height:0}.strip img{width:100%;height:100%;object-fit:cover}
+.lb{position:fixed;inset:0;z-index:25;background:rgba(10,11,12,.96);color:#f1efea;display:flex;flex-direction:column}
+.lbt{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}.lbt span{flex:1;font-size:14px;line-height:1.35}.lbt a{color:#fff}
+.lbi{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative}.lbi img{max-width:100%;max-height:100%;object-fit:contain}
+.lbn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.45);color:#fff;border:0;width:48px;height:64px;font-size:36px;padding:0}#lbPrev{left:6px}#lbNext{right:6px}
+.lbb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px 12px max(14px,env(safe-area-inset-bottom))}.lbb button,.lbb .btn{background:#2a2e32;color:#f1efea;border-color:#3a3f44}.lbb .del{color:#ff8a80}
+.fpop{position:fixed;left:12px;bottom:12px;z-index:9;width:118px;padding:6px 6px 18px;background:#fff;border-radius:4px;box-shadow:0 8px 22px rgba(0,0,0,.3);transform:rotate(-4deg);cursor:pointer;animation:dpeek .7s cubic-bezier(.3,1.4,.5,1) both;border:0;min-height:0}
+.fpop img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.fpop.bye{animation:dbye .45s ease-in both}
+.fperch{position:absolute;z-index:3;width:76px;padding:4px 4px 12px;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.25);transform:rotate(5deg);right:12px;top:-58px;pointer-events:none;animation:dpop .55s cubic-bezier(.3,1.6,.5,1) both}.fperch img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.upl{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;margin:8px 0}.upl img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
 @media(max-width:760px){.calc,.two{grid-template-columns:1fr}.cin{border-right:0;border-bottom:1px solid var(--line)}.exHead{grid-template-columns:88px 1fr}.exImg{width:88px}}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}}
 </style>
+<script>try{const d=JSON.parse(localStorage.getItem('kr_design')||'{}'),r=document.documentElement;if(d.theme==='light'||d.theme==='dark')r.dataset.theme=d.theme;if(/^#[0-9a-f]{6}$/i.test(d.acc||''))r.style.setProperty('--acc',d.acc);if(d.zoom>=80&&d.zoom<=140)r.style.zoom=d.zoom/100}catch(e){}</script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 </head><body>
@@ -205,11 +226,11 @@ details.card{margin-top:16px}summary{cursor:pointer;font-weight:600;min-height:2
 <!-- App -->
 <div id="app" hidden>
 <header class="top"><div class="wrap">
-  <div class="brand"><span id="logo" class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#d22f27"/><circle cx="17" cy="17" r="9" fill="none" stroke="#15171a" stroke-width="2" opacity=".5"/><circle cx="17" cy="17" r="3.5" fill="#f1efea"/></svg></span><h1>Kraftraum</h1></div>
-  <nav class="tabs"><a href="#" id="tList">Übungen</a><a href="#plaene" id="tPlans">Pläne</a><a href="#team" id="tTeam">Team</a></nav>
+  <a class="brand" id="home" href="#" title="Zur Startseite (lädt neu)"><span id="logo" class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#d22f27"/><circle cx="17" cy="17" r="9" fill="none" stroke="#15171a" stroke-width="2" opacity=".5"/><circle cx="17" cy="17" r="3.5" fill="#f1efea"/></svg></span><h1>Kraftraum</h1></a>
+  <nav class="tabs"><a href="#" id="tList">Übungen</a><a href="#plaene" id="tPlans">Pläne</a><a href="#team" id="tTeam">Team</a><a href="#fotos" id="tFotos">Fotos</a></nav>
   <div class="mwrap"><button class="burger" id="burger" aria-label="Menü" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i><b class="mdot" id="mDot" hidden></b></button>
     <div class="menu" id="menu" hidden><div class="mhead"><b id="meName"></b><small id="meRole"></small></div>
-      <a href="#zugaenge" id="tUsers" hidden>Zugänge</a><a href="#einstellungen" id="tSet">Einstellungen</a><button id="logout">Abmelden</button></div></div>
+      <a href="#max" id="tMax">Meine Max-Kraft</a><a href="#zugaenge" id="tUsers" hidden>Zugänge</a><a href="#einstellungen" id="tSet">Einstellungen</a><button id="logout">Abmelden</button></div></div>
 </div></header>
 <main>
 <section id="vList" class="band"><div class="wrap">
@@ -292,11 +313,28 @@ details.card{margin-top:16px}summary{cursor:pointer;font-weight:600;min-height:2
     <p class="note" id="aMail"></p><p class="err" id="accE"></p><button class="pri">Konto speichern</button></form>
     <form id="pwF" style="margin-top:22px;border-top:1px solid var(--line);padding-top:4px"><label for="aPw">Neues Passwort (mind. 6 Zeichen)</label><div class="row" style="margin:0"><input id="aPw" type="password" autocomplete="new-password" minlength="6" required><button>Passwort ändern</button></div><p class="err" id="pwE"></p></form></div>
   <div class="card" style="margin-top:16px"><h3>Push-Benachrichtigungen</h3><div id="pushBox"><p class="note">Lade …</p></div></div>
+  <div class="card" style="margin-top:16px"><h3>Design</h3>
+    <label>Darstellung</label><div class="seg" id="dTheme"><button type="button" data-v="auto">Automatisch</button><button type="button" data-v="light">Hell</button><button type="button" data-v="dark">Dunkel</button></div>
+    <label>Akzentfarbe</label><div class="colors" id="dAcc"></div>
+    <label for="dStart">Startseite (beim Öffnen und beim Tippen auf „Kraftraum“)</label><select id="dStart"><option value="">Übungen</option><option value="max">Meine Max-Kraft</option><option value="plaene">Trainingspläne</option><option value="team">Team</option><option value="fotos">Fotos</option></select>
+    <div class="pctRow" style="margin-top:14px"><label for="dZoom" style="margin:0">Schriftgröße</label><output id="dZoomOut">100 %</output></div><input type="range" id="dZoom" min="80" max="140" step="5" value="100"><div class="zl"><span>A</span><span style="font-size:22px">A</span></div>
+    <div class="tgl" style="margin-top:8px"><span><b>Fotos aus dem Kraftraum zwischendurch</b><small>Ab und zu ploppt irgendwo klein ein Foto aus der Foto-Cloud auf</small></span><label class="sw"><input type="checkbox" id="dFotos" aria-label="Fotos zwischendurch"><span></span></label></div>
+    <div class="tgl"><span><b>Dinos zwischendurch</b><small>Die Dinos tauchen hier und da auf</small></span><label class="sw"><input type="checkbox" id="dDinos" aria-label="Dinos zwischendurch"><span></span></label></div>
+  </div>
   <div class="card" style="margin-top:16px"><h3>Training</h3><label class="chk" style="margin-top:0"><input type="checkbox" id="sTimer"><span><b>Pausen-Timer im Training</b><br><small>Zählt nach jedem Satz die Pause herunter (lässt sich im Training auch oben umschalten).</small></span></label></div>
   <div class="card" style="margin-top:16px"><h3>App</h3><p class="note" style="margin-top:0" id="sApp"></p><button id="sInstall">Auf den Home-Bildschirm</button></div>
 </div></section>
+<section id="vMax" class="band" hidden><div class="wrap">
+  <h2 style="margin-bottom:6px">Meine Max-Kraft</h2><p class="note" style="margin-top:0">Aktueller Wert pro Übung, darunter der vorherige. Tippen öffnet Rechner und Verlauf.</p>
+  <div id="maxList" class="pl-l"></div>
+</div></section>
+
+<section id="vFotos" class="band" hidden><div class="wrap">
+  <div class="row" style="justify-content:space-between;flex-wrap:wrap"><h2>Fotos aus dem Kraftraum</h2><label class="btn pri file" style="display:inline-grid;place-items:center;cursor:pointer">+ Fotos hochladen<input type="file" accept="image/*" multiple id="fUp" hidden></label></div>
+  <div id="fotoList"></div>
+</div></section>
 <section id="vTeam" class="band" hidden><div class="wrap">
-  <h2 style="margin-bottom:14px">Team-Übersicht</h2><p class="note">Aktuelle Max-Kraft jeder Person pro Übung.</p>
+  <div id="teamFotos"></div><h2 style="margin-bottom:14px">Team-Übersicht</h2><p class="note">Aktuelle Max-Kraft jeder Person pro Übung.</p>
   <div class="scroll card" id="teamTab"></div>
 </div></section>
 
@@ -323,6 +361,9 @@ details.card{margin-top:16px}summary{cursor:pointer;font-weight:600;min-height:2
   <div class="rmain" id="rMain"></div>
   <div class="rbot"><button id="rPrev">← Zurück</button><button id="rList">Übersicht</button><button class="pri" id="rNext">Satz geschafft ✓</button></div>
 </div>
+<div class="lb" id="lb" hidden role="dialog" aria-label="Foto"><div class="lbt"><span id="lbInfo"></span><button class="rx" id="lbX" aria-label="Schließen">✕</button></div>
+  <div class="lbi"><button class="lbn" id="lbPrev" aria-label="Vorheriges Foto">‹</button><img id="lbImg" alt=""><button class="lbn" id="lbNext" aria-label="Nächstes Foto">›</button></div>
+  <div class="lbb"><button id="lbShare">Sichern / Teilen</button><a class="btn" id="lbDl" href="#" style="display:inline-grid;place-items:center;text-decoration:none">Herunterladen</a><button class="del" id="lbDel">Löschen</button></div></div>
 <div class="ov" id="ov2" hidden><div class="dlg" id="sheet"></div></div>
 <div id="toast" hidden role="status"><span id="tMsg"></span><button id="tBtn" hidden></button></div>
 
@@ -344,9 +385,10 @@ const PERMS=[['max','Eigene Max-Kraft eintragen','Werte speichern und eigene Ein
  ['exercises','Übungen verwalten','anlegen, bearbeiten, Bilder, löschen','Übungen'],
  ['plates','Scheiben festlegen','welche Scheiben im Kraftraum vorhanden sind','Scheiben'],
  ['maxall','Max-Werte anderer löschen','falsche Einträge korrigieren','Max-Werte anderer'],
+ ['fotos','Fotos anderer löschen','unpassende Fotos aus der Foto-Cloud entfernen','Fotos'],
  ['users','Zugänge verwalten','Registrierungen freigeben, Rechte vergeben','Zugänge']];
 const ROLES=['Sportler','Trainer','Admin','Beobachter'];
-const ROLE_PRESET={Sportler:['max'],Trainer:['max','plans','exercises','plates','maxall'],Admin:['max','plans','exercises','plates','maxall'],Beobachter:[]};
+const ROLE_PRESET={Sportler:['max'],Trainer:['max','plans','exercises','plates','maxall','fotos'],Admin:['max','plans','exercises','plates','maxall','fotos'],Beobachter:[]};
 const roleOf=p=>p?.is_super?'SuperAdmin':(ROLES.includes(p?.perms?.label)?p.perms.label:'Sportler');
 const perm=k=>!!S.me&&S.me.status==='active'&&(S.me.is_super||!!(S.me.perms||{})[k]);
 const rightsTxt=p=>p.is_super?'alle Rechte':PERMS.filter(x=>(p.perms||{})[x[0]]).map(x=>x[3]).join(', ')||'nur ansehen';
@@ -425,7 +467,7 @@ function renderCalc(){const e=exById(S.cur);if(!e)return;
   $('#ptab').innerHTML=[50,55,60,65,70,75,80,85,90,95,100].map(p=>{const x=calc(m.kg*p/100,bar);return`<tr data-p="${p}" class="${p===S.pct?'on':''}"><td class="n">${p} %</td><td class="n">${nf(x.total)} kg</td><td>${sideTxt(x.side)}</td></tr>`}).join('');
 }
 
-function renderTeam(){
+function renderTeam(){renderTeamFotos();
   const us=Object.keys(S.maxes).filter(u=>S.ex.some(e=>ents(u,e.id).length)).sort((a,b)=>nameOf(a).localeCompare(nameOf(b),'de'));
   const xs=S.ex.filter(e=>us.some(u=>ents(u,e.id).length));
   $('#teamTab').innerHTML=us.length?`<table><thead><tr><th>Person</th>${xs.map(e=>`<th class="n">${esc(e.name)}</th>`).join('')}</tr></thead><tbody>${us.map(u=>`<tr><td>${esc(nameOf(u))}</td>${xs.map(e=>{const m=ents(u,e.id)[0];return`<td class="n">${m?nf(m.kg)+' kg':'–'}</td>`}).join('')}</tr>`).join('')}</tbody></table>`:'<p class="note">Noch keine Max-Werte eingetragen.</p>';
@@ -517,14 +559,14 @@ function applyPerms(){if(window.instCheck)window.instCheck();const n=Object.valu
   $('#addBtn').hidden=!perm('exercises');$('#editBtn').hidden=!perm('exercises');$('#maxForm').hidden=!perm('max');
   $('#meName').textContent=S.me?S.me.first_name+' '+S.me.last_name:'';$('#meRole').textContent=S.me?roleOf(S.me):'';$('#mDot').hidden=!(perm('users')&&n>0);}
 
-function render(){applyPerms();if(S.view==='list')renderList();else if(S.view==='ex')renderEx();else if(S.view==='team')renderTeam();else if(S.view==='plans')renderPlans();else if(S.view==='plan')renderPlan();else if(S.view==='edit')renderEditMeta();else if(S.view==='set'){if(S.setShown!==true){S.setShown=true;fillSettings()}}else renderUsers()}
+function render(){applyPerms();if(S.view==='list')renderList();else if(S.view==='ex')renderEx();else if(S.view==='team')renderTeam();else if(S.view==='plans')renderPlans();else if(S.view==='plan')renderPlan();else if(S.view==='edit')renderEditMeta();else if(S.view==='set'){if(S.setShown!==true){S.setShown=true;fillSettings();fillDesign()}}else if(S.view==='max')renderMax();else if(S.view==='fotos')renderFotos();else renderUsers()}
 function route(){if(!$('#run').hidden)closeRun();const h=location.hash.slice(1),m=/^u-([0-9a-f-]{36})$/.exec(h),pm=/^p-([0-9a-f-]{36})$/.exec(h),em=/^pe-([0-9a-f-]{36})$/.exec(h);
-  let v=m?'ex':pm?'plan':em||h==='p-neu'?'edit':h==='plaene'?'plans':h==='einstellungen'?'set':h==='team'?'team':h==='zugaenge'&&perm('users')?'users':'list';
+  let v=m?'ex':pm?'plan':em||h==='p-neu'?'edit':h==='plaene'?'plans':h==='einstellungen'?'set':h==='max'?'max':h==='fotos'?'fotos':h==='team'?'team':h==='zugaenge'&&perm('users')?'users':'list';
   if(pm&&pm[1]!==S.planId){S.planId=pm[1];S.pwho=null}
   if(v==='edit'&&S.view!=='edit'){S.editReq=em?em[1]:null;startEdit(S.editReq)}
   if(m&&m[1]!==S.cur){S.cur=m[1];S.who=null;S.bar=null}
   if(v!==S.view){window.scrollTo(0,0);S.setShown=false}S.view=v;
-  $('#vList').hidden=v!=='list';$('#vEx').hidden=v!=='ex';$('#vTeam').hidden=v!=='team';$('#vUsers').hidden=v!=='users';$('#vPlans').hidden=v!=='plans';$('#vPlan').hidden=v!=='plan';$('#vEdit').hidden=v!=='edit';$('#vSet').hidden=v!=='set';$('#tSet').classList.toggle('on',v==='set');menuOpen(false);
+  $('#vList').hidden=v!=='list';$('#vEx').hidden=v!=='ex';$('#vTeam').hidden=v!=='team';$('#vUsers').hidden=v!=='users';$('#vPlans').hidden=v!=='plans';$('#vPlan').hidden=v!=='plan';$('#vEdit').hidden=v!=='edit';$('#vSet').hidden=v!=='set';$('#vMax').hidden=v!=='max';$('#vFotos').hidden=v!=='fotos';$('#tFotos').classList.toggle('on',v==='fotos');$('#tMax').classList.toggle('on',v==='max');$('#tSet').classList.toggle('on',v==='set');menuOpen(false);
   $('#tPlans').classList.toggle('on',v==='plans'||v==='plan'||v==='edit');
   $('#tList').classList.toggle('on',v==='list'||v==='ex');$('#tTeam').classList.toggle('on',v==='team');$('#tUsers').classList.toggle('on',v==='users');render();if(window.rollDinos)setTimeout(rollDinos,0)}
 addEventListener('hashchange',route);
@@ -538,6 +580,7 @@ async function loadAll(){const sb=S.sb;
     sb.from('settings').select('plates').eq('id',1).maybeSingle()]);
   for(const r of[ex,mx,pr,st])if(r.error)throw r.error;
   const pl=await sb.from('plans').select('*').order('plan_date',{ascending:false});S.plansOk=!pl.error;S.plans=pl.error?[]:pl.data;
+  const fo=await sb.from('photos').select('*').order('taken_on',{ascending:false}).order('created_at',{ascending:false});S.photosOk=!fo.error;S.photos=fo.error?[]:fo.data;
   S.ex=ex.data.sort((a,b)=>a.name.localeCompare(b.name,'de'));
   const m={};for(const r of mx.data){((m[r.user_id]=m[r.user_id]||{})[r.exercise_id]=m[r.user_id][r.exercise_id]||[]).push({id:r.id,kg:+r.kg,ts:r.created_at})}
   for(const u in m)for(const x in m[u])m[u][x].sort((a,b)=>new Date(b.ts)-new Date(a.ts));S.maxes=m;
@@ -652,7 +695,7 @@ function renderPlans(){const q=$('#pq').value.trim().toLowerCase(),t=todayYmd();
   const ps=S.plans.filter(p=>!q||[p.name,p.for_whom,CAT[p.category],nameOf(p.created_by)].join(' ').toLowerCase().includes(q));
   const up=ps.filter(p=>p.plan_date>=t).sort((a,b)=>a.plan_date.localeCompare(b.plan_date)),old=ps.filter(p=>p.plan_date<t);
   const card=p=>{const n=((p.data||{}).items||[]).length;return`<a class="pc" href="#p-${esc(p.id)}"><i style="background:${pcol(p)}"></i><div><b>${esc(p.name)}</b>${p.category?`<span class="tagc">${esc(CAT[p.category]||'')}</span>`:''}<small>${p.for_whom?'für '+esc(p.for_whom)+' · ':''}${n} Übung${n===1?'':'en'} · von ${esc(nameOf(p.created_by))}</small></div><span class="d">${fdate(p.plan_date)}</span></a>`};
-  $('#planList').innerHTML=!S.plans.length?'<img src="dinos/kettlebell.webp" class="dino dino-e" alt=""><p class="note" style="text-align:center">Noch keine Trainingspläne. Leg mit „+ Neuer Plan“ den ersten an.</p>':!ps.length?'<p class="note">Kein Plan passt zur Suche.</p>':
+  $('#planList').innerHTML=!S.plans.length?(D.dinos?'<img src="dinos/kettlebell.webp" class="dino dino-e" alt="">':'')+'<p class="note" style="text-align:center">Noch keine Trainingspläne. Leg mit „+ Neuer Plan“ den ersten an.</p>':!ps.length?'<p class="note">Kein Plan passt zur Suche.</p>':
     (up.length?`<div class="grp">Heute und demnächst</div><div class="pl-l">${up.map(card).join('')}</div>`:'')+(old.length?`<div class="grp">Frühere Pläne</div><div class="pl-l">${old.map(card).join('')}</div>`:'');
 }
 $('#pq').addEventListener('input',renderPlans);
@@ -675,9 +718,10 @@ function renderPlan(){const p=planById(S.planId),v=$('#planView');
   <div class="box"><h3 style="background:${col}">Hauptteil</h3><div class="scroll"><table class="stack"><thead><tr><th></th><th>Übung</th><th class="n">Sätze</th><th class="n">Wdh.</th><th class="n">Pause</th><th class="n">% Max</th><th class="n">Gewicht</th><th>Bemerkung</th></tr></thead><tbody>
   ${items.map((it,i)=>`<tr class="${it.sub?'sub':''}"><td>${esc(nr[i])}.</td><td><b>${esc(itemName(it))}</b></td><td class="n">${esc(it.sets)}</td><td class="n">${esc(it.reps)}</td><td class="n">${esc(it.rest)}</td><td class="n">${esc(pctTxt(it.pct))}</td><td class="n w">${wcell(it)}</td><td>${esc(it.note||'')}</td></tr>`).join('')}</tbody></table></div></div>
   ${imgs?`<div class="imgs">${imgs}</div>`:''}
+  ${planFotosHtml(p)}
   ${c.on&&(c.items||[]).length?`<div class="box"><h3 style="background:${cool}">CoolDown – Gangplan</h3><ul><li><b>${esc(circTitle(c))}</b></li>${c.items.map((x,i)=>`<li>${i+1}. ${esc(x.name)}${x.note?` <span class="note">– ${esc(x.note)}</span>`:''}</li>`).join('')}</ul></div>`:''}
   ${lines(d.cooldown).length?`<div class="box"><h3 style="background:${cool}">CoolDown</h3><ul>${lines(d.cooldown).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}`;
-  $('#plWho').onchange=e=>{S.pwho=e.target.value;renderPlan()};
+  $('#plWho').onchange=e=>{S.pwho=e.target.value;renderPlan()};wirePlanFotos(p);
   if($('#plStart'))$('#plStart').onclick=()=>startSheet(p);
   $('#plCopy').onclick=()=>{S.copyFrom=p;location.hash='p-neu'};
   if($('#plDel'))$('#plDel').onclick=()=>confirmSheet('Plan löschen',`„${p.name}“ wird endgültig gelöscht.`,'Ja, löschen',async()=>{const{error}=await S.sb.from('plans').delete().eq('id',p.id);if(error)return error.message;toast('Plan gelöscht.');location.hash='plaene';await loadAll()});
@@ -816,13 +860,13 @@ function renderRun(){const st=R.steps[R.i],m=$('#rMain'),tot=R.steps.length-1,li
     else m.innerHTML=`<div class="rk">Zum Schluss</div><div class="rn">CoolDown – Gangplan</div><div class="rr">${esc(circTitle(c))}</div><ol class="hist">${c.items.map(x=>`<li style="font-size:18px">${esc(x.name)}${x.note?` <span class="note">– ${esc(x.note)}</span>`:''}</li>`).join('')}</ol>${R.ci&&R.ci.done?'<div class="rr" style="color:var(--acc)">Gangplan geschafft!</div>':'<button class="pri" id="cGo" style="min-height:56px;font-size:18px">▶ Gangplan mit Timer starten</button>'}`;
     if($('#cGo'))$('#cGo').onclick=()=>{const ph=circPhases(c);R.ci={ph,k:0,end:0,done:false};R.ci.ph.unshift({t:'rest',s:3,r:1,x:c.items[0],i:0});R.ci.end=Date.now()+3000;beep();renderRun()}}
   else if(st.t==='cool')m.innerHTML=`<div class="rk">Zum Schluss</div><div class="rn">CoolDown</div><ul class="hist">${lines(R.p.data.cooldown).map(x=>`<li style="font-size:18px">${esc(x)}</li>`).join('')}</ul>`;
-  else m.innerHTML=`<div class="timer"><img src="dinos/${pick(['posen','daumen','trinken'])}.webp" class="dino" alt="" style="height:min(34vh,260px)"><div class="rn">Training geschafft!</div><div class="rr">${sets.length} Sätze aus „${esc(R.p.name)}“</div></div>`}
+  else m.innerHTML=`<div class="timer">${D.dinos?`<img src="dinos/${pick(['posen','daumen','trinken'])}.webp" class="dino" alt="" style="height:min(34vh,260px)">`:''}<div class="rn">Training geschafft!</div><div class="rr">${sets.length} Sätze aus „${esc(R.p.name)}“</div></div>`}
 $('#rNext').onclick=()=>{try{R.ac=R.ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
   if(R.rest){tpCancel();R.i=R.rest.after;R.rest=null;renderRun();return}
   const st=R.steps[R.i];if(!st)return;if(st.t==='done'){closeRun();return}
   if(st.t==='circ'&&R.ci&&!R.ci.done)R.ci=null;
   const nx=R.i+1,ns=R.steps[nx];
-  if(st.t==='set'&&timerOn&&ns&&ns.t!=='done'){const s=restSec(R.p.data.items[st.i].rest);if(s>0){R.rest={end:Date.now()+s*1000,total:s,after:nx,dino:Math.random()<.5?pick(['trinken','trinken','daumen','scheibe']):null};tpSchedule();renderRun();return}}
+  if(st.t==='set'&&timerOn&&ns&&ns.t!=='done'){const s=restSec(R.p.data.items[st.i].rest);if(s>0){R.rest={end:Date.now()+s*1000,total:s,after:nx,dino:D.dinos&&Math.random()<.5?pick(['trinken','trinken','daumen','scheibe']):null};tpSchedule();renderRun();return}}
   R.i=Math.min(nx,R.steps.length-1);renderRun();$('#rMain').scrollTop=0};
 $('#rPrev').onclick=()=>{if(R.rest){tpCancel();R.rest=null;renderRun();return}R.ci=null;R.i=Math.max(0,R.i-1);renderRun()};
 $('#rClose').onclick=()=>{if(R.steps[R.i]&&R.steps[R.i].t==='done')return closeRun();confirmSheet('Training beenden?','Dein Fortschritt in diesem Durchgang wird nicht gespeichert.','Ja, beenden',async()=>{closeRun()})};
@@ -869,22 +913,136 @@ const DINO=n=>`<img src="dinos/${n}.webp" class="dino" alt="" aria-hidden="true"
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const LOGO_SVG=$('#logo').innerHTML;
 function exDino(name){const n=String(name||'').toLowerCase();return /kniebeug|squat/.test(n)?'kniebeuge':/kreuzheb|deadlift|umsetz/.test(n)?'kreuzheben':/klimmz|pull/.test(n)?'klimmzug':/ruder|ergo/.test(n)?'rudern':/liegest|push/.test(n)?'liegestuetz':/curl|bizeps|kurzhantel/.test(n)?'curls':/kettle/.test(n)?'kettlebell':/lauf|jog|sprint/.test(n)?'laufen':null}
-window.rollDinos=rollDinos;function rollDinos(){document.querySelectorAll('.dino-g,.dino-c').forEach(x=>x.remove());document.querySelectorAll('.perch').forEach(x=>x.classList.remove('perch'));
-  $('#logo').innerHTML=Math.random()<.3?DINO(pick(['daumen','posen','kettlebell','scheibe','curls'])):LOGO_SVG;
-  const r=Math.random();if(r<.4)return;
-  const v=S.view,spots=[];
-  spots.push('corner');
-  if(v==='list')spots.push(['#vList .row','trinken'],['#vList .row','liegestuetz']);
-  if(v==='ex'){const m=exDino(($('#exName')||{}).textContent);spots.push(['.calc',m||'trinken'],['.calc','trinken']);if(m)spots.push(['.calc',m])}
-  if(v==='plans')spots.push(['#vPlans h2','posen','side'],['#vPlans .row','trinken']);
-  if(v==='plan')spots.push(['#vPlan .back','daumen','side']);
-  if(v==='team')spots.push(['#vTeam h2','posen','side'],['#vTeam h2','daumen','side']);
-  if(v==='users')spots.push(['#vUsers h2','daumen','side']);
-  const sp=pick(spots);
-  if(sp==='corner'){setTimeout(()=>{if(document.querySelector('.dino-c'))return;const d=document.createElement('img');d.src='dinos/'+pick(['daumen','posen','laufen','liegestuetz','kettlebell','scheibe','curls','trinken'])+'.webp';d.className='dino-c';d.alt='';d.setAttribute('aria-hidden','true');
-    d.onclick=()=>{d.classList.add('bye');setTimeout(()=>d.remove(),450)};document.body.appendChild(d);setTimeout(()=>{if(d.isConnected){d.classList.add('bye');setTimeout(()=>d.remove(),450)}},9000)},900+Math.random()*2500);return}
+window.rollDinos=rollDinos;function rollDinos(){document.querySelectorAll('.dino-g,.dino-c,.fpop,.fperch').forEach(x=>x.remove());document.querySelectorAll('.perch').forEach(x=>x.classList.remove('perch'));
+  $('#logo').innerHTML=D.dinos&&Math.random()<.3?DINO(pick(['daumen','posen','kettlebell','scheibe','curls'])):LOGO_SVG;
+  if(Math.random()<.35)return;
+  const v=S.view,hosts=[];
+  if(v==='list')hosts.push(['#vList .row','trinken'],['#vList .row','liegestuetz']);
+  if(v==='ex'){const m=exDino(($('#exName')||{}).textContent);hosts.push(['.calc',m||'trinken'],['.calc','trinken']);if(m)hosts.push(['.calc',m])}
+  if(v==='plans')hosts.push(['#vPlans h2','posen','side'],['#vPlans .row','trinken']);
+  if(v==='plan')hosts.push(['#vPlan .back','daumen','side']);
+  if(v==='team')hosts.push(['#vTeam h2','posen','side'],['#vTeam h2','daumen','side']);
+  if(v==='users')hosts.push(['#vUsers h2','daumen','side']);
+  if(v==='max')hosts.push(['#vMax h2','kettlebell','side']);
+  const later=fn=>setTimeout(fn,900+Math.random()*2500);
+  const bye=(el,ms)=>setTimeout(()=>{if(el.isConnected){el.classList.add('bye');setTimeout(()=>el.remove(),450)}},ms);
+  const photos=D.fotos&&v!=='fotos'?S.photos||[]:[];
+  if(photos.length&&(!D.dinos||Math.random()<.45)){const ph=pick(photos);
+    signed([ph.thumb]).then(get=>{const u=get(ph.thumb);if(!u||S.view!==v)return;
+      const perchHost=hosts.length&&Math.random()<.4?$(pick(hosts)[0]):null;
+      if(perchHost&&!perchHost.closest('[hidden]')){perchHost.classList.add('perch');perchHost.insertAdjacentHTML('beforeend',`<span class="fperch" aria-hidden="true"><img src="${esc(u)}" alt=""></span>`);return}
+      later(()=>{if(document.querySelector('.fpop,.dino-c')||S.view!==v)return;const b=document.createElement('button');b.className='fpop';b.setAttribute('aria-label','Foto aus dem Kraftraum ansehen');b.innerHTML=`<img src="${esc(u)}" alt="">`;
+        b.onclick=()=>{b.remove();openLb(S.photos,ph.id)};document.body.appendChild(b);bye(b,9000)})}).catch(()=>{});return}
+  if(!D.dinos)return;
+  const sp=pick(['corner',...hosts]);
+  if(sp==='corner'){later(()=>{if(document.querySelector('.dino-c,.fpop'))return;const d=document.createElement('img');d.src='dinos/'+pick(['daumen','posen','laufen','liegestuetz','kettlebell','scheibe','curls','trinken'])+'.webp';d.className='dino-c';d.alt='';d.setAttribute('aria-hidden','true');
+    d.onclick=()=>{d.classList.add('bye');setTimeout(()=>d.remove(),450)};document.body.appendChild(d);bye(d,9000)});return}
   const host=$(sp[0]);if(!host||host.closest('[hidden]'))return;host.classList.add('perch');
   host.insertAdjacentHTML('beforeend',`<img src="dinos/${sp[1]}.webp" class="dino-g${sp[2]?' '+sp[2]:''}" alt="" aria-hidden="true">`)}
+
+// ---------- Design ----------
+const ACCS=['#d22f27','#e8711c','#c99a06','#2e9a4a','#0f8b8d','#1f6fd1','#6a3fd1','#c2338a','#8a1f4f'];
+const D={theme:'auto',acc:'#d22f27',start:'',zoom:100,fotos:true,dinos:true};
+try{Object.assign(D,JSON.parse(localStorage.getItem('kr_design')||'{}'))}catch(e){}
+const START_OK=['','max','plaene','team','fotos'];if(!START_OK.includes(D.start))D.start='';
+function applyDesign(){const r=document.documentElement;if(D.theme==='light'||D.theme==='dark')r.dataset.theme=D.theme;else delete r.dataset.theme;
+  r.style.setProperty('--acc',/^#[0-9a-f]{6}$/i.test(D.acc)?D.acc:'#d22f27');r.style.zoom=D.zoom/100;
+  try{localStorage.setItem('kr_design',JSON.stringify(D))}catch(e){}}
+function fillDesign(){$('#dTheme').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===D.theme));
+  $('#dAcc').innerHTML=ACCS.map(c=>`<button type="button" data-c="${c}" class="${c===D.acc?'on':''}" style="background:${c}" aria-label="Akzentfarbe ${c}"></button>`).join('');
+  $('#dStart').value=D.start;$('#dZoom').value=D.zoom;$('#dZoomOut').textContent=D.zoom+' %';$('#dFotos').checked=!!D.fotos;$('#dDinos').checked=!!D.dinos}
+$('#dTheme').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;D.theme=b.dataset.v;applyDesign();fillDesign()};
+$('#dAcc').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;D.acc=b.dataset.c;applyDesign();fillDesign()};
+$('#dStart').onchange=e=>{D.start=START_OK.includes(e.target.value)?e.target.value:'';applyDesign();toast('Startseite gespeichert.')};
+$('#dZoom').oninput=e=>{$('#dZoomOut').textContent=e.target.value+' %'};
+$('#dZoom').onchange=e=>{D.zoom=Math.max(80,Math.min(140,+e.target.value||100));applyDesign();fillDesign()};
+$('#dFotos').onchange=e=>{D.fotos=e.target.checked;applyDesign()};
+$('#dDinos').onchange=e=>{D.dinos=e.target.checked;applyDesign();if(!D.dinos)$('#logo').innerHTML=LOGO_SVG};
+$('#home').onclick=e=>{e.preventDefault();history.replaceState(null,'',location.pathname+location.search+(D.start?'#'+D.start:''));location.reload()};
+applyDesign();
+
+// ---------- Meine Max-Kraft ----------
+function renderMax(){const mine=S.ex.map(e=>[e,ents(S.uid,e.id)]).filter(([,a])=>a.length);
+  $('#maxList').innerHTML=!S.loaded?'<p class="note">Lade …</p>':!mine.length?'<p class="note">Du hast noch keine Max-Werte eingetragen. Öffne eine Übung und trag deinen Wert ein.</p>':
+    mine.map(([e,a])=>`<a class="mx" href="#u-${esc(e.id)}"><span class="t">${thumb(e)}</span><span><b>${esc(e.name)}</b><small>seit ${fd(a[0].ts)}${a[1]?` · vorher ${nf(a[1].kg)} kg`:''}</small></span><span class="k">${nf(a[0].kg)} kg${a[1]?`<small>${a[0].kg-a[1].kg>=0?'+':''}${nf(a[0].kg-a[1].kg)} kg</small>`:''}</span></a>`).join('')}
+
+// ---------- Fotos ----------
+S.photos=[];S.purl={};
+async function signed(paths){const now=Date.now(),need=[...new Set(paths)].filter(p=>p&&!(S.purl[p]&&S.purl[p].exp>now+60000));
+  for(let i=0;i<need.length;i+=100){const{data}=await S.sb.storage.from('fotos').createSignedUrls(need.slice(i,i+100),3600);(data||[]).forEach(d=>{if(d&&d.signedUrl&&d.path)S.purl[d.path]={u:d.signedUrl,exp:Date.now()+3500000}})}
+  return p=>(S.purl[p]&&S.purl[p].u)||''}
+function fillThumbs(root){const imgs=[...root.querySelectorAll('img[data-p]')];if(!imgs.length)return;signed(imgs.map(i=>i.dataset.p)).then(get=>imgs.forEach(i=>{const u=get(i.dataset.p);if(u&&i.getAttribute('src')!==u)i.src=u})).catch(()=>{})}
+const photoById=id=>S.photos.find(x=>x.id===id);
+const canDelPhoto=ph=>ph&&(ph.created_by===S.uid||perm('fotos'));
+const dayLabel=d=>new Date(d+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});
+const tile=ph=>{const pl=ph.plan_id&&planById(ph.plan_id);const cap=ph.caption||(pl?pl.name:'');return`<button data-ph="${esc(ph.id)}" aria-label="Foto öffnen"><img data-p="${esc(ph.thumb)}" alt="" loading="lazy">${cap?`<span class="cap">${esc(cap)}</span>`:''}</button>`};
+function renderFotos(){const box=$('#fotoList');
+  if(!S.loaded){box.innerHTML='<p class="note">Lade …</p>';return}
+  if(!S.photosOk){box.innerHTML='<p class="note">Für die Fotos fehlt noch der Datenbank-Nachtrag <b>fotos.sql</b> in Supabase.</p>';return}
+  if(!S.photos.length){box.innerHTML=`${D.dinos?'<img src="dinos/posen.webp" class="dino dino-e" alt="">':''}<p class="note" style="text-align:center">Noch keine Fotos. Lad die ersten Bilder aus dem Kraftraum hoch!</p>`;return}
+  const days=new Map();S.photos.forEach(ph=>{if(!days.has(ph.taken_on))days.set(ph.taken_on,[]);days.get(ph.taken_on).push(ph)});
+  box.innerHTML=[...days].map(([d,list])=>`<div class="fday"><h3>${esc(dayLabel(d))} <span class="note">· ${list.length} Foto${list.length===1?'':'s'}</span></h3><button data-day="${esc(d)}">Alle sichern</button></div><div class="fgrid">${list.map(tile).join('')}</div>`).join('');
+  fillThumbs(box)}
+$('#fotoList').addEventListener('click',e=>{const t=e.target.closest('[data-ph]');if(t){const ph=photoById(t.dataset.ph);openLb(S.photos.filter(x=>x.taken_on===ph.taken_on),ph.id);return}
+  const d=e.target.closest('[data-day]');if(d)saveMany(S.photos.filter(x=>x.taken_on===d.dataset.day),d)});
+function stripHtml(list,title,more){return list.length?`<div class="fday" style="margin-top:6px"><h3>${title}</h3>${more||''}</div><div class="strip">${list.map(ph=>`<button data-ph="${esc(ph.id)}" aria-label="Foto öffnen"><img data-p="${esc(ph.thumb)}" alt="" loading="lazy"></button>`).join('')}</div>`:''}
+function renderTeamFotos(){const el=$('#teamFotos');if(!el)return;const l=S.photos.slice(0,12);el.innerHTML=stripHtml(l,'Neueste Fotos','<a href="#fotos" class="back" style="margin:0">Alle Fotos →</a>');if(l.length)el.style.marginBottom='18px';fillThumbs(el);
+  el.onclick=e=>{const t=e.target.closest('[data-ph]');if(t)openLb(l,t.dataset.ph)}}
+function planFotosHtml(p){const l=S.photos.filter(x=>x.plan_id===p.id);
+  return `<div class="box" id="plFotos"><h3 style="background:var(--ink);color:var(--bg)">Fotos zu diesem Plan</h3><div style="padding:12px 14px">${l.length?`<div class="strip">${l.map(ph=>`<button data-ph="${esc(ph.id)}" aria-label="Foto öffnen"><img data-p="${esc(ph.thumb)}" alt="" loading="lazy"></button>`).join('')}</div>`:'<p class="note" style="margin-top:0">Noch keine Fotos zu diesem Plan.</p>'}
+  ${S.photosOk?`<label class="btn file" style="display:inline-grid;place-items:center;cursor:pointer;margin-top:10px">+ Fotos hinzufügen<input type="file" accept="image/*" multiple hidden data-plan="${esc(p.id)}"></label>`:''}</div></div>`}
+function wirePlanFotos(p){const el=$('#plFotos');if(!el)return;fillThumbs(el);const l=S.photos.filter(x=>x.plan_id===p.id);
+  el.onclick=e=>{const t=e.target.closest('[data-ph]');if(t)openLb(l,t.dataset.ph)};
+  const inp=el.querySelector('input[type=file]');if(inp)inp.onchange=e=>{uploadSheet([...e.target.files],p.id);e.target.value=''}}
+
+// Hochladen
+async function shrinkTo(file,max,q){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();
+  const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);const b=await new Promise((res,rej)=>c.toBlob(x=>x?res(x):rej(new Error('Bild')),'image/jpeg',q));return{b,w:c.width,h:c.height}}finally{URL.revokeObjectURL(url)}}
+$('#fUp').onchange=e=>{uploadSheet([...e.target.files],null);e.target.value=''};
+function uploadSheet(files,planId){files=files.filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name));if(!files.length)return;
+  if(files.length>30){toast('Bitte höchstens 30 Fotos auf einmal.');files=files.slice(0,30)}
+  const urls=files.map(f=>URL.createObjectURL(f));
+  const plans=[...S.plans].sort((a,b)=>b.plan_date.localeCompare(a.plan_date));
+  openSheet(`<h3>${files.length} Foto${files.length===1?'':'s'} hochladen</h3><div class="upl">${urls.map(u=>`<img src="${esc(u)}" alt="">`).join('')}</div>
+  <form id="upF"><div class="g2"><div><label for="upD">Datum</label><input type="date" id="upD" value="${todayYmd()}" required></div>
+  <div><label for="upP">Zu Trainingsplan (optional)</label><select id="upP"><option value="">– keiner –</option>${plans.map(p=>`<option value="${esc(p.id)}"${p.id===planId?' selected':''}>${esc(p.name)} (${fdate(p.plan_date)})</option>`).join('')}</select></div></div>
+  <label for="upC">Beschreibung (optional, gilt für alle)</label><input id="upC" maxlength="200" placeholder="z. B. Kreuzheben-Tag">
+  <p class="note" id="upS"></p><p class="err" id="upE"></p><div class="act"><button type="button" data-close>Abbrechen</button><button class="pri" id="upGo">Hochladen</button></div></form>`);
+  $('#upF').onsubmit=async ev=>{ev.preventDefault();const go=$('#upGo');go.disabled=true;$('#upE').textContent='';const day=$('#upD').value||todayYmd(),plan=$('#upP').value||null,cap=$('#upC').value.trim()||null;let ok=0;
+    for(const[i,f]of files.entries()){$('#upS').textContent=`Lade ${i+1} von ${files.length} hoch …`;
+      try{const big=await shrinkTo(f,2048,.86),sm=await shrinkTo(f,480,.75),id=crypto.randomUUID(),path=id+'.jpg',th=id+'-t.jpg',st=S.sb.storage.from('fotos');
+        let r=await st.upload(path,big.b,{contentType:'image/jpeg',cacheControl:'31536000'});if(r.error)throw r.error;
+        r=await st.upload(th,sm.b,{contentType:'image/jpeg',cacheControl:'31536000'});if(r.error){st.remove([path]).catch(()=>{});throw r.error}
+        const ins=await S.sb.from('photos').insert({path,thumb:th,plan_id:plan,caption:cap,taken_on:day,width:big.w,height:big.h,created_by:S.uid});if(ins.error){st.remove([path,th]).catch(()=>{});throw ins.error}
+        ok++}catch(x){console.error(x);$('#upE').textContent=`Foto ${i+1} hat nicht geklappt: ${x.message||x}`}}
+    urls.forEach(u=>URL.revokeObjectURL(u));await loadAll();if(ok){closeSheet();toast(`${ok} Foto${ok===1?'':'s'} hochgeladen.`)}else go.disabled=false}}
+
+// Großansicht
+const LB={list:[],i:0,x:0};
+function openLb(list,id){LB.list=list;LB.i=Math.max(0,list.findIndex(x=>x.id===id));$('#lb').hidden=false;document.body.style.overflow='hidden';showLb()}
+function closeLb(){$('#lb').hidden=true;$('#lbImg').removeAttribute('src');if($('#run').hidden)document.body.style.overflow=''}
+async function showLb(){const ph=LB.list[LB.i];if(!ph)return closeLb();const pl=ph.plan_id&&planById(ph.plan_id);
+  $('#lbInfo').innerHTML=`<b>${esc(nameOf(ph.created_by))}</b> · ${esc(fd(ph.taken_on+'T12:00'))}${pl?` · <a href="#p-${esc(pl.id)}">${esc(pl.name)}</a>`:''}${ph.caption?`<br>${esc(ph.caption)}`:''}<br><small>${LB.i+1} von ${LB.list.length}</small>`;
+  $('#lbPrev').hidden=LB.i<=0;$('#lbNext').hidden=LB.i>=LB.list.length-1;$('#lbDel').hidden=!canDelPhoto(ph);
+  const get=await signed([ph.thumb]);$('#lbImg').src=get(ph.thumb);const g2=await signed([ph.path]);if(LB.list[LB.i]===ph)$('#lbImg').src=g2(ph.path);
+  const{data}=await S.sb.storage.from('fotos').createSignedUrl(ph.path,600,{download:`kraftraum-${ph.taken_on}-${ph.id.slice(0,4)}.jpg`});$('#lbDl').href=data&&data.signedUrl?data.signedUrl:'#'}
+$('#lbX').onclick=closeLb;$('#lbPrev').onclick=()=>{if(LB.i>0){LB.i--;showLb()}};$('#lbNext').onclick=()=>{if(LB.i<LB.list.length-1){LB.i++;showLb()}};
+$('#lbInfo').addEventListener('click',e=>{if(e.target.closest('a'))closeLb()});
+addEventListener('keydown',e=>{if($('#lb').hidden)return;if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft')$('#lbPrev').click();if(e.key==='ArrowRight')$('#lbNext').click()});
+$('#lb').addEventListener('touchstart',e=>{LB.x=e.touches[0].clientX},{passive:true});
+$('#lb').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-LB.x;if(Math.abs(dx)>60)(dx>0?$('#lbPrev'):$('#lbNext')).click()},{passive:true});
+async function photoFiles(list){const get=await signed(list.map(x=>x.path));const out=[];for(const ph of list){const r=await fetch(get(ph.path));if(!r.ok)throw new Error('Download');out.push(new File([await r.blob()],`kraftraum-${ph.taken_on}-${ph.id.slice(0,4)}.jpg`,{type:'image/jpeg'}))}return out}
+async function saveMany(list,btn){if(!list.length)return;const old=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Lade …'}
+  try{const files=await photoFiles(list);
+    if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files}).catch(x=>{if(x&&x.name!=='AbortError')throw x})}
+    else{for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);await new Promise(r=>setTimeout(r,350))}}}
+  catch(x){console.error(x);toast('Das Sichern hat nicht geklappt. Versuch es mit „Herunterladen“ am einzelnen Foto.')}
+  if(btn){btn.disabled=false;btn.textContent=old}}
+$('#lbShare').onclick=e=>saveMany([LB.list[LB.i]],e.target);
+$('#lbDel').onclick=()=>{const ph=LB.list[LB.i];if(!canDelPhoto(ph))return;confirmSheet('Foto löschen','Das Foto wird für alle endgültig gelöscht.','Ja, löschen',async()=>{
+  const{error}=await S.sb.from('photos').delete().eq('id',ph.id);if(error)return error.message;S.sb.storage.from('fotos').remove([ph.path,ph.thumb]).catch(()=>{});
+  LB.list=LB.list.filter(x=>x.id!==ph.id);toast('Foto gelöscht.');await loadAll();if(!LB.list.length)closeLb();else{LB.i=Math.min(LB.i,LB.list.length-1);showLb()}})};
 
 // ---------- Anmeldung ----------
 const aErr=t=>{$('#aErr').textContent=t||''};
@@ -922,7 +1080,7 @@ async function enter(){const{data:{session}}=await S.sb.auth.getSession();if(!se
   route();
   pushState().catch(()=>{});
   try{await loadAll()}catch(e){console.error(e);$('#status').textContent='Daten konnten nicht geladen werden. Ist das Supabase-Projekt pausiert?'}
-  if(!chan){chan=S.sb.channel('kraftraum');for(const t of['exercises','maxes','settings','profiles','plans'])chan.on('postgres_changes',{event:'*',schema:'public',table:t},reload);chan.subscribe()}
+  if(!chan){chan=S.sb.channel('kraftraum');for(const t of['exercises','maxes','settings','profiles','plans','photos'])chan.on('postgres_changes',{event:'*',schema:'public',table:t},reload);chan.subscribe()}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.uid&&S.loaded)reload()});
 
@@ -931,6 +1089,7 @@ const C=window.KRAFT_CONFIG||{};
 if(!C.url||/HIER_/.test(C.url)||!C.key||/HIER_/.test(C.key)){showAuth('login');$('#fLogin').hidden=true;$('#aHint').textContent='Noch nicht eingerichtet: In config.js fehlen die Supabase-Adresse und der Schlüssel.'}
 else if(!window.supabase||!window.supabase.createClient){showAuth('login');$('#fLogin').hidden=true;$('#aHint').textContent='Die Seite konnte nicht vollständig laden. Bitte Internetverbindung prüfen und neu laden.'}
 else{
+  if(!location.hash&&D.start)history.replaceState(null,'',location.pathname+location.search+'#'+D.start);
   S.sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true}});
   S.sb.auth.onAuthStateChange((ev)=>{
     if(ev==='PASSWORD_RECOVERY'){S.recovery=true;showAuth('newpw')}
