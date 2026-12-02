@@ -121,6 +121,9 @@ details.card{margin-top:16px}summary{cursor:pointer;font-weight:600;min-height:2
 .fpanel{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:4px 14px 14px;margin:0 0 14px}.fpanel .fgl{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin-top:12px}
 .fpanel .fend{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px}.fhit{font-size:13px;color:var(--mute)}
 mark.fm{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;border-radius:3px}
+.tmt td:first-child,.tmt th:first-child{position:sticky;left:0;z-index:1;background:var(--card);box-shadow:1px 0 0 var(--line)}
+.tmn{all:unset;cursor:pointer;font-weight:600;display:block;padding:2px 0}.tmn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tmt tbody tr{cursor:pointer}.tmt tr.sel td{background:color-mix(in srgb,var(--acc) 24%,var(--card));font-weight:700}.tmt tr.sel td:first-child{box-shadow:inset 4px 0 0 var(--acc),1px 0 0 var(--line)}
 .tagc{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;border:1px solid var(--line);margin-left:6px;vertical-align:2px}
 .grp{font:700 18px "Barlow Condensed",sans-serif;color:var(--mute);margin:18px 0 8px}
 .ph-h{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin-bottom:14px}.ph-h h2{margin-right:auto}.ph-h span{color:var(--mute)}
@@ -387,7 +390,10 @@ a.brand{color:inherit;text-decoration:none}
   <div id="fotoList"></div>
 </div></section>
 <section id="vTeam" class="band" hidden><div class="wrap">
-  <div id="teamFotos"></div><h2 style="margin-bottom:14px">Team-Übersicht</h2><p class="note">Aktuelle Max-Kraft jeder Person pro Übung.</p>
+  <div id="teamFotos"></div><h2 style="margin-bottom:14px">Team-Übersicht</h2><p class="note">Aktuelle Max-Kraft jeder Person pro Übung. Tipp: Namen antippen, um die Zeile zu markieren.</p>
+  <div class="ftool"><div class="fbar"><button type="button" class="fbt" id="tmSBtn" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Suche</span></button><button type="button" class="fbt" id="tmFBtn" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filter</span><span class="fcnt" id="tmFCnt" hidden></span></button></div></div>
+  <div class="fsearch" id="tmSWrap" hidden><input id="tq" type="search" placeholder="Suchen: Person oder Übung …" aria-label="Team-Übersicht durchsuchen"></div>
+  <div class="fpanel" id="tmFPanel" hidden></div>
   <div class="scroll card" id="teamTab"></div>
 </div></section>
 
@@ -529,11 +535,18 @@ function renderCalc(){const e=exById(S.cur);if(!e)return;
   $('#ptab').innerHTML=[50,55,60,65,70,75,80,85,90,95,100].map(p=>{const x=calc(m.kg*p/100,bar);return`<tr data-p="${p}" class="${p===S.pct?'on':''}"><td class="n">${p} %</td><td class="n">${nf(x.total)} kg</td><td>${sideTxt(x.side)}</td></tr>`}).join('');
 }
 
-function renderTeam(){renderTeamFotos();
-  const us=Object.keys(S.maxes).filter(u=>S.ex.some(e=>ents(u,e.id).length)).sort((a,b)=>nameOf(a).localeCompare(nameOf(b),'de'));
-  const xs=S.ex.filter(e=>us.some(u=>ents(u,e.id).length));
-  $('#teamTab').innerHTML=us.length?`<table><thead><tr><th>Person</th>${xs.map(e=>`<th class="n">${esc(e.name)}</th>`).join('')}</tr></thead><tbody>${us.map(u=>`<tr><td>${esc(nameOf(u))}</td>${xs.map(e=>{const m=ents(u,e.id)[0];return`<td class="n">${m?nf(m.kg)+' kg':'–'}</td>`}).join('')}</tr>`).join('')}</tbody></table>`:'<p class="note">Noch keine Max-Werte eingetragen.</p>';
-}
+S.teamSel=new Set();
+function renderTeam(){renderTeamFotos();const f=F.tm,terms=fTerms($('#tq').value.trim());
+  const allU=Object.keys(S.maxes).filter(u=>S.ex.some(e=>ents(u,e.id).length)),allX=S.ex.filter(e=>allU.some(u=>ents(u,e.id).length));
+  f.ex=f.ex.filter(id=>allX.some(e=>e.id===id));fPanel('tm',{ex:allX.slice().sort((a,b)=>a.name.localeCompare(b.name,'de')).map(e=>[e.id,e.name])},renderTeam);fUi('tm','#tq');
+  let xs=f.ex.length?allX.filter(e=>f.ex.includes(e.id)):allX;
+  const xHit=terms.length?xs.filter(e=>fHit(e.name,terms)):[];if(xHit.length)xs=xHit;
+  let us=allU.filter(u=>xs.some(e=>ents(u,e.id).length)&&(!terms.length||xHit.length||fHit(nameOf(u),terms)));
+  const k0=xs[0],val=u=>{const m=k0&&ents(u,k0.id)[0];return m?+m.kg:-1};
+  us.sort(f.sort==='top'&&k0?(a,b)=>val(b)-val(a)||nameOf(a).localeCompare(nameOf(b),'de'):(a,b)=>nameOf(a).localeCompare(nameOf(b),'de'));
+  const fh=$('#tmFHit');if(fh)fh.textContent=`${us.length} ${us.length===1?"Person":"Personen"} · ${xs.length} ${xs.length===1?"Übung":"Übungen"}`;
+  $('#teamTab').innerHTML=!allU.length?'<p class="note">Noch keine Max-Werte eingetragen.</p>':!us.length?'<p class="note" style="padding:12px">Niemand passt zu Suche und Filter.</p>':`<table class="tmt"><thead><tr><th>Person</th>${xs.map(e=>`<th class="n">${fMark(e.name,terms)}</th>`).join('')}</tr></thead><tbody>${us.map(u=>`<tr data-u="${esc(u)}"${S.teamSel.has(u)?' class="sel"':''}><td><button type="button" class="tmn" aria-pressed="${S.teamSel.has(u)}">${fMark(nameOf(u),terms)}</button></td>${xs.map(e=>{const m=ents(u,e.id)[0];return`<td class="n">${m?nf(m.kg)+' kg':'–'}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
+  $('#teamTab').onclick=e=>{const tr=e.target.closest('tr[data-u]');if(!tr||!e.target.closest('td'))return;const u=tr.dataset.u,on=!S.teamSel.has(u);on?S.teamSel.add(u):S.teamSel.delete(u);tr.classList.toggle('sel',on);const b=tr.querySelector('.tmn');if(b)b.setAttribute('aria-pressed',on)}}
 
 function renderUsers(){
   const tbl=(rows,cols,fn,empty)=>rows.length?`<table class="stack"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map(fn).join('')}</tbody></table>`:`<p class="note" style="margin:0">${empty}</p>`;
@@ -754,10 +767,11 @@ const loadTxt=L=>L.a.total===(L.b?L.b.total:L.a.total)?nf(L.a.total):nf(L.a.tota
 const pctTxt=t=>{const p=String(t??'').trim();return p?p.replace(/\s*%/g,'').split('/').map(x=>x.trim()).join(' / ')+' %':''};
 
 // Liste
-const F=(()=>{let f={};try{f=JSON.parse(localStorage.getItem('kr_filter')||'{}')}catch(e){}return{pl:{sort:'plan',cats:[],when:'all',...(f.pl||{})},bu:{sort:'new',cats:[],range:'all',plan:'',...(f.bu||{})}}})();
+const F=(()=>{let f={};try{f=JSON.parse(localStorage.getItem('kr_filter')||'{}')}catch(e){}return{pl:{sort:'plan',cats:[],when:'all',...(f.pl||{})},bu:{sort:'new',cats:[],range:'all',plan:'',...(f.bu||{})},tm:{sort:'name',ex:[],...(f.tm||{})}}})();
 const FG={pl:[['sort','Sortieren',[['plan','Nach Plandatum'],['new','Neueste zuerst'],['old','Älteste zuerst'],['created','Zuletzt erstellt'],['name','Name A–Z']]],['cats','Art',null],['when','Zeitraum',[['all','Alle'],['up','Heute & demnächst'],['past','Frühere']]]],
   bu:[['sort','Sortieren',[['new','Neueste zuerst'],['old','Älteste zuerst']]],['cats','Art',null],['range','Zeitraum',[['all','Alle'],['7','Letzte 7 Tage'],['30','Letzte 30 Tage'],['90','Letzte 3 Monate'],['year','Dieses Jahr']]],['plan','Plan',null]]};
-const FDEF={pl:{sort:'plan',cats:[],when:'all'},bu:{sort:'new',cats:[],range:'all',plan:''}};
+const FDEF={pl:{sort:'plan',cats:[],when:'all'},bu:{sort:'new',cats:[],range:'all',plan:''},tm:{sort:'name',ex:[]}};
+FG.tm=[['sort','Sortieren',[['name','Name A–Z'],['top','Stärkste zuerst (erste Übung)']]],['ex','Übungen',null]];
 function fCount(k){const f=F[k],d=FDEF[k];return Object.keys(d).filter(x=>Array.isArray(d[x])?f[x].length:f[x]!==d[x]).length}
 const fNorm=t=>String(t??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
 function fTerms(q){return fNorm(q).split(/\s+/).filter(Boolean)}
@@ -766,7 +780,7 @@ function fMark(text,terms){let h=esc(text);if(!terms.length)return h;const src=f
   marks.sort((a,b)=>a[0]-b[0]);let out='',pos=0;marks.forEach(([a,b])=>{if(a<pos)return;out+=esc(String(text).slice(pos,a))+'<mark class="fm">'+esc(String(text).slice(a,b))+'</mark>';pos=b});return out+esc(String(text).slice(pos))}
 function fPanel(k,extra,render){const box=$('#'+k+'FPanel'),f=F[k];
   const grp=(g,label,opts,multi)=>`<div class="fgl">${label}</div><div class="chips">${opts.map(([v,l])=>`<button type="button" class="${(multi?f[g].includes(v):f[g]===v)?'on':''}" data-g="${g}" data-v="${esc(v)}" aria-pressed="${multi?f[g].includes(v):f[g]===v}">${esc(l)}</button>`).join('')}</div>`;
-  box.innerHTML=FG[k].map(([g,label,opts])=>g==='cats'?grp(g,label+' <span style="text-transform:none;font-weight:500">(mehrere möglich)</span>',Object.entries(CAT),true):g==='plan'?(extra.plans.length?grp(g,label,[['','Alle'],...extra.plans]):''):grp(g,label,opts)).join('')+`<div class="fend"><span class="fhit" id="${k}FHit"></span><button type="button" data-freset>Zurücksetzen</button></div>`;
+  box.innerHTML=FG[k].map(([g,label,opts])=>g==='cats'?grp(g,label+' <span style="text-transform:none;font-weight:500">(mehrere möglich)</span>',Object.entries(CAT),true):g==='plan'?(extra.plans.length?grp(g,label,[['','Alle'],...extra.plans]):''):opts?grp(g,label,opts):extra[g]&&extra[g].length?grp(g,label+' <span style="text-transform:none;font-weight:500">(mehrere möglich)</span>',extra[g],true):'').join('')+`<div class="fend"><span class="fhit" id="${k}FHit"></span><button type="button" data-freset>Zurücksetzen</button></div>`;
   box.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g,v=b.dataset.v;if(Array.isArray(f[g]))f[g]=f[g].includes(v)?f[g].filter(x=>x!==v):[...f[g],v];else f[g]=v;fSave();render()});
   box.querySelector('[data-freset]').onclick=()=>{Object.assign(f,JSON.parse(JSON.stringify(FDEF[k])));fSave();render()}}
 function fSave(){try{localStorage.setItem('kr_filter',JSON.stringify(F))}catch(e){}}
@@ -788,7 +802,7 @@ function renderPlans(){const q=$('#pq').value.trim(),terms=fTerms(q),t=todayYmd(
   else{const up=ps.filter(p=>p.plan_date>=t).sort((a,b)=>a.plan_date.localeCompare(b.plan_date)),old=ps.filter(p=>p.plan_date<t);body=(up.length?`<div class="grp">Heute und demnächst</div><div class="pl-l">${up.map(card).join('')}</div>`:'')+(old.length?`<div class="grp">Frühere Pläne</div><div class="pl-l">${old.map(card).join('')}</div>`:'')}
   $('#planList').innerHTML=!S.plans.length?(D.dinos?'<img src="dinos/kettlebell.webp" class="dino dino-e" alt="">':'')+'<p class="note" style="text-align:center">Noch keine Trainingspläne. Leg mit „+ Neuer Plan“ den ersten an.</p>':!ps.length?'<p class="note">Kein Plan passt zu Suche und Filter.</p>':body;
 }
-fWire('pl','#pq',renderPlans);
+fWire('pl','#pq',renderPlans);fWire('tm','#tq',renderTeam);
 
 // Ansicht
 function renderPlan(){const p=planById(S.planId),v=$('#planView');
