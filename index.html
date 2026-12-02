@@ -122,11 +122,8 @@ details.card{margin-top:16px}summary{cursor:pointer;font-weight:600;min-height:2
   <form id="fReg" hidden>
     <label for="rFirst">Vorname</label><input id="rFirst" autocomplete="given-name" required maxlength="40">
     <label for="rLast">Nachname</label><input id="rLast" autocomplete="family-name" required maxlength="40">
-    <label for="rPhone">Telefon</label><input id="rPhone" type="tel" autocomplete="tel" required minlength="5" maxlength="30">
     <label for="rEmail">E-Mail</label><input id="rEmail" type="email" autocomplete="email" required>
-    <label for="rUser">Benutzername (zum Anmelden)</label><input id="rUser" autocomplete="username" autocapitalize="none" required minlength="3" maxlength="30" placeholder="z. B. Max Muster">
-    <label for="rPw">Passwort (mind. 8 Zeichen)</label><input id="rPw" type="password" autocomplete="new-password" minlength="8" required>
-    <label for="rPw2">Passwort wiederholen</label><input id="rPw2" type="password" autocomplete="new-password" minlength="8" required>
+    <label for="rPw">Passwort (mind. 6 Zeichen)</label><input id="rPw" type="password" autocomplete="new-password" minlength="6" required>
     <div class="act"><button class="pri">Registrieren</button><button type="button" class="link" data-go="login">Zur Anmeldung</button></div>
   </form>
   <form id="fForgot" hidden>
@@ -134,7 +131,7 @@ details.card{margin-top:16px}summary{cursor:pointer;font-weight:600;min-height:2
     <div class="act"><button class="pri">Link zum Zurücksetzen senden</button><button type="button" class="link" data-go="login">Zurück</button></div>
   </form>
   <form id="fNewPw" hidden>
-    <label for="nPw">Neues Passwort (mind. 8 Zeichen)</label><input id="nPw" type="password" autocomplete="new-password" minlength="8" required>
+    <label for="nPw">Neues Passwort (mind. 6 Zeichen)</label><input id="nPw" type="password" autocomplete="new-password" minlength="6" required>
     <div class="act"><button class="pri">Passwort speichern</button></div>
   </form>
   <div id="pend" hidden><p><b>Dein Zugang wartet auf Freigabe.</b></p><p class="note">Ein Admin muss dich noch freischalten. Danach siehst du hier alles.</p>
@@ -349,7 +346,7 @@ function accountSheet(){const m=S.me;openSheet(`<h3>Mein Konto</h3><p class="not
   <form id="accF"><label for="aFirst">Vorname</label><input id="aFirst" required maxlength="40" value="${esc(m.first_name)}"><label for="aLast">Nachname</label><input id="aLast" required maxlength="40" value="${esc(m.last_name)}">
   <label for="aPhone">Telefon</label><input id="aPhone" type="tel" maxlength="30" value="${esc(m.phone||'')}"><label for="aUser">Benutzername</label><input id="aUser" required minlength="3" maxlength="30" autocapitalize="none" value="${esc(m.username)}">
   <p class="note">E-Mail: ${esc(m.email)} (für „Passwort vergessen“)</p><p class="err" id="accE"></p><div class="act"><button type="button" data-close>Schließen</button><button class="pri">Speichern</button></div></form>
-  <form id="pwF" style="margin-top:18px;border-top:1px solid var(--line);padding-top:6px"><label for="aPw">Neues Passwort (mind. 8 Zeichen)</label><input id="aPw" type="password" autocomplete="new-password" minlength="8" required><p class="err" id="pwE"></p><div class="act"><button>Passwort ändern</button></div></form>`);
+  <form id="pwF" style="margin-top:18px;border-top:1px solid var(--line);padding-top:6px"><label for="aPw">Neues Passwort (mind. 6 Zeichen)</label><input id="aPw" type="password" autocomplete="new-password" minlength="6" required><p class="err" id="pwE"></p><div class="act"><button>Passwort ändern</button></div></form>`);
   $('#accF').onsubmit=async ev=>{ev.preventDefault();const u=$('#aUser').value.trim();if(!/^[A-Za-z0-9äöüßÄÖÜ._ -]{3,30}$/.test(u))return $('#accE').textContent='Benutzername: 3–30 Zeichen, nur Buchstaben, Zahlen, Leerzeichen, . _ -';
     const{error}=await S.sb.rpc('update_me',{p_first:$('#aFirst').value,p_last:$('#aLast').value,p_phone:$('#aPhone').value,p_username:u});if(error)return $('#accE').textContent=error.message;
     closeSheet();toast('Konto gespeichert.');await loadAll()};
@@ -459,10 +456,8 @@ $('#fLogin').addEventListener('submit',async e=>{e.preventDefault();busy(e.targe
   if(!id.includes('@')){const{data}=await S.sb.rpc('login_email',{p_username:id});if(!data){busy(e.target,false);return aErr('Benutzername oder Passwort stimmt nicht.')}email=data}
   const{error}=await S.sb.auth.signInWithPassword({email,password:$('#lPw').value});busy(e.target,false);if(error)aErr(deErr(error.message))});
 $('#fReg').addEventListener('submit',async e=>{e.preventDefault();aErr('');
-  if($('#rPw').value!==$('#rPw2').value)return aErr('Die Passwörter stimmen nicht überein.');
-  const u=$('#rUser').value.trim();if(!/^[A-Za-z0-9äöüßÄÖÜ._ -]{3,30}$/.test(u))return aErr('Benutzername: 3–30 Zeichen, nur Buchstaben, Zahlen, Leerzeichen, . _ -');
-  busy(e.target,true);const fr=await S.sb.rpc('username_free',{p_username:u});if(fr.data===false){busy(e.target,false);return aErr('Dieser Benutzername ist schon vergeben.')}
-  const{data,error}=await S.sb.auth.signUp({email:$('#rEmail').value.trim(),password:$('#rPw').value,options:{data:{first_name:$('#rFirst').value.trim(),last_name:$('#rLast').value.trim(),phone:$('#rPhone').value.trim(),username:u},emailRedirectTo:location.origin+location.pathname}});
+  busy(e.target,true);
+  const{data,error}=await S.sb.auth.signUp({email:$('#rEmail').value.trim(),password:$('#rPw').value,options:{data:{first_name:$('#rFirst').value.trim(),last_name:$('#rLast').value.trim()},emailRedirectTo:location.origin+location.pathname}});
   busy(e.target,false);if(error)return aErr(deErr(error.message));if(!data.session){showAuth('login');aErr('');$('#aHint').textContent='Fast geschafft: Bitte bestätige den Link in deiner E-Mail und melde dich dann an.'}});
 $('#fForgot').addEventListener('submit',async e=>{e.preventDefault();busy(e.target,true);
   const{error}=await S.sb.auth.resetPasswordForEmail($('#fEmail').value.trim(),{redirectTo:location.origin+location.pathname});busy(e.target,false);
