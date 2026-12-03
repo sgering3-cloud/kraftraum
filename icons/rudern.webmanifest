@@ -1,0 +1,27 @@
+{
+  "name": "Kraftraum",
+  "short_name": "Kraftraum",
+  "start_url": "../?icon=rudern",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#f1efea",
+  "theme_color": "#15171a",
+  "icons": [
+    {
+      "src": "rudern-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "rudern-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "rudern-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

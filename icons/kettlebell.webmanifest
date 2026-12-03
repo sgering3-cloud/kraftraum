@@ -1,0 +1,27 @@
+{
+  "name": "Kraftraum",
+  "short_name": "Kraftraum",
+  "start_url": "../?icon=kettlebell",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#f1efea",
+  "theme_color": "#15171a",
+  "icons": [
+    {
+      "src": "kettlebell-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "kettlebell-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "kettlebell-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

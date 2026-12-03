@@ -1,0 +1,27 @@
+{
+  "name": "Kraftraum",
+  "short_name": "Kraftraum",
+  "start_url": "../?icon=daumen",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#f1efea",
+  "theme_color": "#15171a",
+  "icons": [
+    {
+      "src": "daumen-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "daumen-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "daumen-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
