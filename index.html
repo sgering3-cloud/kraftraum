@@ -366,10 +366,10 @@ a.brand{color:inherit;text-decoration:none}
       <div><label>Farbe</label><div class="colors" id="edColors"></div></div></div>
     </div>
     <div class="card sec"><h3 class="sh" data-c="warm">WarmUp</h3><textarea id="edWarm" placeholder="Eine Zeile pro Punkt, z. B.&#10;5min Mobilisation&#10;WarmUp-Satz vor jeder Übung mit 10 Wdh. (ohne Gewicht)"></textarea></div>
-    <div class="card sec"><h3 class="sh" data-c="main">Hauptteil</h3>
+    <div class="card sec" id="edMainCard"><h3 class="sh" data-c="main">Hauptteil</h3>
       <p class="note">Prozent: eine Zahl (<b>75</b>), ein Bereich (<b>60-70</b>) oder pro Satz mit / getrennt (<b>80/85/90/95/85</b>). Leer lassen, wenn ohne Max-Kraft.</p>
       <div id="edItems"></div><button type="button" id="edAdd">+ Übung hinzufügen</button></div>
-    <div class="card sec"><label class="chk" style="margin-top:0"><input type="checkbox" id="edCirc"><span><b>CoolDown-Gangplan (Zirkel)</b><br><small>Runden mit Belastungs- und Pausenzeit, z. B. 3 Runden 40 s / 20 s</small></span></label>
+    <div class="card sec"><h3 class="sh" data-c="main" id="edCircH" hidden>Hauptteil – Zirkel</h3><p class="note" id="edCircN" hidden>Wie ein Gangplan: Runden mit Belastungs- und Pausenzeit, die Übungen laufen nacheinander durch.</p><label class="chk" id="edCircL" style="margin-top:0"><input type="checkbox" id="edCirc"><span><b>CoolDown-Gangplan (Zirkel)</b><br><small>Runden mit Belastungs- und Pausenzeit, z. B. 3 Runden 40 s / 20 s</small></span></label>
       <div id="edCircBox" hidden><div class="g4"><div><label for="ciR">Runden</label><input id="ciR" type="number" min="1" max="20" value="3"></div><div><label for="ciW">Übung (s)</label><input id="ciW" type="number" min="5" max="600" value="40"></div><div><label for="ciP">Pause (s)</label><input id="ciP" type="number" min="0" max="600" value="20"></div><div><label for="ciRP">Pause nach Runde (s)</label><input id="ciRP" type="number" min="0" max="900" value="120"></div></div>
       <div id="edCItems"></div><button type="button" id="edCAdd">+ Gangplan-Übung</button></div></div>
     <div class="card sec"><h3 class="sh" data-c="cool">CoolDown</h3><textarea id="edCool" placeholder="z. B. 10min Dehnen, Beweglichkeit, Mobilisation"></textarea></div>
@@ -846,6 +846,7 @@ const RULES={MK:'1–5 Wdh. bei 85–100 % der Max-Kraft, lange Pausen',SK:'weni
 const todayYmd=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fdate=ymd=>{const p=String(ymd||'').split('-');return p.length===3?`${p[2]}.${p[1]}.${p[0]}`:''};
 const planById=id=>(S.plans||[]).find(p=>p.id===id);
+const circLbl=p=>isStabiPlan(p)?'Hauptteil – Zirkel':'CoolDown – Gangplan';
 const isStabiPlan=p=>!!(p&&p.data&&p.data.kind==='stabi');
 const canEditPlan=p=>!!p&&(p.created_by===S.uid||perm('plans'));
 const pcol=p=>COLORS[(p&&p.data&&p.data.color)||'red']||COLORS.red;
@@ -929,15 +930,18 @@ function renderPlan(){const p=planById(S.planId),v=$('#planView');{const sb=isSt
   const imgs=items.map((it,i)=>{const e=it.ex&&exById(it.ex),s=e?imgSrc(e):'';return s?`<figure><figcaption>Übung ${esc(nr[i])}: ${esc(e.name)}</figcaption><img src="${esc(s)}" alt="" loading="lazy"></figure>`:''}).join('');
   const c=d.circuit||{};
   v.innerHTML=`<div class="ph-h"><h2>${esc(p.name)}</h2><span>${fdate(p.plan_date)}</span><span>von ${esc(nameOf(p.created_by))}</span>${p.for_whom?`<span>für ${esc(p.for_whom)}</span>`:''}${p.category?`<span class="tagc">${esc(CAT[p.category])}</span>`:stb?'<span class="tagc">Stabi</span>':''}</div>
-  <div class="pa">${items.length?'<button class="pri" id="plStart">▶ Training starten</button>':''}${canEditPlan(p)?`<a class="btn" href="#pe-${esc(p.id)}" style="display:inline-grid;place-items:center;text-decoration:none">Bearbeiten</a>`:''}<button id="plPdf">PDF / Drucken</button>${S.wsOk&&items.length&&!stb?'<button id="plNach">Gewichte nachtragen</button>':''}<button id="plCopy">Kopieren</button>${canEditPlan(p)?'<button class="del" id="plDel">Löschen</button>':''}</div>
+  <div class="pa">${items.length||(stb&&c.on&&(c.items||[]).length)?'<button class="pri" id="plStart">▶ Training starten</button>':''}${canEditPlan(p)?`<a class="btn" href="#pe-${esc(p.id)}" style="display:inline-grid;place-items:center;text-decoration:none">Bearbeiten</a>`:''}<button id="plPdf">PDF / Drucken</button>${S.wsOk&&items.length&&!stb?'<button id="plNach">Gewichte nachtragen</button>':''}<button id="plCopy">Kopieren</button>${canEditPlan(p)?'<button class="del" id="plDel">Löschen</button>':''}</div>
   <label for="plWho"${stb?' hidden':''}>Gewichte anzeigen für</label><select id="plWho" style="max-width:360px"${stb?' hidden':''}>${ids.map(x=>`<option value="${esc(x)}"${x===u?' selected':''}>${esc(x===S.uid?'Mich ('+nameOf(x)+')':nameOf(x))}</option>`).join('')}</select>
   ${lines(d.warmup).length?`<div class="box"><h3 style="background:${col}">WarmUp</h3><ul>${lines(d.warmup).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
   <div class="box"><h3 style="background:${col}">Hauptteil</h3><div class="scroll"><table class="stack"><thead><tr><th></th><th>Übung</th><th class="n">Sätze</th><th class="n">Wdh.</th><th class="n">Pause</th>${stb?'':'<th class="n">% Max</th><th class="n">Gewicht</th>'}${u===S.uid&&S.wsOk&&!stb?'<th class="n">Letztes Mal</th>':''}<th>Bemerkung</th></tr></thead><tbody>
   ${items.map((it,i)=>`<tr class="${it.sub?'sub':''}"><td>${esc(nr[i])}.</td><td><b>${esc(itemName(it))}</b></td><td class="n">${esc(it.sets)}</td><td class="n">${esc(it.reps)}</td><td class="n">${esc(it.rest)}</td>${stb?'':`<td class="n">${esc(pctTxt(it.pct))}</td><td class="n w">${wcell(it)}</td>`}${u===S.uid&&S.wsOk&&!stb?`<td class="n w">${lastCell(it)}</td>`:''}<td>${esc(it.note||'')}</td></tr>`).join('')}</tbody></table></div></div>
   ${imgs?`<div class="imgs">${imgs}</div>`:''}
   ${planFotosHtml(p)}
-  ${c.on&&(c.items||[]).length?`<div class="box"><h3 style="background:${cool}">CoolDown – Gangplan</h3><ul><li><b>${esc(circTitle(c))}</b></li>${c.items.map((x,i)=>`<li>${i+1}. ${esc(cName(x))}${x.note?` <span class="note">– ${esc(x.note)}</span>`:''}</li>`).join('')}</ul></div>${(()=>{const ci=c.items.map((x,i)=>{const e=x.ex&&exById(x.ex),s2=e?imgSrc(e):'';return s2?`<figure><figcaption>Gangplan ${i+1}: ${esc(e.name)}</figcaption><img src="${esc(s2)}" alt="" loading="lazy"></figure>`:''}).join('');return ci?`<div class="imgs">${ci}</div>`:''})()}`:''}
+  ${c.on&&(c.items||[]).length?`<div class="box"><h3 style="background:${stb?col:cool}">${circLbl(p)}</h3><ul><li><b>${esc(circTitle(c))}</b></li>${c.items.map((x,i)=>`<li>${i+1}. ${esc(cName(x))}${x.note?` <span class="note">– ${esc(x.note)}</span>`:''}</li>`).join('')}</ul></div>${(()=>{const ci=c.items.map((x,i)=>{const e=x.ex&&exById(x.ex),s2=e?imgSrc(e):'';return s2?`<figure><figcaption>${stb?'Übung':'Gangplan'} ${i+1}: ${esc(e.name)}</figcaption><img src="${esc(s2)}" alt="" loading="lazy"></figure>`:''}).join('');return ci?`<div class="imgs">${ci}</div>`:''})()}`:''}
   ${lines(d.cooldown).length?`<div class="box"><h3 style="background:${cool}">CoolDown</h3><ul>${lines(d.cooldown).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}`;
+  if(stb){if(!items.length)v.querySelectorAll('.box > h3').forEach(h=>{if(h.textContent.trim()==='Hauptteil')h.parentElement.remove()});
+    const cb=[...v.querySelectorAll('.box > h3')].find(h=>h.textContent.trim()===circLbl(p));if(cb){const box=cb.parentElement,im=box.nextElementSibling&&box.nextElementSibling.classList.contains('imgs')?box.nextElementSibling:null,
+      wb=[...v.querySelectorAll('.box > h3')].find(h=>h.textContent.trim()==='WarmUp'),anchor=wb?wb.parentElement:v.querySelector('#plWho');anchor.after(box);if(im)box.after(im)}}
   $('#plWho').onchange=e=>{S.pwho=e.target.value;renderPlan()};wirePlanFotos(p);
   if($('#plStart'))$('#plStart').onclick=()=>startSheet(p);
   $('#plCopy').onclick=()=>{S.copyFrom=p;location.hash='p-neu'};$('#plPdf').onclick=()=>pdfSheet(p);if($('#plNach'))$('#plNach').onclick=()=>nachtragen(p);
@@ -958,6 +962,8 @@ function startEdit(id){const imp=!id&&S.importDraft;const src=id?planById(id):(i
   $('#edName').value=base.name||'';$('#edDate').value=base.plan_date||todayYmd();$('#edFor').value=base.for_whom||'';
   $('#edWarm').value=d.warmup||'';$('#edCool').value=d.cooldown||'';$('#edErr').textContent='';
   $('#edCirc').checked=!!d.circuit.on;$('#edCircBox').hidden=!d.circuit.on;$('#ciR').value=d.circuit.rounds;$('#ciW').value=d.circuit.work;$('#ciP').value=d.circuit.rest;$('#ciRP').value=d.circuit.pause;
+  $('#edMainCard').hidden=stk;$('#edCircH').hidden=$('#edCircN').hidden=!stk;$('#edCircL').hidden=stk;$('#edCAdd').textContent=stk?'+ Übung':'+ Gangplan-Übung';$('#edName').placeholder=stk?'z. B. RKS 1':'z. B. Hypertrophie 2';
+  if(stk){const c=d.circuit;if(!c.items.length&&d.items.length)c.items=d.items.filter(x=>x.ex||x.name).map(x=>({ex:x.ex||'',name:x.name||'',note:x.note||''}));d.items=[];c.on=true;if(!c.items.length)c.items.push({ex:'',name:'',note:''});$('#edCirc').checked=true;$('#edCircBox').hidden=false}
   renderColors();renderItems();renderCItems();renderEditMeta();
 }
 function renderColors(){const d=S.edit.data;$('#edColors').innerHTML=Object.entries(COLORS).map(([k,c])=>`<button type="button" data-col="${k}" class="${d.color===k?'on':''}" style="background:${c}" aria-label="Farbe ${k}"></button>`).join('');
@@ -989,15 +995,15 @@ $('#edCItems').addEventListener('change',e=>{const r=e.target.closest('[data-ci]
 $('#edCItems').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.edit.data.circuit.items.splice(+b.closest('[data-ci]').dataset.ci,1);renderCItems()});
 $('#edCAdd').onclick=()=>{S.edit.data.circuit.items.push({ex:'',name:'',note:''});renderCItems();$('#edCItems').lastElementChild.querySelector('select').focus()};
 $('#edCirc').onchange=e=>{S.edit.data.circuit.on=e.target.checked;$('#edCircBox').hidden=!e.target.checked;if(e.target.checked&&!S.edit.data.circuit.items.length){S.edit.data.circuit.items.push({name:'',note:''});renderCItems()}};
-for(const[id,k]of[['#ciR','rounds'],['#ciW','work'],['#ciP','rest'],['#ciRP','pause']])$(id).addEventListener('input',e=>{S.edit.data.circuit[k]=Math.max(0,+e.target.value||0)});
+for(const[id,k]of[['#ciR','rounds'],['#ciW','work'],['#ciP','rest'],['#ciRP','pause']])$(id).addEventListener('input',e=>{S.edit.data.circuit[k]=Math.max(0,+e.target.value||0);if(S.edit.data.kind==='stabi')renderEditMeta()});
 $('#edFor').addEventListener('input',renderEditMeta);$('#edDate').addEventListener('input',renderEditMeta);
 function nameSuggestions(cl){if(!cl)return[];const c=CAT[cl.cat],fw=$('#edFor').value.trim(),n=(S.plans||[]).filter(p=>p.category===cl.cat&&p.id!==S.edit.id).length+1;
   const dt=new Date(($('#edDate').value||todayYmd())+'T12:00'),mon=dt.toLocaleDateString('de-DE',{month:'long'}),yr=dt.getFullYear();
   const out=[];if(fw)out.push(`${fw} – ${cl.cat}`);out.push(`${c} ${n}`,`${cl.cat}-${mon} ${n}`,`${c} ${mon} ${yr}`);return[...new Set(out)]}
 function renderEditMeta(){if(!S.edit)return;const box=$('#edSuggest');
   if(S.edit.data.kind==='stabi'){S.edit.category=null;const fw=$('#edFor').value.trim(),n=(S.plans||[]).filter(p=>isStabiPlan(p)&&p.id!==S.edit.id).length+1,dt=new Date(($('#edDate').value||todayYmd())+'T12:00'),mon=dt.toLocaleDateString('de-DE',{month:'long'});
-    const ns=[...new Set([fw?`${fw} – Stabi`:'',`Stabi ${n}`,`Stabi ${mon} ${dt.getFullYear()}`,'Rumpf-Stabi','Stabi-Zirkel'].filter(Boolean))];
-    box.innerHTML='<span class="why">Stabi-Plan – Namensvorschläge:</span>'+ns.map(x=>`<button type="button" data-n="${esc(x)}">${esc(x)}</button>`).join('');return}
+    const c=S.edit.data.circuit||{},z=`${c.rounds||3}×${c.work||40}/${c.rest||20}`;const ns=[...new Set([fw?`${fw} – RKS`:'',`RKS ${n}`,`RKS ${mon} ${dt.getFullYear()}`,`RKS-Zirkel ${z}`,'Rumpfkraft-Stabi',`Stabi ${n}`].filter(Boolean))];
+    box.innerHTML='<span class="why">Namensvorschläge (RKS = Rumpfkraftstabilisation):</span>'+ns.map(x=>`<button type="button" data-n="${esc(x)}">${esc(x)}</button>`).join('');return}
   const cl=classify(S.edit.data.items);S.edit.category=cl?cl.cat:null;
   if(!cl){box.innerHTML='<span class="why">Trag Wiederholungen ein – dann schlage ich einen Namen passend zur Trainingsart vor.</span>';return}
   const why=`Erkannt: <b>${CAT[cl.cat]}</b>${cl.share<100?` (${cl.share} % der Sätze)`:''} · Ø ${nf(Math.round(cl.r*10)/10)} Wdh.${cl.p!=null?` · Ø ${nf(Math.round(cl.p))} %`:''}${cl.s!=null?` · Ø Pause ${fmtS(Math.round(cl.s))}`:''}. Richtwert ${CAT[cl.cat]}: ${RULES[cl.cat]}.`;
@@ -1005,9 +1011,9 @@ function renderEditMeta(){if(!S.edit)return;const box=$('#edSuggest');
 $('#edSuggest').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){$('#edName').value=b.dataset.n;$('#edName').focus()}});
 $('#edForm').addEventListener('submit',async ev=>{ev.preventDefault();const E=S.edit,d=E.data;$('#edErr').textContent='';
   const items=d.items.filter(x=>x.ex||(x.name||'').trim()).map(x=>({ex:x.ex||null,name:x.ex?'':(x.name||'').trim(),sets:Math.max(1,+x.sets||1),reps:String(x.reps||'').trim(),rest:String(x.rest||'').trim(),pct:String(x.pct||'').trim(),note:String(x.note||'').trim(),sub:!!x.sub}));
-  if(!items.length)return $('#edErr').textContent='Bitte mindestens eine Übung auswählen.';if(items[0])items[0].sub=false;
+  const stk0=d.kind==='stabi';if(stk0)d.circuit.on=true;if(!stk0&&!items.length)return $('#edErr').textContent='Bitte mindestens eine Übung auswählen.';if(items[0])items[0].sub=false;
   const c=d.circuit,circuit={on:!!c.on,rounds:Math.max(1,+c.rounds||1),work:Math.max(5,+c.work||40),rest:Math.max(0,+c.rest||0),pause:Math.max(0,+c.pause||0),items:c.items.filter(x=>x.ex||(x.name||'').trim()).map(x=>({ex:x.ex||null,name:x.ex?'':(x.name||'').trim(),note:(x.note||'').trim()}))};
-  const stk=d.kind==='stabi',cl=stk?null:classify(items);
+  const stk=stk0,cl=stk?null:classify(items);if(stk&&!circuit.items.length)return $('#edErr').textContent='Bitte mindestens eine Übung für den Zirkel auswählen.';
   const row={name:$('#edName').value.trim(),plan_date:$('#edDate').value||todayYmd(),for_whom:$('#edFor').value.trim()||null,category:cl?cl.cat:null,
     data:{...(stk?{kind:'stabi'}:{}),color:d.color,warmup:$('#edWarm').value.trim(),items,circuit,cooldown:$('#edCool').value.trim()}};
   if(!row.name)return $('#edErr').textContent='Bitte gib dem Plan einen Namen (oder tipp einen Vorschlag an).';
@@ -1024,7 +1030,7 @@ function startSheet(p){const d=p.data||{},items=d.items||[],nr=numbering(items);
   openSheet(`<h3>Wo steigst du ein?</h3><p class="note">Das Training läuft ab dort bis zum Ende und holt danach die übersprungenen Übungen nach.</p><div class="olist">
   ${(d.warmup||'').trim()?'<button data-s="-1"><span><b>Von vorn mit WarmUp</b></span><span>▶</span></button>':''}
   ${items.map((it,i)=>`<button data-s="${i}"><span>${esc(nr[i])}. <b>${esc(itemName(it))}</b></span><span class="note">${esc(it.sets)} × ${esc(it.reps)}</span></button>`).join('')}
-  ${d.circuit&&d.circuit.on&&(d.circuit.items||[]).length?'<button data-s="c"><span><b>CoolDown – Gangplan</b></span><span>▶</span></button>':''}</div><div class="act"><button type="button" data-close>Abbrechen</button></div>`);
+  ${d.circuit&&d.circuit.on&&(d.circuit.items||[]).length?`<button data-s="c"><span><b>${circLbl(p)}</b></span><span>▶</span></button>`:''}</div><div class="act"><button type="button" data-close>Abbrechen</button></div>`);
   $('#sheet').querySelector('.olist').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;closeSheet();openRun(p,b.dataset.s==='c'?'c':+b.dataset.s)}}
 function buildSteps(p,start){const d=p.data||{},items=d.items||[],st=[],order=[];
   if(start!=='c'){const s0=Math.max(0,start);for(let i=s0;i<items.length;i++)order.push(i);for(let i=0;i<s0;i++)order.push(i)}
@@ -1038,7 +1044,7 @@ async function openRun(p,start){R.p=p;R.u=S.pwho||S.uid;R.sid=crypto.randomUUID(
   clearInterval(R.tick);R.tick=setInterval(tick,250);renderRun()}
 function nextLoad(nx){const it=R.p.data.items[nx.i],e=it.ex&&exById(it.ex);if(!e||isStabi(e))return null;const E=R.log[nx.i+'-'+nx.k]||(canLog(it)?logEntry(nx):null),L=setLoad(it,nx.k,R.u);
   const kg=E&&E.kg!=null?E.kg:(L&&L.a?L.a.total:null);if(kg==null)return null;const XB=exBar(e),bar=XB.kg,C2=bar?calc(kg,bar,XB.plates):null;return{total:C2?C2.total:kg,side:C2?C2.side:[],bar}}
-function nextTxt(after){const nx=R.steps[after];if(!nx)return'';if(nx.t!=='set')return nx.t==='circ'?'Weiter mit: CoolDown – Gangplan':nx.t==='cool'?'Weiter mit: CoolDown':'Training geschafft!';
+function nextTxt(after){const nx=R.steps[after];if(!nx)return'';if(nx.t!=='set')return nx.t==='circ'?'Weiter mit: '+circLbl(R.p):nx.t==='cool'?'Weiter mit: CoolDown':'Training geschafft!';
   const it=R.p.data.items[nx.i],L=setLoad(it,nx.k,R.u),reps=/^\s*[\d\s,.-]+\s*$/.test(it.reps)?it.reps+' Wdh.':it.reps;
   let t=`Nächster Satz: ${itemName(it)} – Satz ${nx.k+1} von ${nx.n} · ${reps}`;if(L&&L.a){t+=` · ${loadTxt(L)} kg`;if(L.bar)t+=L.a.side.length?` · pro Seite: ${sideTxt(L.a.side)} kg`:' · nur Stange'}return t}
 function tpSchedule(){if(!R.rest||!P.on||!P.prefs.timer||!S.sb)return;const sec=Math.round((R.rest.end-Date.now())/1000);if(sec<3)return;R.rest.tp=true;R.rest.cx=false;
@@ -1107,7 +1113,7 @@ function setView(st){const p=R.p,it=p.data.items[st.i],nr=numbering(p.data.items
 function nextLabel(){const st=R.steps[R.i];if(R.rest)return'Pause überspringen →';if(!st)return'';return st.t==='set'?'Satz geschafft ✓':st.t==='warm'?"Los geht's →":st.t==='cool'?'Training beenden ✓':st.t==='done'?'Schließen':'Weiter →'}
 function renderRun(){const st=R.steps[R.i],m=$('#rMain'),tot=R.steps.length-1,lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
   $('#rBarFill').style.width=(R.i/Math.max(1,tot)*100)+'%';const sets=R.steps.filter(x=>x.t==='set'),done=R.steps.slice(0,R.rest?R.rest.after:R.i).filter(x=>x.t==='set').length;
-  $('#rProg').textContent=`${done} von ${sets.length} Sätzen · Gewichte für ${R.u===S.uid?'mich':nameOf(R.u)}`;
+  $('#rProg').textContent=isStabiPlan(R.p)&&!sets.length?'Stabi · Zirkel':`${done} von ${sets.length} Sätzen · Gewichte für ${R.u===S.uid?'mich':nameOf(R.u)}`;
   $('#rNext').textContent=nextLabel();$('#rPrev').disabled=R.i===0&&!R.rest;
   if(R.rest){const nx=R.steps[R.rest.after];let nt='';let nl=null;if(nx&&nx.t==='set'){const it=R.p.data.items[nx.i];nl=nextLoad(nx);nt=`${esc(itemName(it))} – Satz ${nx.k+1} von ${nx.n}${nl?' – '+nf(nl.total)+' kg':''}${nl&&nl.bar&&nl.side.length?'<br><span style="font-size:26px;color:var(--acc)">pro Seite: '+esc(sideTxt(nl.side))+' kg</span>':''}`}else if(nx)nt=nx.t==='circ'?'CoolDown – Gangplan':nx.t==='cool'?'CoolDown':'Fertig';
     m.innerHTML=`<div class="timer"><div class="rk">Pause</div><div class="ring" id="tRing"><div><span class="num" id="tNum">${mmss((R.rest.end-Date.now())/1000)}</span></div></div><div class="tb"><button id="tMinus">− 15 s</button><button id="tPlus">+ 15 s</button></div><div><div class="rk">Als Nächstes</div><b style="font-size:20px">${nt}</b>${nl&&nl.bar&&nl.side.length?'<div class="fig" style="min-height:92px;margin:6px 0 0;width:min(100%,420px)"><svg id="restSvg" aria-hidden="true"></svg></div>':''}</div>${R.rest.dino?`<img src="dinos/${R.rest.dino}.webp" class="dino dino-run" alt="">`:''}</div>`;
@@ -1121,9 +1127,9 @@ function renderRun(){const st=R.steps[R.i],m=$('#rMain'),tot=R.steps.length-1,li
     const f=$('#rMax');if(f)f.onsubmit=async ev=>{ev.preventDefault();const kg=num($('#rMaxIn').value);if(!(kg>0&&kg<1000))return toast('Bitte ein gültiges Gewicht eingeben.');const it=R.p.data.items[st.i];const{error}=await S.sb.from('maxes').insert({exercise_id:it.ex,kg:Math.round(kg*100)/100});if(error)return fail(error);await loadAll();renderRun()}}
   else if(st.t==='circ'){const c=R.p.data.circuit;
     if(R.ci&&!R.ci.done){const ph=R.ci.ph[R.ci.k],lbl=ph.t==='work'?'Los!':ph.t==='rest'?'Pause – gleich:':'Rundenpause – gleich:';
-      m.innerHTML=`<div class="rk">Gangplan · Runde ${ph.r} von ${c.rounds}</div><div class="timer"><div class="rr" style="color:${ph.t==='work'?'var(--acc)':'var(--mute)'}">${lbl}</div><div class="rn">${esc(cName(ph.x))}</div>${(()=>{const e=ph.x.ex&&exById(ph.x.ex),s2=e?imgSrc(e):'';return s2?`<img class="rimg" src="${esc(s2)}" alt="" style="max-height:20vh;align-self:center">`:''})()}<div class="ring" id="tRing"><div><span class="num" id="cNum">${mmss((R.ci.end-Date.now())/1000)}</span></div></div>${ph.x.note?`<div class="note">${esc(ph.x.note)}</div>`:''}<div class="tb"><button id="cSkip">Phase überspringen</button><button id="cStop">Gangplan abbrechen</button></div></div>`;
+      m.innerHTML=`<div class="rk">${isStabiPlan(R.p)?'Zirkel':'Gangplan'} · Runde ${ph.r} von ${c.rounds}</div><div class="timer"><div class="rr" style="color:${ph.t==='work'?'var(--acc)':'var(--mute)'}">${lbl}</div><div class="rn">${esc(cName(ph.x))}</div>${(()=>{const e=ph.x.ex&&exById(ph.x.ex),s2=e?imgSrc(e):'';return s2?`<img class="rimg" src="${esc(s2)}" alt="" style="max-height:20vh;align-self:center">`:''})()}<div class="ring" id="tRing"><div><span class="num" id="cNum">${mmss((R.ci.end-Date.now())/1000)}</span></div></div>${ph.x.note?`<div class="note">${esc(ph.x.note)}</div>`:''}<div class="tb"><button id="cSkip">Phase überspringen</button><button id="cStop">Gangplan abbrechen</button></div></div>`;
       $('#cSkip').onclick=()=>{R.ci.end=Date.now()};$('#cStop').onclick=()=>{R.ci=null;renderRun()}}
-    else m.innerHTML=`<div class="rk">Zum Schluss</div><div class="rn">CoolDown – Gangplan</div><div class="rr">${esc(circTitle(c))}</div><ol class="hist">${c.items.map(x=>`<li style="font-size:18px">${esc(cName(x))}${x.note?` <span class="note">– ${esc(x.note)}</span>`:''}</li>`).join('')}</ol>${R.ci&&R.ci.done?'<div class="rr" style="color:var(--acc)">Gangplan geschafft!</div>':'<button class="pri" id="cGo" style="min-height:56px;font-size:18px">▶ Gangplan mit Timer starten</button>'}`;
+    else m.innerHTML=`<div class="rk">${isStabiPlan(R.p)?'Hauptteil':'Zum Schluss'}</div><div class="rn">${circLbl(R.p)}</div><div class="rr">${esc(circTitle(c))}</div><ol class="hist">${c.items.map(x=>`<li style="font-size:18px">${esc(cName(x))}${x.note?` <span class="note">– ${esc(x.note)}</span>`:''}</li>`).join('')}</ol>${R.ci&&R.ci.done?'<div class="rr" style="color:var(--acc)">Gangplan geschafft!</div>':'<button class="pri" id="cGo" style="min-height:56px;font-size:18px">▶ '+(isStabiPlan(R.p)?'Zirkel':'Gangplan')+' mit Timer starten</button>'}`;
     if($('#cGo'))$('#cGo').onclick=()=>{const ph=circPhases(c);R.ci={ph,k:0,end:0,done:false};R.ci.ph.unshift({t:'rest',s:3,r:1,x:c.items[0],i:0});R.ci.end=Date.now()+3000;beep();renderRun()}}
   else if(st.t==='cool')m.innerHTML=`<div class="rk">Zum Schluss</div><div class="rn">CoolDown</div><ul class="hist">${lines(R.p.data.cooldown).map(x=>`<li style="font-size:18px">${esc(x)}</li>`).join('')}</ul>`;
   else{const sg=maxSuggestions();m.innerHTML=`${R.saved?`<p class="note" style="text-align:center;margin:0">${R.saved} Sätze im Trainingsbuch gespeichert.</p>`:''}${sg.map(x=>`<div class="sug" data-sx="${esc(x.e.id)}"><b>Du schaffst bei ${esc(x.e.name)} mehr als geplant.</b><p style="margin:4px 0 10px">Deine Sätze entsprechen grob einer Max-Kraft von <b>${nf(x.est)} kg</b> (bisher ${nf(x.max)} kg). Neue Max-Kraft eintragen? Dann passen die Prozente beim nächsten Mal.</p><button type="button" class="pri" data-setmax="${x.est}">Max-Kraft auf ${nf(x.est)} kg setzen</button> <button type="button" data-nomax>Nein, danke</button></div>`).join('')}`+`<div class="timer">${D.dinos?`<img src="dinos/${pick(['posen','daumen','trinken'])}.webp" class="dino" alt="" style="height:min(34vh,260px)">`:''}<div class="rn">Training geschafft!</div><div class="rr">${sets.length} Sätze aus „${esc(R.p.name)}“</div></div>`;
@@ -1143,7 +1149,7 @@ $('#rClose').onclick=()=>{if(R.steps[R.i]&&R.steps[R.i].t==='done')return closeR
 $('#rList').onclick=()=>{const it=R.p.data.items,nr=numbering(it),seen=new Set(),rows=[];
   R.steps.forEach((s,idx)=>{const key=s.t==='set'?'s'+s.i:s.t;if(seen.has(key)||s.t==='done')return;seen.add(key);
     const cur=R.steps[R.i]&&(R.steps[R.i].t==='set'?'s'+R.steps[R.i].i:R.steps[R.i].t)===key;
-    rows.push(`<button data-j="${idx}" class="${cur?'cur':''}"><span>${s.t==='set'?`${esc(nr[s.i])}. <b>${esc(itemName(it[s.i]))}</b>`:`<b>${s.t==='warm'?'WarmUp':s.t==='circ'?'CoolDown – Gangplan':'CoolDown'}</b>`}</span><span class="note">${s.t==='set'?esc(it[s.i].sets)+' × '+esc(it[s.i].reps):''}</span></button>`)});
+    rows.push(`<button data-j="${idx}" class="${cur?'cur':''}"><span>${s.t==='set'?`${esc(nr[s.i])}. <b>${esc(itemName(it[s.i]))}</b>`:`<b>${s.t==='warm'?'WarmUp':s.t==='circ'?circLbl(R.p):'CoolDown'}</b>`}</span><span class="note">${s.t==='set'?esc(it[s.i].sets)+' × '+esc(it[s.i].reps):''}</span></button>`)});
   openSheet(`<h3>Übersicht – springen zu</h3><div class="olist">${rows.join('')}</div><div class="act"><button type="button" data-close>Schließen</button></div>`);
   $('#sheet').querySelector('.olist').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;if(R.rest)tpCancel();R.rest=null;R.ci=null;R.i=+b.dataset.j;closeSheet();renderRun()}};
 document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&!$('#run').hidden&&!R.wl){try{R.wl=await navigator.wakeLock.request('screen')}catch(e){}}});
@@ -1450,10 +1456,10 @@ function planDocHtml(p,o){const d=p.data||{},items=d.items||[],nr=numbering(item
   .pdfdoc .ct th{background:${cool};color:#fff;text-align:left}.pdfdoc .ct td{text-align:left}.pdfdoc .ft{margin-top:14px;color:#888;font-size:9px;text-align:right}</style>
   <div class="hd"><div class="l"><img src="pdf/logo.png" alt="">${esc(nameOf(p.created_by))}</div><div class="m">${p.for_whom?`<b>${esc(p.for_whom)}</b> – `:''}${esc(p.name)}</div><div class="r">${fdate(p.plan_date)}</div></div>
   ${box('WarmUp',col,lines(d.warmup))}
-  <h4>Hauptteil:</h4><table><thead><tr>${th}</tr></thead><tbody>${rows}</tbody></table>
+  ${isStabiPlan(p)&&!(d.items||[]).length?'':`<h4>Hauptteil:</h4><table><thead><tr>${th}</tr></thead><tbody>${rows}</tbody></table>`}
   ${o.weights?`<div style="font-size:10px;color:#555;margin-top:4px">Gewichte berechnet für ${esc(nameOf(u))} aus der aktuellen Max-Kraft.</div>`:''}
   ${imgs?`<div class="imgs">${imgs}</div>`:''}
-  ${c.on&&(c.items||[]).length?`<h4>CoolDown - Gangplan:</h4><table class="ct"><thead><tr><th style="width:34px"></th><th>${esc(circTitle(c))}</th><th style="width:170px">Anmerkung</th></tr></thead><tbody>${c.items.map((x,i)=>`<tr${i%2?' class="z"':''}><td>${i+1}.</td><td>${esc(cName(x))}</td><td>${esc(x.note||'—')}</td></tr>`).join('')}</tbody></table>${cimgs?`<div class="imgs">${cimgs}</div>`:''}`:''}
+  ${c.on&&(c.items||[]).length?`<h4>${isStabiPlan(p)?'Hauptteil – Zirkel':'CoolDown - Gangplan'}:</h4><table class="ct"><thead><tr><th style="width:34px"></th><th>${esc(circTitle(c))}</th><th style="width:170px">Anmerkung</th></tr></thead><tbody>${c.items.map((x,i)=>`<tr${i%2?' class="z"':''}><td>${i+1}.</td><td>${esc(cName(x))}</td><td>${esc(x.note||'—')}</td></tr>`).join('')}</tbody></table>${cimgs?`<div class="imgs">${cimgs}</div>`:''}`:''}
   ${box('CoolDown',cool,lines(d.cooldown))}
   <div class="ft">Kraftraum · erstellt am ${new Date().toLocaleDateString('de-DE')}</div></div>`}
 let h2pReady=null;const loadH2P=()=>h2pReady||(h2pReady=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';sc.onload=res;sc.onerror=()=>{h2pReady=null;rej(new Error('PDF-Werkzeug konnte nicht geladen werden.'))};document.head.appendChild(sc)}));
