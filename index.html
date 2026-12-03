@@ -184,7 +184,8 @@ mark.fm{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;b
 .pdex{position:absolute;left:10px;right:10px;top:96px;background:rgba(52,54,60,.9);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);border-radius:22px;padding:14px 14px 16px;color:#fff}.pdex .top{display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(255,255,255,.65);margin-bottom:8px}.pdex .top img{width:24px;height:24px;border-radius:6px}
 .pdex .tt{font-size:19px;font-weight:700;line-height:1.2}.pdex .bb{font-size:16px;line-height:1.45;margin-top:6px;white-space:pre-line}
 .pdmini{position:fixed;left:10px;right:10px;bottom:10px;z-index:8;display:none;padding:8px;border-radius:22px;background:rgba(11,12,16,.94);box-shadow:0 10px 30px rgba(0,0,0,.6);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-.pdmini .pdn{position:static}.pdmini .ml{color:#a3a8ad;font-size:12px;padding:0 8px 6px}@media(max-width:760px){.pdmini.show{display:block}}
+.pdmini .pdn{position:static}.pdmini .ml{color:#a3a8ad;font-size:12px;padding:0 4px 6px 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}.pdmini .ml button{min-height:36px;padding:0 16px;font:600 15px Barlow,sans-serif;border-radius:10px}
+.pdsave{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.pdsave button{min-width:160px}.pdsave .note{margin:0}@media(max-width:760px){.pdmini.show{display:block}}
 .pdph .hb{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:100px;height:5px;border-radius:3px;background:rgba(255,255,255,.85)}
 .tgl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.tgl small{display:block;color:var(--mute);font-size:13px}
 .sw{position:relative;width:52px;height:30px;flex:none}.sw input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;min-height:0}.sw span{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s;pointer-events:none}.sw span::after{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}.sw input:checked+span{background:var(--acc)}.sw input:checked+span::after{left:25px}.sw input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}.sw input:disabled+span{opacity:.45}
@@ -669,13 +670,20 @@ function pdMiniShow(){const m=$('#pdMini');if(!m)return;const on=S.view==='set'&
 addEventListener('hashchange',()=>setTimeout(pdMiniShow,0));
 const PD_X={ex:'Bankdrücken',k:2,n:4,reps:'5 Wdh.',total:75,side:[20,10,2.5],bar:10,barT:'10'};
 let pdTab='main',pdT=null;
-function renderPd(){const box=$('#pdBox');if(!box||!S.me)return;if(P.designOk===undefined){if(!P.pdL){P.pdL=true;pushPrefs().then(renderPd,()=>{})}box.innerHTML='<p class="note" style="margin-top:0">Lade …</p>';return}const O=pd();
+function pdAsk(to){history.replaceState(null,'','#e-pushlook');openSheet(`<h3>Änderungen speichern?</h3><p>Du hast das Aussehen der Nachricht geändert, aber noch nicht gespeichert.</p><p class="err"></p><div class="act"><button type="button" id="pdDiscard">Verwerfen</button><button type="button" class="pri" id="pdSaveGo">Speichern</button></div>`);
+  const go=()=>{closeSheet();location.hash=to||'#einstellungen'};
+  $('#pdDiscard').onclick=()=>{P.pdDraft=null;P.pdDirty=false;go()};
+  $('#pdSaveGo').onclick=async e=>{e.target.disabled=true;if(await pdSave())go();else e.target.disabled=false}}
+async function pdSave(){const d=P.pdDraft;if(!d)return true;const old=P.prefs.design;P.prefs.design=d;const{error}=await S.sb.from('push_prefs').upsert(prefRow());if(error){P.prefs.design=old;fail(error);return false}
+  P.pdDraft=null;P.pdDirty=false;toast('Aussehen der Nachricht gespeichert.');renderPd();return true}
+addEventListener('beforeunload',e=>{if(P.pdDirty){e.preventDefault();e.returnValue=''}});
+function renderPd(){const box=$('#pdBox');if(!box||!S.me)return;if(P.designOk===undefined){if(!P.pdL){P.pdL=true;pushPrefs().then(renderPd,()=>{})}box.innerHTML='<p class="note" style="margin-top:0">Lade …</p>';return}const O=P.pdDraft?jc(P.pdDraft):pd();
   if(P.prefsOk===false||P.designOk===false){box.innerHTML='<p class="note" style="margin-top:0">Dafür fehlt noch der SQL-Nachtrag <b>push-design.sql</b> in Supabase.</p>';return}
   const cur=Object.keys(PD_PRE).find(k=>JSON.stringify(PD_PRE[k])===JSON.stringify(O));
   const seg=(g,opts,v)=>`<div class="chips pdseg">${opts.map(([x,l,h])=>`<button type="button" data-g="${g}" data-v="${x}" class="${String(v)===String(x)?'on':''}" aria-pressed="${String(v)===String(x)}">${l}${h?`<small>${h}</small>`:''}</button>`).join('')}</div>`;
   const tg=(k,l,h,on)=>`<div class="tgl"><span><b>${l}</b>${h?`<small>${h}</small>`:''}</span><label class="sw"><input type="checkbox" data-k="${k}"${on?' checked':''} aria-label="${l}"><span></span></label></div>`;
   if(pdTab==='pre'&&!O.pre)pdTab='main';
-  box.innerHTML=`<p class="note" style="margin-top:0">So sehen deine Pushes im Training aus. Änderungen werden sofort gespeichert und gelten nur für dich.</p>
+  box.innerHTML=`<p class="note" style="margin-top:0">So sehen deine Pushes im Training aus. Stell alles ein und tipp dann auf „Speichern“. Gilt nur für dich.</p>
   <div class="pdwrap"><div class="pdpv"><div class="pdtabs">${[['pre','Vorab'],['main','Pause vorbei'],['big','Groß']].map(([v,l])=>`<button type="button" data-tab="${v}" class="${pdTab===v?'on':''}"${v==='pre'&&!O.pre?' disabled':''}>${l}</button>`).join('')}</div><div class="pdph" id="pdPh"></div><div class="note" id="pdCap" style="text-align:center;margin:0"></div></div>
   <div class="pdopt"><h4>Vorlage</h4>${seg('preset',[['Standard','Ausführlich','alles, mit Emojis'],['Kompakt','Kompakt','2 Zeilen'],['Minimal','Minimal','1 Zeile, ohne Emojis']],cur||'')}
   <h4>Textmenge</h4>${seg('len',[['lang','Viel Text','mehrere Zeilen'],['kurz','Wenig Text','1–2 Zeilen'],['mini','Nur das Nötigste','1 Zeile']],O.len)}
@@ -683,18 +691,20 @@ function renderPd(){const box=$('#pdBox');if(!box||!S.me)return;if(P.designOk===
   <h4>Darstellung</h4>${tg('emoji','Emojis','💪 und ⏱ vor dem Titel',O.emoji)}${tg('dots','Farbige Punkte','🔵 20 = blaue 20er-Scheibe',O.dots)}
   <div style="margin-top:8px;font-weight:600">„kg“ hinter den Scheiben</div>${seg('kg',[['klein','klein ᵏᵍ'],['normal','normal kg'],['aus','ohne']],O.kg)}
   <h4>Vorab-Meldung</h4><p class="note" style="margin:0">Kurz vor Pausenende, damit du schon auflegen kannst.</p>${seg('pre',[['0','Aus'],['5','5 s'],['10','10 s'],['15','15 s'],['30','30 s']],O.pre)}
-  <button type="button" class="link" id="pdReset" style="margin-top:14px">Auf Standard zurücksetzen</button></div></div>
+  <button type="button" class="link" id="pdReset" style="margin-top:14px">Auf Standard zurücksetzen</button>
+  <div class="pdsave"><button type="button" class="pri" id="pdSave"${P.pdDirty?'':' disabled'}>Speichern</button><span class="note">${P.pdDirty?'Nicht gespeicherte Änderungen':'Alles gespeichert ✓'}</span></div></div></div>
   ${!P.on?'<p class="note">Hinweis: Push ist auf diesem Gerät gerade aus – einschalten unter <a href="#e-push" style="color:var(--acc)">Push-Benachrichtigungen</a>.</p>':''}`;
-  const set=fn=>{const n=pd();fn(n);P.prefs.design=n;clearTimeout(pdT);pdT=setTimeout(async()=>{const{error}=await S.sb.from('push_prefs').upsert(prefRow());if(error)fail(error)},400);renderPd()};
+  const set=fn=>{const n=P.pdDraft?jc(P.pdDraft):pd();fn(n);P.pdDraft=n;P.pdDirty=JSON.stringify(n)!==JSON.stringify(pd());if(!P.pdDirty)P.pdDraft=null;renderPd()};
+  $('#pdSave').onclick=e=>{e.target.disabled=true;pdSave()};
   box.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>set(n=>{const g=b.dataset.g,v=b.dataset.v;if(g==='preset')Object.assign(n,jc(PD_PRE[v]));else if(g==='pre')n.pre=+v;else n[g]=v}));
   box.querySelectorAll('[data-k]').forEach(c=>c.onchange=()=>set(n=>{const k=c.dataset.k;if(k.startsWith('s.'))n.show[k.slice(2)]=c.checked;else n[k]=c.checked}));
   box.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{pdTab=b.dataset.tab;renderPd()});
   $('#pdReset').onclick=()=>set(n=>Object.assign(n,jc(PD_DEF)));
   const x=pushTxt(PD_X,O,pdTab==='pre'?'pre':'main'),ph=$('#pdPh'),ic='icon-180.png';ph.classList.toggle('dim',pdTab==='big');
   ph.innerHTML=`<div class="isl"></div><div class="lk"><div class="d">Donnerstag, 3. Dezember</div><div class="t">06:31</div></div>`+(pdTab==='big'?`<div class="pdex"><div class="top"><img src="${ic}" alt="">KRAFTRAUM · jetzt</div><div class="tt">${esc(x.t)}</div>${x.b?`<div class="bb">${esc(x.b)}</div>`:''}</div>`:`<div class="pdn"><img src="${ic}" alt=""><div><div class="h"><span>${esc(x.t)}</span><small>jetzt</small></div>${x.b?`<div class="b">${esc(x.b)}</div>`:''}</div></div>`)+'<div class="hb"></div>';
-  let mini=$('#pdMini');if(!mini){mini=document.createElement('div');mini.id='pdMini';mini.className='pdmini';mini.setAttribute('aria-hidden','true');document.body.appendChild(mini);
+  let mini=$('#pdMini');if(!mini){mini=document.createElement('div');mini.id='pdMini';mini.className='pdmini';document.body.appendChild(mini);
     P.pdIo=new IntersectionObserver(([en])=>{P.pdOff=!en.isIntersecting&&en.boundingClientRect.top<0;pdMiniShow()})}
-  P.pdIo.disconnect();P.pdIo.observe(ph);const nn=ph.querySelector('.pdn');mini.innerHTML=nn?`<div class="ml">Vorschau · ${pdTab==='pre'?'Vorab':'Pause vorbei'}</div>`+nn.outerHTML:'';pdMiniShow();
+  P.pdIo.disconnect();P.pdIo.observe(ph);const nn=ph.querySelector('.pdn');mini.innerHTML=nn?`<div class="ml"><span>Vorschau · ${pdTab==='pre'?'Vorab':'Pause vorbei'}</span>${P.pdDirty?'<button type="button" class="pri" id="pdSave2">Speichern</button>':''}</div>`+nn.outerHTML:'';if($('#pdSave2'))$('#pdSave2').onclick=e=>{e.target.disabled=true;pdSave()};pdMiniShow();
   $('#pdCap').textContent=pdTab==='pre'?`${O.pre} Sekunden vor Pausenende`:pdTab==='main'?'Wenn die Pause vorbei ist':'Push lange gedrückt – derselbe Text, groß'}
 async function renderPush(){const box=$('#pushBox');
   const iosBrowser=(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))&&!(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches);
@@ -727,7 +737,8 @@ function applyPerms(){if(window.instCheck)window.instCheck();const n=Object.valu
   $('#meName').textContent=S.me?S.me.first_name+' '+S.me.last_name:'';$('#meRole').textContent=S.me?roleOf(S.me):'';$('#mDot').hidden=!(perm('users')&&n>0);}
 
 function render(){applyPerms();if(S.view==='list')renderList();else if(S.view==='ex')renderEx();else if(S.view==='team')renderTeam();else if(S.view==='plans')renderPlans();else if(S.view==='plan')renderPlan();else if(S.view==='edit')renderEditMeta();else if(S.view==='set'){if(S.setShown!==true){S.setShown=true;fillSettings();fillDesign()}}else if(S.view==='max')renderMax();else if(S.view==='buch')renderBuch();else if(S.view==='fotos')renderFotos();else renderUsers()}
-function route(){if(!$('#run').hidden)closeRun();const h=location.hash.slice(1),m=/^u-([0-9a-f-]{36})$/.exec(h),pm=/^p-([0-9a-f-]{36})$/.exec(h),em=/^pe-([0-9a-f-]{36})$/.exec(h);
+function route(){if(P.pdDirty&&S.setSub==='pushlook'&&location.hash!=='#e-pushlook'){pdAsk(location.hash);return}
+  if(!$('#run').hidden)closeRun();const h=location.hash.slice(1),m=/^u-([0-9a-f-]{36})$/.exec(h),pm=/^p-([0-9a-f-]{36})$/.exec(h),em=/^pe-([0-9a-f-]{36})$/.exec(h);
   let v=m?'ex':pm?'plan':em||h==='p-neu'?'edit':h==='plaene'?'plans':h==='stabi'?'list':h==='einstellungen'||/^e-(konto|push|design|training|app|stangen|pushlook)$/.test(h)?'set':h==='max'?'max':h==='buch'?'buch':h==='fotos'?'fotos':h==='team'?'team':h==='zugaenge'&&perm('users')?'users':'list';
   if(pm&&pm[1]!==S.planId){S.planId=pm[1];S.pwho=null}
   if(v==='edit'&&S.view!=='edit'){S.editReq=em?em[1]:null;startEdit(S.editReq)}
