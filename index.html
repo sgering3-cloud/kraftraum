@@ -174,6 +174,7 @@ mark.fm{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;b
 .icg{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px;margin-top:8px}.icg button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;min-height:0;border-radius:14px;background:none;border:2px solid transparent;font-size:12.5px;font-weight:600;line-height:1.15;color:var(--ink)}
 .icg img{width:60px;height:60px;border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.25)}.icg button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}.icg button:focus-visible{outline:2px solid var(--acc)}
 .icgd{display:flex;gap:14px;align-items:flex-start}.icgd img{width:64px;height:64px;border-radius:15px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}.icgd p{margin:0}.icst{padding-left:22px;margin:12px 0 6px}.icst li{margin:6px 0}#icUrl{width:100%;font-size:14px;margin-top:6px}
+.subtabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);padding:4px;border-radius:14px;margin:0 0 14px;max-width:420px}.subtabs a{flex:1;text-align:center;min-height:42px;display:grid;place-items:center;border-radius:10px;font-weight:600;color:var(--mute);text-decoration:none}.subtabs a.on{background:var(--acc);color:#fff}
 .tlink{color:inherit;text-decoration:none}.tlink .chev{font-size:28px;color:var(--mute);line-height:1}
 .pdwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start;margin-top:10px}.pdpv{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:center;gap:10px;position:sticky;top:12px}.pdopt{grid-column:1;grid-row:1}
 @media(max-width:760px){.pdwrap{grid-template-columns:minmax(0,1fr)}.pdpv{grid-column:1;position:static}.pdopt{grid-row:2}}
@@ -299,11 +300,11 @@ a.brand{color:inherit;text-decoration:none}
   <nav class="tabs"><a href="#max" id="tMax">Max-Kraft</a><a href="#plaene" id="tPlans">Pläne</a><a href="#team" id="tTeam">Team</a><a href="#buch" id="tBuch">Tagebuch</a><a href="#fotos" id="tFotos">Fotos</a></nav>
   <div class="mwrap"><button class="burger" id="burger" aria-label="Menü" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i><b class="mdot" id="mDot" hidden></b></button>
     <div class="menu" id="menu" hidden><div class="mhead"><b id="meName"></b><small id="meRole"></small></div>
-      <a href="#" id="tList">Übungen</a><a href="#stabi" id="tStabi">Stabi-Übungen</a><a href="#zugaenge" id="tUsers" hidden>Zugänge</a><a href="#einstellungen" id="tSet">Einstellungen</a><button id="logout">Abmelden</button></div></div>
+      <a href="#" id="tList">Übungen</a><a href="#stabi" id="tStabi">Stabi</a><a href="#zugaenge" id="tUsers" hidden>Zugänge</a><a href="#einstellungen" id="tSet">Einstellungen</a><button id="logout">Abmelden</button></div></div>
 </div></header>
 <main>
 <section id="vList" class="band"><div class="wrap">
-  <h2 id="listTitle" style="margin-bottom:12px">Übungen</h2><div class="row"><input id="q" type="search" placeholder="Übung suchen" aria-label="Übung suchen"><button id="addBtn" class="pri">+ Übung</button></div>
+  <h2 id="listTitle" style="margin-bottom:12px">Übungen</h2><div class="subtabs" hidden><a href="#stabi" data-st="ex">Übungen</a><a href="#stabi-plaene" data-st="pl">Pläne</a></div><div class="row"><input id="q" type="search" placeholder="Übung suchen" aria-label="Übung suchen"><button id="addBtn" class="pri">+ Übung</button></div>
   <div id="grid" class="grid"></div>
   <p id="status" class="note">Lade Daten …</p>
 </div></section>
@@ -341,7 +342,7 @@ a.brand{color:inherit;text-decoration:none}
 </div></section>
 
 <section id="vPlans" class="band" hidden><div class="wrap">
-  <div class="row" style="justify-content:space-between;flex-wrap:wrap"><h2>Trainingspläne</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn" style="display:inline-grid;place-items:center;cursor:pointer" title="Foto oder PDF eines bestehenden Plans einlesen">⇪ Plan hochladen<input type="file" id="plImp" accept="image/*,application/pdf,.pdf" hidden></label><a class="btn pri" href="#p-neu" style="display:inline-grid;place-items:center;text-decoration:none">+ Neuer Plan</a></div></div>
+  <div class="row" style="justify-content:space-between;flex-wrap:wrap"><h2 id="plTitle">Trainingspläne</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn" id="plImpL" style="display:inline-grid;place-items:center;cursor:pointer" title="Foto oder PDF eines bestehenden Plans einlesen">⇪ Plan hochladen<input type="file" id="plImp" accept="image/*,application/pdf,.pdf" hidden></label><a class="btn pri" id="plNew" href="#p-neu" style="display:inline-grid;place-items:center;text-decoration:none">+ Neuer Plan</a></div></div><div class="subtabs" hidden><a href="#stabi" data-st="ex">Übungen</a><a href="#stabi-plaene" data-st="pl">Pläne</a></div>
   <div class="ftool"><div class="fbar"><button type="button" class="fbt" id="plSBtn" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Suche</span></button><button type="button" class="fbt" id="plFBtn" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filter</span><span class="fcnt" id="plFCnt" hidden></span></button></div></div>
   <div class="fsearch" id="plSWrap" hidden><input id="pq" type="search" placeholder="Suchen: Name, Art, Übung, Person, Datum …" aria-label="Pläne durchsuchen"></div>
   <div class="fpanel" id="plFPanel" hidden></div>
@@ -349,7 +350,7 @@ a.brand{color:inherit;text-decoration:none}
 </div></section>
 
 <section id="vPlan" class="band" hidden><div class="wrap">
-  <a class="back" href="#plaene">← Alle Pläne</a>
+  <a class="back" id="plBack" href="#plaene">← Alle Pläne</a>
   <div id="planView"></div>
 </div></section>
 
@@ -527,7 +528,7 @@ const ro=new ResizeObserver(draw);ro.observe($('#barSvg'));
 
 // ---------- Ansichten ----------
 function renderList(){const st=S.listKind==='stabi',all=st?stabiEx():kraftEx();
-  $('#listTitle').textContent=st?'Stabi-Übungen':'Übungen';$('#q').placeholder=st?'Stabi-Übung suchen':'Übung suchen';$('#addBtn').textContent=st?'+ Stabi-Übung':'+ Übung';
+  $('#listTitle').textContent=st?'Stabi':'Übungen';$('#q').placeholder=st?'Stabi-Übung suchen':'Übung suchen';$('#addBtn').textContent=st?'+ Stabi-Übung':'+ Übung';
   const q=$('#q').value.trim().toLowerCase(),xs=all.filter(e=>(e.name||'').toLowerCase().includes(q));
   $('#grid').innerHTML=xs.map(e=>{const m=st?null:ents(S.uid,e.id)[0];return`<a class="tile" href="#u-${esc(e.id)}"><div class="th">${thumb(e)}</div><div class="tb"><b>${esc(e.name)}</b><span>${st?'Stabi':m?'Max '+nf(m.kg)+' kg':'kein Max'}</span></div></a>`}).join('');
   $('#status').textContent=!S.loaded?'Lade Daten …':!all.length?(st?'Noch keine Stabi-Übungen – leg mit „+ Stabi-Übung“ die erste an.':'Noch keine Übungen – leg mit „+ Übung“ die erste an.'):!xs.length?'Keine Übung passt zur Suche.':'';
@@ -744,14 +745,16 @@ function applyPerms(){if(window.instCheck)window.instCheck();const n=Object.valu
 function render(){applyPerms();if(S.view==='list')renderList();else if(S.view==='ex')renderEx();else if(S.view==='team')renderTeam();else if(S.view==='plans')renderPlans();else if(S.view==='plan')renderPlan();else if(S.view==='edit')renderEditMeta();else if(S.view==='set'){if(S.setShown!==true){S.setShown=true;fillSettings();fillDesign()}}else if(S.view==='max')renderMax();else if(S.view==='buch')renderBuch();else if(S.view==='fotos')renderFotos();else renderUsers()}
 function route(){if(P.pdDirty&&S.setSub==='pushlook'&&location.hash!=='#e-pushlook'){pdAsk(location.hash);return}
   if(!$('#run').hidden)closeRun();const h=location.hash.slice(1),m=/^u-([0-9a-f-]{36})$/.exec(h),pm=/^p-([0-9a-f-]{36})$/.exec(h),em=/^pe-([0-9a-f-]{36})$/.exec(h);
-  let v=m?'ex':pm?'plan':em||h==='p-neu'?'edit':h==='plaene'?'plans':h==='stabi'?'list':h==='einstellungen'||/^e-(konto|push|design|training|app|stangen|pushlook)$/.test(h)?'set':h==='max'?'max':h==='buch'?'buch':h==='fotos'?'fotos':h==='team'?'team':h==='zugaenge'&&perm('users')?'users':'list';
+  let v=m?'ex':pm?'plan':em||h==='p-neu'||h==='ps-neu'?'edit':h==='plaene'||h==='stabi-plaene'?'plans':h==='stabi'?'list':h==='einstellungen'||/^e-(konto|push|design|training|app|stangen|pushlook)$/.test(h)?'set':h==='max'?'max':h==='buch'?'buch':h==='fotos'?'fotos':h==='team'?'team':h==='zugaenge'&&perm('users')?'users':'list';
   if(pm&&pm[1]!==S.planId){S.planId=pm[1];S.pwho=null}
-  if(v==='edit'&&S.view!=='edit'){S.editReq=em?em[1]:null;startEdit(S.editReq)}
+  if(v==='plans')S.planKind=h==='stabi-plaene'?'stabi':'kraft';if(v==='edit'&&S.view!=='edit'){S.editReq=em?em[1]:null;S.newKind=h==='ps-neu'?'stabi':'kraft';startEdit(S.editReq)}
   if(m&&m[1]!==S.cur){S.cur=m[1];S.who=null;S.barT=null}
   if(v==='list')S.listKind=h==='stabi'?'stabi':'kraft';const sub=v==='set'&&h.startsWith('e-')?h.slice(2):'';if(v!==S.view||sub!==S.setSub){window.scrollTo(0,0);S.setShown=false}S.setSub=sub;S.view=v;
   if(v==='set'){$('#setTiles').hidden=!!sub;$('#setBack').hidden=!sub;$('#setBack').href=sub==='pushlook'?'#e-push':'#einstellungen';$('#setBack').textContent=sub==='pushlook'?'← Push-Benachrichtigungen':'← Einstellungen';document.querySelectorAll('#vSet .setc').forEach(c=>c.hidden=c.dataset.sec!==sub);$('#setTitle').textContent=sub?({konto:'Konto',push:'Push-Benachrichtigungen',design:'Design',training:'Training',app:'App',stangen:'Stangen & Scheiben',pushlook:'Aussehen der Nachricht'})[sub]:'Einstellungen'}
   $('#vList').hidden=v!=='list';$('#vEx').hidden=v!=='ex';$('#vTeam').hidden=v!=='team';$('#vUsers').hidden=v!=='users';$('#vPlans').hidden=v!=='plans';$('#vPlan').hidden=v!=='plan';$('#vEdit').hidden=v!=='edit';$('#vSet').hidden=v!=='set';$('#vMax').hidden=v!=='max';$('#vBuch').hidden=v!=='buch';$('#tBuch').classList.toggle('on',v==='buch');$('#vFotos').hidden=v!=='fotos';$('#tFotos').classList.toggle('on',v==='fotos');$('#tMax').classList.toggle('on',v==='max');$('#tSet').classList.toggle('on',v==='set');menuOpen(false);
-  $('#tPlans').classList.toggle('on',v==='plans'||v==='plan'||v==='edit');
+  {const sp=(v==='plans'&&S.planKind==='stabi')||(v==='plan'&&isStabiPlan(planById(S.planId)))||(v==='edit'&&S.edit&&S.edit.data.kind==='stabi');
+   $('#tPlans').classList.toggle('on',(v==='plans'||v==='plan'||v==='edit')&&!sp);if(sp)$('#tStabi').classList.add('on');
+   document.querySelectorAll('.subtabs').forEach(t=>{const on=(v==='list'&&S.listKind==='stabi')||(v==='plans'&&S.planKind==='stabi');t.hidden=!on;t.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.st===(v==='list'?'ex':'pl')))})}
   {const ce=v==='ex'&&isStabi(exById(S.cur));$('#tList').classList.toggle('on',(v==='list'&&S.listKind!=='stabi')||(v==='ex'&&!ce));$('#tStabi').classList.toggle('on',(v==='list'&&S.listKind==='stabi')||(v==='ex'&&ce))}$('#tTeam').classList.toggle('on',v==='team');$('#tUsers').classList.toggle('on',v==='users');render();if(window.rollDinos)setTimeout(rollDinos,0)}
 addEventListener('hashchange',route);
 
@@ -843,6 +846,7 @@ const RULES={MK:'1–5 Wdh. bei 85–100 % der Max-Kraft, lange Pausen',SK:'weni
 const todayYmd=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fdate=ymd=>{const p=String(ymd||'').split('-');return p.length===3?`${p[2]}.${p[1]}.${p[0]}`:''};
 const planById=id=>(S.plans||[]).find(p=>p.id===id);
+const isStabiPlan=p=>!!(p&&p.data&&p.data.kind==='stabi');
 const canEditPlan=p=>!!p&&(p.created_by===S.uid||perm('plans'));
 const pcol=p=>COLORS[(p&&p.data&&p.data.color)||'red']||COLORS.red;
 const nums=t=>(String(t??'').replace(/,/g,'.').match(/\d+(\.\d+)?/g)||[]).map(Number);
@@ -887,7 +891,7 @@ function fMark(text,terms){let h=esc(text);if(!terms.length)return h;const src=f
   marks.sort((a,b)=>a[0]-b[0]);let out='',pos=0;marks.forEach(([a,b])=>{if(a<pos)return;out+=esc(String(text).slice(pos,a))+'<mark class="fm">'+esc(String(text).slice(a,b))+'</mark>';pos=b});return out+esc(String(text).slice(pos))}
 function fPanel(k,extra,render){const box=$('#'+k+'FPanel'),f=F[k];
   const grp=(g,label,opts,multi)=>`<div class="fgl">${label}</div><div class="chips">${opts.map(([v,l])=>`<button type="button" class="${(multi?f[g].includes(v):f[g]===v)?'on':''}" data-g="${g}" data-v="${esc(v)}" aria-pressed="${multi?f[g].includes(v):f[g]===v}">${esc(l)}</button>`).join('')}</div>`;
-  box.innerHTML=FG[k].map(([g,label,opts])=>g==='cats'?grp(g,label+' <span style="text-transform:none;font-weight:500">(mehrere möglich)</span>',Object.entries(CAT),true):g==='plan'?(extra.plans.length?grp(g,label,[['','Alle'],...extra.plans]):''):opts?grp(g,label,opts):extra[g]&&extra[g].length?grp(g,label+' <span style="text-transform:none;font-weight:500">(mehrere möglich)</span>',extra[g],true):'').join('')+`<div class="fend"><span class="fhit" id="${k}FHit"></span><button type="button" data-freset>Zurücksetzen</button></div>`;
+  box.innerHTML=FG[k].map(([g,label,opts])=>g==='cats'?(extra.noCats?'':grp(g,label+' <span style="text-transform:none;font-weight:500">(mehrere möglich)</span>',Object.entries(CAT),true)):g==='plan'?(extra.plans.length?grp(g,label,[['','Alle'],...extra.plans]):''):opts?grp(g,label,opts):extra[g]&&extra[g].length?grp(g,label+' <span style="text-transform:none;font-weight:500">(mehrere möglich)</span>',extra[g],true):'').join('')+`<div class="fend"><span class="fhit" id="${k}FHit"></span><button type="button" data-freset>Zurücksetzen</button></div>`;
   box.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g,v=b.dataset.v;if(Array.isArray(f[g]))f[g]=f[g].includes(v)?f[g].filter(x=>x!==v):[...f[g],v];else f[g]=v;fSave();render()});
   box.querySelector('[data-freset]').onclick=()=>{Object.assign(f,JSON.parse(JSON.stringify(FDEF[k])));fSave();render()}}
 function fSave(){try{localStorage.setItem('kr_filter',JSON.stringify(F))}catch(e){}}
@@ -896,25 +900,27 @@ function fWire(k,qSel,render){const sb=$('#'+k+'SBtn'),fb=$('#'+k+'FBtn'),sw=$('
   sb.onclick=()=>{const o=sw.hidden;sw.hidden=!o;sb.setAttribute('aria-expanded',o);if(o)$(qSel).focus();else if($(qSel).value){$(qSel).value='';render()}};
   fb.onclick=()=>{const o=fp.hidden;fp.hidden=!o;fb.setAttribute('aria-expanded',o)};$(qSel).addEventListener('input',render)}
 function planHay(p){const d=p.data||{};return[p.name,p.for_whom,CAT[p.category],p.category,nameOf(p.created_by),fdate(p.plan_date),p.plan_date,(d.items||[]).map(it=>itemName(it)+' '+(it.note||'')).join(' '),d.warmup,d.cooldown,d.circuit&&d.circuit.on?(d.circuit.items||[]).map(cName).join(' ')+' Gangplan':''].join(' ')}
-function renderPlans(){const q=$('#pq').value.trim(),terms=fTerms(q),t=todayYmd(),f=F.pl;
-  if(S.loaded&&S.plansOk)fPanel('pl',{},renderPlans);fUi('pl','#pq');
+function renderPlans(){const q=$('#pq').value.trim(),terms=fTerms(q),t=todayYmd(),f=F.pl,stb=S.planKind==='stabi';
+  $('#plTitle').textContent=stb?'Stabi':'Trainingspläne';$('#plImpL').hidden=stb;$('#plNew').href=stb?'#ps-neu':'#p-neu';$('#plNew').textContent=stb?'+ Stabi-Plan':'+ Neuer Plan';
+  const PL=(S.plans||[]).filter(p=>isStabiPlan(p)===stb);
+  if(S.loaded&&S.plansOk)fPanel('pl',{noCats:stb},renderPlans);fUi('pl','#pq');
   if(!S.loaded){$('#planList').innerHTML='<p class="note">Lade …</p>';return}
   if(!S.plansOk){$('#planList').innerHTML='<p class="note">Für Trainingspläne fehlt noch der Datenbank-Nachtrag <b>plaene.sql</b> in Supabase.</p>';return}
-  const ps=S.plans.filter(p=>(!f.cats.length||f.cats.includes(p.category))&&(f.when==='all'||(f.when==='up'?p.plan_date>=t:p.plan_date<t))&&(!terms.length||fHit(planHay(p),terms)));
+  const ps=PL.filter(p=>(stb||!f.cats.length||f.cats.includes(p.category))&&(f.when==='all'||(f.when==='up'?p.plan_date>=t:p.plan_date<t))&&(!terms.length||fHit(planHay(p),terms)));
   const hitEx=p=>{if(!terms.length)return'';const xs=[...new Set(((p.data||{}).items||[]).map(itemName).filter(n=>terms.some(tt=>fNorm(n).includes(tt))))];return xs.length?`<small>enthält ${xs.map(x=>fMark(x,terms)).join(', ')}</small>`:''};
-  const card=p=>{const n=((p.data||{}).items||[]).length;return`<a class="pc" href="#p-${esc(p.id)}"><i style="background:${pcol(p)}"></i><div><b>${fMark(p.name,terms)}</b>${p.category?`<span class="tagc">${fMark(CAT[p.category]||'',terms)}</span>`:''}<small>${p.for_whom?'für '+fMark(p.for_whom,terms)+' · ':''}${n} Übung${n===1?'':'en'} · von ${fMark(nameOf(p.created_by),terms)}</small>${hitEx(p)}</div><span class="d">${fdate(p.plan_date)}</span></a>`};
-  const hit=$('#plFHit');if(hit)hit.textContent=`${ps.length} von ${S.plans.length} Plänen`;
+  const card=p=>{const n=((p.data||{}).items||[]).length;return`<a class="pc" href="#p-${esc(p.id)}"><i style="background:${pcol(p)}"></i><div><b>${fMark(p.name,terms)}</b>${p.category?`<span class="tagc">${fMark(CAT[p.category]||'',terms)}</span>`:isStabiPlan(p)?'<span class="tagc">Stabi</span>':''}<small>${p.for_whom?'für '+fMark(p.for_whom,terms)+' · ':''}${n} Übung${n===1?'':'en'} · von ${fMark(nameOf(p.created_by),terms)}</small>${hitEx(p)}</div><span class="d">${fdate(p.plan_date)}</span></a>`};
+  const hit=$('#plFHit');if(hit)hit.textContent=`${ps.length} von ${PL.length} Plänen`;
   const by=f.sort==='plan'?null:f.sort==='new'?(a,b)=>b.plan_date.localeCompare(a.plan_date):f.sort==='old'?(a,b)=>a.plan_date.localeCompare(b.plan_date):f.sort==='created'?(a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')):(a,b)=>a.name.localeCompare(b.name,'de');
   let body;if(by)body=`<div class="pl-l">${ps.slice().sort(by).map(card).join('')}</div>`;
   else{const up=ps.filter(p=>p.plan_date>=t).sort((a,b)=>a.plan_date.localeCompare(b.plan_date)),old=ps.filter(p=>p.plan_date<t);body=(up.length?`<div class="grp">Heute und demnächst</div><div class="pl-l">${up.map(card).join('')}</div>`:'')+(old.length?`<div class="grp">Frühere Pläne</div><div class="pl-l">${old.map(card).join('')}</div>`:'')}
-  $('#planList').innerHTML=!S.plans.length?(D.dinos?'<img src="dinos/kettlebell.webp" class="dino dino-e" alt="">':'')+'<p class="note" style="text-align:center">Noch keine Trainingspläne. Leg mit „+ Neuer Plan“ den ersten an.</p>':!ps.length?'<p class="note">Kein Plan passt zu Suche und Filter.</p>':body;
+  $('#planList').innerHTML=!PL.length?(D.dinos?'<img src="dinos/kettlebell.webp" class="dino dino-e" alt="">':'')+(stb?'<p class="note" style="text-align:center">Noch keine Stabi-Pläne. Leg mit „+ Stabi-Plan“ den ersten an.</p>':'<p class="note" style="text-align:center">Noch keine Trainingspläne. Leg mit „+ Neuer Plan“ den ersten an.</p>'):!ps.length?'<p class="note">Kein Plan passt zu Suche und Filter.</p>':body;
 }
 fWire('pl','#pq',renderPlans);fWire('tm','#tq',renderTeam);
 
 // Ansicht
-function renderPlan(){const p=planById(S.planId),v=$('#planView');
+function renderPlan(){const p=planById(S.planId),v=$('#planView');{const sb=isStabiPlan(p);$('#plBack').href=sb?'#stabi-plaene':'#plaene';$('#plBack').textContent=sb?'← Alle Stabi-Pläne':'← Alle Pläne'}
   if(!p){v.innerHTML=`<p class="note">${S.loaded?'Plan nicht gefunden.':'Lade …'}</p>`;return}
-  const d=p.data||{},items=d.items||[],col=pcol(p),nr=numbering(items),cool=d.color==='blue'?COLORS.violet:COLORS.blue;
+  const d=p.data||{},items=d.items||[],col=pcol(p),nr=numbering(items),cool=d.color==='blue'?COLORS.violet:COLORS.blue,stb=isStabiPlan(p);
   const ids=[...new Set([S.uid,...Object.keys(S.maxes).filter(u=>items.some(it=>it.ex&&ents(u,it.ex).length))])];
   if(!S.pwho||!ids.includes(S.pwho))S.pwho=S.uid;const u=S.pwho;
   const wcell=it=>{const ps=pctSets(it.pct,it.sets);if(!ps)return'–';const e=it.ex&&exById(it.ex);if(!e)return'–';const m=ents(u,e.id)[0];if(!m)return'<small>kein Max</small>';
@@ -922,12 +928,12 @@ function renderPlan(){const p=planById(S.planId),v=$('#planView');
   const lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
   const imgs=items.map((it,i)=>{const e=it.ex&&exById(it.ex),s=e?imgSrc(e):'';return s?`<figure><figcaption>Übung ${esc(nr[i])}: ${esc(e.name)}</figcaption><img src="${esc(s)}" alt="" loading="lazy"></figure>`:''}).join('');
   const c=d.circuit||{};
-  v.innerHTML=`<div class="ph-h"><h2>${esc(p.name)}</h2><span>${fdate(p.plan_date)}</span><span>von ${esc(nameOf(p.created_by))}</span>${p.for_whom?`<span>für ${esc(p.for_whom)}</span>`:''}${p.category?`<span class="tagc">${esc(CAT[p.category])}</span>`:''}</div>
-  <div class="pa">${items.length?'<button class="pri" id="plStart">▶ Training starten</button>':''}${canEditPlan(p)?`<a class="btn" href="#pe-${esc(p.id)}" style="display:inline-grid;place-items:center;text-decoration:none">Bearbeiten</a>`:''}<button id="plPdf">PDF / Drucken</button>${S.wsOk&&items.length?'<button id="plNach">Gewichte nachtragen</button>':''}<button id="plCopy">Kopieren</button>${canEditPlan(p)?'<button class="del" id="plDel">Löschen</button>':''}</div>
-  <label for="plWho">Gewichte anzeigen für</label><select id="plWho" style="max-width:360px">${ids.map(x=>`<option value="${esc(x)}"${x===u?' selected':''}>${esc(x===S.uid?'Mich ('+nameOf(x)+')':nameOf(x))}</option>`).join('')}</select>
+  v.innerHTML=`<div class="ph-h"><h2>${esc(p.name)}</h2><span>${fdate(p.plan_date)}</span><span>von ${esc(nameOf(p.created_by))}</span>${p.for_whom?`<span>für ${esc(p.for_whom)}</span>`:''}${p.category?`<span class="tagc">${esc(CAT[p.category])}</span>`:stb?'<span class="tagc">Stabi</span>':''}</div>
+  <div class="pa">${items.length?'<button class="pri" id="plStart">▶ Training starten</button>':''}${canEditPlan(p)?`<a class="btn" href="#pe-${esc(p.id)}" style="display:inline-grid;place-items:center;text-decoration:none">Bearbeiten</a>`:''}<button id="plPdf">PDF / Drucken</button>${S.wsOk&&items.length&&!stb?'<button id="plNach">Gewichte nachtragen</button>':''}<button id="plCopy">Kopieren</button>${canEditPlan(p)?'<button class="del" id="plDel">Löschen</button>':''}</div>
+  <label for="plWho"${stb?' hidden':''}>Gewichte anzeigen für</label><select id="plWho" style="max-width:360px"${stb?' hidden':''}>${ids.map(x=>`<option value="${esc(x)}"${x===u?' selected':''}>${esc(x===S.uid?'Mich ('+nameOf(x)+')':nameOf(x))}</option>`).join('')}</select>
   ${lines(d.warmup).length?`<div class="box"><h3 style="background:${col}">WarmUp</h3><ul>${lines(d.warmup).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
-  <div class="box"><h3 style="background:${col}">Hauptteil</h3><div class="scroll"><table class="stack"><thead><tr><th></th><th>Übung</th><th class="n">Sätze</th><th class="n">Wdh.</th><th class="n">Pause</th><th class="n">% Max</th><th class="n">Gewicht</th>${u===S.uid&&S.wsOk?'<th class="n">Letztes Mal</th>':''}<th>Bemerkung</th></tr></thead><tbody>
-  ${items.map((it,i)=>`<tr class="${it.sub?'sub':''}"><td>${esc(nr[i])}.</td><td><b>${esc(itemName(it))}</b></td><td class="n">${esc(it.sets)}</td><td class="n">${esc(it.reps)}</td><td class="n">${esc(it.rest)}</td><td class="n">${esc(pctTxt(it.pct))}</td><td class="n w">${wcell(it)}</td>${u===S.uid&&S.wsOk?`<td class="n w">${lastCell(it)}</td>`:''}<td>${esc(it.note||'')}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="box"><h3 style="background:${col}">Hauptteil</h3><div class="scroll"><table class="stack"><thead><tr><th></th><th>Übung</th><th class="n">Sätze</th><th class="n">Wdh.</th><th class="n">Pause</th>${stb?'':'<th class="n">% Max</th><th class="n">Gewicht</th>'}${u===S.uid&&S.wsOk&&!stb?'<th class="n">Letztes Mal</th>':''}<th>Bemerkung</th></tr></thead><tbody>
+  ${items.map((it,i)=>`<tr class="${it.sub?'sub':''}"><td>${esc(nr[i])}.</td><td><b>${esc(itemName(it))}</b></td><td class="n">${esc(it.sets)}</td><td class="n">${esc(it.reps)}</td><td class="n">${esc(it.rest)}</td>${stb?'':`<td class="n">${esc(pctTxt(it.pct))}</td><td class="n w">${wcell(it)}</td>`}${u===S.uid&&S.wsOk&&!stb?`<td class="n w">${lastCell(it)}</td>`:''}<td>${esc(it.note||'')}</td></tr>`).join('')}</tbody></table></div></div>
   ${imgs?`<div class="imgs">${imgs}</div>`:''}
   ${planFotosHtml(p)}
   ${c.on&&(c.items||[]).length?`<div class="box"><h3 style="background:${cool}">CoolDown – Gangplan</h3><ul><li><b>${esc(circTitle(c))}</b></li>${c.items.map((x,i)=>`<li>${i+1}. ${esc(cName(x))}${x.note?` <span class="note">– ${esc(x.note)}</span>`:''}</li>`).join('')}</ul></div>${(()=>{const ci=c.items.map((x,i)=>{const e=x.ex&&exById(x.ex),s2=e?imgSrc(e):'';return s2?`<figure><figcaption>Gangplan ${i+1}: ${esc(e.name)}</figcaption><img src="${esc(s2)}" alt="" loading="lazy"></figure>`:''}).join('');return ci?`<div class="imgs">${ci}</div>`:''})()}`:''}
@@ -942,13 +948,13 @@ const circTitle=c=>`${c.rounds} Runden: ${c.work} s Übung / ${c.rest} s Pause �
 
 // Editor
 function blankItem(){return{ex:'',name:'',sets:3,reps:'10-12',rest:'1 min',pct:'',note:'',sub:false}}
-function startEdit(id){const imp=!id&&S.importDraft;const src=id?planById(id):(imp||S.copyFrom);S.copyFrom=null;S.importDraft=null;
+function startEdit(id){const imp=!id&&S.importDraft;const src=id?planById(id):(imp||S.copyFrom);S.copyFrom=null;S.importDraft=null;const stk=src?isStabiPlan(src):S.newKind==='stabi';
   const base=src?JSON.parse(JSON.stringify(src)):{name:'',plan_date:todayYmd(),for_whom:'',data:{color:'red',warmup:'5min Mobilisation\nWarmUp-Satz vor jeder Übung mit 10 Wdh. (ohne Gewicht)',items:[blankItem()],circuit:{on:false,rounds:3,work:40,rest:20,pause:120,items:[]},cooldown:'10min Dehnen, Beweglichkeit, Mobilisation'}};
   if(src&&!id&&!imp){base.name=src.name+' Kopie';base.plan_date=todayYmd();delete base.id}
-  const d=base.data=base.data||{};d.items=d.items||[];d.circuit=Object.assign({on:false,rounds:3,work:40,rest:20,pause:120,items:[]},d.circuit||{});d.color=d.color||'red';
+  const d=base.data=base.data||{};if(stk){d.kind='stabi';if(!src){d.warmup='5min Mobilisation';d.items=[{...blankItem(),reps:'30s',rest:'30 s'}]}}else delete d.kind;d.items=d.items||[];d.circuit=Object.assign({on:false,rounds:3,work:40,rest:20,pause:120,items:[]},d.circuit||{});d.color=d.color||'red';
   S.edit={id:id||null,...base};
-  $('#edTitle').textContent=id?'Plan bearbeiten':imp?'Eingelesenen Plan prüfen':src?'Plan kopieren':'Neuer Plan';
-  $('#edBack').href=$('#edCancel').href=id?'#p-'+id:'#plaene';
+  $('#edTitle').textContent=(id?'Plan bearbeiten':imp?'Eingelesenen Plan prüfen':src?'Plan kopieren':'Neuer Plan').replace('Plan',stk?'Stabi-Plan':'Plan');
+  $('#edBack').href=$('#edCancel').href=id?'#p-'+id:stk?'#stabi-plaene':'#plaene';
   $('#edName').value=base.name||'';$('#edDate').value=base.plan_date||todayYmd();$('#edFor').value=base.for_whom||'';
   $('#edWarm').value=d.warmup||'';$('#edCool').value=d.cooldown||'';$('#edErr').textContent='';
   $('#edCirc').checked=!!d.circuit.on;$('#edCircBox').hidden=!d.circuit.on;$('#ciR').value=d.circuit.rounds;$('#ciW').value=d.circuit.work;$('#ciP').value=d.circuit.rest;$('#ciRP').value=d.circuit.pause;
@@ -962,9 +968,9 @@ function exOptions(x){const sel=x.ex||(x.custom||x.name?'_':'');return`<option v
 function stabiOptions(x){const sel=x.ex||(x.custom||x.name?'_':'');return`<option value="">– Stabi-Übung wählen –</option>${stabiEx().length?`<optgroup label="Stabi-Übungen">${optList(stabiEx(),sel)}</optgroup>`:''}<optgroup label="Kraftübungen">${optList(kraftEx(),sel)}</optgroup><option value="_"${sel==='_'?' selected':''}>Andere (Name eintippen) …</option>`}
 const cName=x=>{const e=x&&x.ex&&exById(x.ex);return e?e.name:(x&&x.name)||'Übung'};
 function renderItems(){const it=S.edit.data.items,nr=numbering(it);S.edit._exn=S.ex.length;
-  $('#edItems').innerHTML=it.map((x,i)=>`<div class="it${x.sub?' sub':''}" data-i="${i}"><div class="ih"><b>${esc(nr[i])}</b><select data-f="ex" aria-label="Übung ${esc(nr[i])}">${exOptions(x)}</select></div>
+  $('#edItems').innerHTML=it.map((x,i)=>`<div class="it${x.sub?' sub':''}" data-i="${i}"><div class="ih"><b>${esc(nr[i])}</b><select data-f="ex" aria-label="Übung ${esc(nr[i])}">${S.edit.data.kind==='stabi'?stabiOptions(x):exOptions(x)}</select></div>
   ${!x.ex&&(x.custom||x.name)?`<input data-f="name" placeholder="Name der Übung, z. B. Flutter Kicks" maxlength="80" value="${esc(x.name)}" style="margin-top:8px">`:''}
-  <div class="ig"><div><label>Sätze</label><input data-f="sets" type="number" inputmode="numeric" min="1" max="20" value="${esc(x.sets)}"></div><div><label>Wdh.</label><input data-f="reps" value="${esc(x.reps)}" placeholder="10-12 oder 40s" maxlength="20"></div><div><label>Pause</label><input data-f="rest" value="${esc(x.rest)}" placeholder="1-2 min" maxlength="20"></div><div><label>% Max (optional)</label><input data-f="pct" value="${esc(x.pct)}" placeholder="z. B. 80/85/90/95/85" maxlength="60"></div></div>
+  <div class="ig"><div><label>Sätze</label><input data-f="sets" type="number" inputmode="numeric" min="1" max="20" value="${esc(x.sets)}"></div><div><label>Wdh.</label><input data-f="reps" value="${esc(x.reps)}" placeholder="10-12 oder 40s" maxlength="20"></div><div><label>Pause</label><input data-f="rest" value="${esc(x.rest)}" placeholder="1-2 min" maxlength="20"></div>${S.edit.data.kind==='stabi'?'':`<div><label>% Max (optional)</label><input data-f="pct" value="${esc(x.pct)}" placeholder="z. B. 80/85/90/95/85" maxlength="60"></div>`}</div>
   <label>Bemerkung</label><input data-f="note" value="${esc(x.note)}" placeholder="z. B. pro Seite, Erklärung im Bild" maxlength="120">
   <div class="if"><label class="chk"><input type="checkbox" data-f="sub"${x.sub?' checked':''}${i===0?' disabled':''}><span>Unterübung (x.2)</span></label><button type="button" data-a="up"${i?'':' disabled'} aria-label="nach oben">↑</button><button type="button" data-a="down"${i<it.length-1?'':' disabled'} aria-label="nach unten">↓</button><button type="button" data-a="del" class="del">Entfernen</button></div></div>`).join('');
 }
@@ -988,7 +994,11 @@ $('#edFor').addEventListener('input',renderEditMeta);$('#edDate').addEventListen
 function nameSuggestions(cl){if(!cl)return[];const c=CAT[cl.cat],fw=$('#edFor').value.trim(),n=(S.plans||[]).filter(p=>p.category===cl.cat&&p.id!==S.edit.id).length+1;
   const dt=new Date(($('#edDate').value||todayYmd())+'T12:00'),mon=dt.toLocaleDateString('de-DE',{month:'long'}),yr=dt.getFullYear();
   const out=[];if(fw)out.push(`${fw} – ${cl.cat}`);out.push(`${c} ${n}`,`${cl.cat}-${mon} ${n}`,`${c} ${mon} ${yr}`);return[...new Set(out)]}
-function renderEditMeta(){if(!S.edit)return;const cl=classify(S.edit.data.items);S.edit.category=cl?cl.cat:null;const box=$('#edSuggest');
+function renderEditMeta(){if(!S.edit)return;const box=$('#edSuggest');
+  if(S.edit.data.kind==='stabi'){S.edit.category=null;const fw=$('#edFor').value.trim(),n=(S.plans||[]).filter(p=>isStabiPlan(p)&&p.id!==S.edit.id).length+1,dt=new Date(($('#edDate').value||todayYmd())+'T12:00'),mon=dt.toLocaleDateString('de-DE',{month:'long'});
+    const ns=[...new Set([fw?`${fw} – Stabi`:'',`Stabi ${n}`,`Stabi ${mon} ${dt.getFullYear()}`,'Rumpf-Stabi','Stabi-Zirkel'].filter(Boolean))];
+    box.innerHTML='<span class="why">Stabi-Plan – Namensvorschläge:</span>'+ns.map(x=>`<button type="button" data-n="${esc(x)}">${esc(x)}</button>`).join('');return}
+  const cl=classify(S.edit.data.items);S.edit.category=cl?cl.cat:null;
   if(!cl){box.innerHTML='<span class="why">Trag Wiederholungen ein – dann schlage ich einen Namen passend zur Trainingsart vor.</span>';return}
   const why=`Erkannt: <b>${CAT[cl.cat]}</b>${cl.share<100?` (${cl.share} % der Sätze)`:''} · Ø ${nf(Math.round(cl.r*10)/10)} Wdh.${cl.p!=null?` · Ø ${nf(Math.round(cl.p))} %`:''}${cl.s!=null?` · Ø Pause ${fmtS(Math.round(cl.s))}`:''}. Richtwert ${CAT[cl.cat]}: ${RULES[cl.cat]}.`;
   box.innerHTML=`<span class="why">${why}</span>`+nameSuggestions(cl).map(n=>`<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join('')}
@@ -997,9 +1007,9 @@ $('#edForm').addEventListener('submit',async ev=>{ev.preventDefault();const E=S.
   const items=d.items.filter(x=>x.ex||(x.name||'').trim()).map(x=>({ex:x.ex||null,name:x.ex?'':(x.name||'').trim(),sets:Math.max(1,+x.sets||1),reps:String(x.reps||'').trim(),rest:String(x.rest||'').trim(),pct:String(x.pct||'').trim(),note:String(x.note||'').trim(),sub:!!x.sub}));
   if(!items.length)return $('#edErr').textContent='Bitte mindestens eine Übung auswählen.';if(items[0])items[0].sub=false;
   const c=d.circuit,circuit={on:!!c.on,rounds:Math.max(1,+c.rounds||1),work:Math.max(5,+c.work||40),rest:Math.max(0,+c.rest||0),pause:Math.max(0,+c.pause||0),items:c.items.filter(x=>x.ex||(x.name||'').trim()).map(x=>({ex:x.ex||null,name:x.ex?'':(x.name||'').trim(),note:(x.note||'').trim()}))};
-  const cl=classify(items);
+  const stk=d.kind==='stabi',cl=stk?null:classify(items);
   const row={name:$('#edName').value.trim(),plan_date:$('#edDate').value||todayYmd(),for_whom:$('#edFor').value.trim()||null,category:cl?cl.cat:null,
-    data:{color:d.color,warmup:$('#edWarm').value.trim(),items,circuit,cooldown:$('#edCool').value.trim()}};
+    data:{...(stk?{kind:'stabi'}:{}),color:d.color,warmup:$('#edWarm').value.trim(),items,circuit,cooldown:$('#edCool').value.trim()}};
   if(!row.name)return $('#edErr').textContent='Bitte gib dem Plan einen Namen (oder tipp einen Vorschlag an).';
   $('#edSave').disabled=true;
   const r=E.id?await S.sb.from('plans').update(row).eq('id',E.id).select('id').single():await S.sb.from('plans').insert(row).select('id').single();
