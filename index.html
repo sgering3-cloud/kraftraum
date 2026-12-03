@@ -665,7 +665,7 @@ function pushTxt(X,O,kind){const s=O.show,e=O.emoji;
   return{t,b:L.filter(Boolean).join('\n')}}
 function pushData(nx){const it=R.p.data.items[nx.i],e=it.ex&&exById(it.ex),nl=nextLoad(nx),XB=e?exBar(e):null,reps=/^\s*[\d\s,.-]+\s*$/.test(it.reps||'')?it.reps+' Wdh.':(it.reps||'');
   return{ex:itemName(it),k:nx.k+1,n:nx.n,reps,total:nl?nl.total:null,side:nl?nl.side:[],bar:nl&&nl.bar?nl.bar:0,barT:XB?XB.t:null}}
-function pdMiniShow(){const m=$('#pdMini');if(m)m.classList.toggle('show',!!P.pdOff&&S.view==='set'&&S.setSub==='pushlook')}
+function pdMiniShow(){const m=$('#pdMini');if(!m)return;const on=S.view==='set'&&S.setSub==='pushlook'&&matchMedia('(max-width:760px)').matches;m.classList.toggle('show',on&&!!P.pdOff);document.body.style.paddingBottom=on?(m.offsetHeight||190)+24+'px':''}
 addEventListener('hashchange',()=>setTimeout(pdMiniShow,0));
 const PD_X={ex:'Bankdrücken',k:2,n:4,reps:'5 Wdh.',total:75,side:[20,10,2.5],bar:10,barT:'10'};
 let pdTab='main',pdT=null;
@@ -694,7 +694,7 @@ function renderPd(){const box=$('#pdBox');if(!box||!S.me)return;if(P.designOk===
   ph.innerHTML=`<div class="isl"></div><div class="lk"><div class="d">Donnerstag, 3. Dezember</div><div class="t">06:31</div></div>`+(pdTab==='big'?`<div class="pdex"><div class="top"><img src="${ic}" alt="">KRAFTRAUM · jetzt</div><div class="tt">${esc(x.t)}</div>${x.b?`<div class="bb">${esc(x.b)}</div>`:''}</div>`:`<div class="pdn"><img src="${ic}" alt=""><div><div class="h"><span>${esc(x.t)}</span><small>jetzt</small></div>${x.b?`<div class="b">${esc(x.b)}</div>`:''}</div></div>`)+'<div class="hb"></div>';
   let mini=$('#pdMini');if(!mini){mini=document.createElement('div');mini.id='pdMini';mini.className='pdmini';mini.setAttribute('aria-hidden','true');document.body.appendChild(mini);
     P.pdIo=new IntersectionObserver(([en])=>{P.pdOff=!en.isIntersecting&&en.boundingClientRect.top<0;pdMiniShow()})}
-  P.pdIo.disconnect();P.pdIo.observe(ph);const nn=ph.querySelector('.pdn');mini.innerHTML=nn?`<div class="ml">Vorschau · ${pdTab==='pre'?'Vorab':'Pause vorbei'}</div>`+nn.outerHTML:'';
+  P.pdIo.disconnect();P.pdIo.observe(ph);const nn=ph.querySelector('.pdn');mini.innerHTML=nn?`<div class="ml">Vorschau · ${pdTab==='pre'?'Vorab':'Pause vorbei'}</div>`+nn.outerHTML:'';pdMiniShow();
   $('#pdCap').textContent=pdTab==='pre'?`${O.pre} Sekunden vor Pausenende`:pdTab==='main'?'Wenn die Pause vorbei ist':'Push lange gedrückt – derselbe Text, groß'}
 async function renderPush(){const box=$('#pushBox');
   const iosBrowser=(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))&&!(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches);
