@@ -902,7 +902,7 @@ function fWire(k,qSel,render){const sb=$('#'+k+'SBtn'),fb=$('#'+k+'FBtn'),sw=$('
   fb.onclick=()=>{const o=fp.hidden;fp.hidden=!o;fb.setAttribute('aria-expanded',o)};$(qSel).addEventListener('input',render)}
 function planHay(p){const d=p.data||{};return[p.name,p.for_whom,CAT[p.category],p.category,nameOf(p.created_by),fdate(p.plan_date),p.plan_date,(d.items||[]).map(it=>itemName(it)+' '+(it.note||'')).join(' '),d.warmup,d.cooldown,d.circuit&&d.circuit.on?(d.circuit.items||[]).map(cName).join(' ')+' Gangplan':''].join(' ')}
 function renderPlans(){const q=$('#pq').value.trim(),terms=fTerms(q),t=todayYmd(),f=F.pl,stb=S.planKind==='stabi';
-  $('#plTitle').textContent=stb?'Stabi':'Trainingspläne';$('#plImpL').hidden=stb;$('#plNew').href=stb?'#ps-neu':'#p-neu';$('#plNew').textContent=stb?'+ Stabi-Plan':'+ Neuer Plan';
+  $('#plTitle').textContent=stb?'Stabi':'Trainingspläne';$('#plNew').href=stb?'#ps-neu':'#p-neu';$('#plNew').textContent=stb?'+ Stabi-Plan':'+ Neuer Plan';
   const PL=(S.plans||[]).filter(p=>isStabiPlan(p)===stb);
   if(S.loaded&&S.plansOk)fPanel('pl',{noCats:stb},renderPlans);fUi('pl','#pq');
   if(!S.loaded){$('#planList').innerHTML='<p class="note">Lade …</p>';return}
@@ -1422,11 +1422,13 @@ async function importPlan(file){if(!file)return;const pdf=file.type==='applicati
   openSheet(`<h3>Plan wird gelesen …</h3><p id="impS">Einen Moment …</p><div class="ring" style="width:80px;--p:30%;margin:16px auto;animation:spin 1s linear infinite"><div></div></div><p class="note">Fotos: möglichst gerade und scharf, gutes Licht. Bei Fotos dauert die Texterkennung 20–60 Sekunden.</p><p class="err" id="impE"></p><div class="act"><button type="button" data-close>Abbrechen</button></div>`);
   const say=t=>{const e=$('#impS');if(e)e.textContent=t};
   try{const pl=pdf?await pdfPages(file,say):parsePlanWords(await ocrCanvases([await fileToCanvas(file,2400)],say));
-    if($('#ov2').hidden)return;if(!pl.items.length)throw new Error('Keine Übungstabelle erkannt. Am besten klappt es mit einer PDF aus Pages (Ablage → Exportieren → PDF) oder einem geraden, scharfen Foto.');
+    const stbI=S.planKind==='stabi';if($('#ov2').hidden)return;if(!pl.items.length&&!(stbI&&pl.circuit&&pl.circuit.items.length))throw new Error('Keine Übungstabelle erkannt. Am besten klappt es mit einer PDF aus Pages (Ablage → Exportieren → PDF) oder einem geraden, scharfen Foto.');
     const items=pl.items.map(x=>{const e=matchEx(x.name);return{ex:e?e.id:'',name:e?'':String(x.name).slice(0,80),custom:!e,sets:Math.max(1,Math.min(20,parseInt(x.sets)||3)),reps:String(x.reps??'').slice(0,20),rest:String(x.rest??'').slice(0,20),pct:String(x.pct??'').slice(0,60),note:String(x.note??'').slice(0,120),sub:!!x.sub}});
     if(items[0])items[0].sub=false;const c=pl.circuit;
     const circuit={...c,items:c.items.map(x=>{const e=matchEx(x.name);return{ex:e?e.id:'',name:e?'':String(x.name).slice(0,80),custom:!e,note:String(x.note||'').slice(0,80)}})};
     S.importDraft={name:String(pl.name||'').slice(0,80),plan_date:pl.plan_date||todayYmd(),for_whom:'',data:{color:'red',warmup:pl.warmup.join('\n'),items,circuit,cooldown:pl.cooldown.join('\n')}};
+    if(stbI){const ci=[...items.map(x=>({ex:x.ex,name:x.name,custom:x.custom,note:String(x.note||'').slice(0,80)})),...circuit.items];const dd=S.importDraft.data;dd.kind='stabi';dd.items=[];dd.circuit={...circuit,on:true,items:ci};
+      closeSheet();location.hash='ps-neu';return toast(`${ci.length} Übungen erkannt – bitte Zirkel prüfen und speichern.`)}
     closeSheet();location.hash='p-neu';toast(`${items.length} Übungen erkannt – bitte prüfen und speichern.`)}
   catch(x){console.error(x);const e=$('#impE');if(e)e.textContent=x.message||String(x);say('Das hat nicht geklappt.')}}
 $('#plImp').onchange=e=>{importPlan(e.target.files[0]);e.target.value=''};
