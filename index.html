@@ -1338,7 +1338,8 @@ $('#lbDel').onclick=()=>{const ph=LB.list[LB.i];if(!canDelPhoto(ph))return;confi
 // pages: [{w,h,words:[{t,x0,x1,y0,y1}]}] – y wächst nach unten.
 function parsePlanWords(pages){
   const lines=[];
-  pages.forEach((pg,pi)=>{const ws=pg.words.filter(w=>String(w.t).trim()).map(w=>({...w,t:String(w.t).trim(),yc:(w.y0+w.y1)/2,h:Math.max(4,w.y1-w.y0)})).sort((a,b)=>a.yc-b.yc);
+  pages.forEach((pg,pi)=>{let ws=pg.words.filter(w=>String(w.t).trim()&&!/^[=_—–\-|~»«]+$/.test(String(w.t).trim())).map(w=>({...w,t:String(w.t).trim(),yc:(w.y0+w.y1)/2,h:Math.max(4,w.y1-w.y0)}));
+    const hs=ws.map(w=>w.h).sort((a,b)=>a-b),med=hs[hs.length>>1]||10;ws=ws.filter(w=>w.h>=med*.45).sort((a,b)=>a.yc-b.yc);
     const ls=[];for(const w of ws){const l=ls.find(l=>Math.abs(l.yc-w.yc)<Math.min(l.h,w.h)*.55);if(l){l.ws.push(w);l.yc=(l.yc*(l.ws.length-1)+w.yc)/l.ws.length}else ls.push({yc:w.yc,h:w.h,ws:[w],pw:pg.w,ph:pg.h,pi})}
     ls.forEach(l=>{l.ws.sort((a,b)=>a.x0-b.x0);l.text=l.ws.map(w=>w.t).join(' ').replace(/\s+/g,' ').trim()});lines.push(...ls.sort((a,b)=>a.yc-b.yc))});
   const out={name:'',plan_date:null,warmup:[],items:[],circuit:{on:false,rounds:3,work:40,rest:20,pause:120,items:[]},cooldown:[]};
@@ -1348,11 +1349,15 @@ function parsePlanWords(pages){
     const mid=l.ws.filter(w=>{const c=(w.x0+w.x1)/2;return c>l.pw*.28&&c<l.pw*.72&&!/\d{1,2}\.\d{1,2}\.\d{4}/.test(w.t)});
     const near=lines.filter(o=>o.pi===l.pi&&Math.abs(o.yc-l.yc)<l.h*1.6).flatMap(o=>o.ws).filter(w=>{const c=(w.x0+w.x1)/2;return c>l.pw*.28&&c<l.pw*.72&&!/\d{1,2}\.\d{1,2}\.\d{4}/.test(w.t)});
     out.name=(mid.length?mid:near).sort((a,b)=>a.x0-b.x0).map(w=>w.t).join(' ').trim()}}
+  if(!out.name)for(const l of lines.slice(0,4)){if(l.yc>l.ph*.2)break;const mid=l.ws.filter(w=>{const c=(w.x0+w.x1)/2;return c>l.pw*.28&&c<l.pw*.72});const t=mid.map(w=>w.t).join(' ').trim();if(t.length>3&&/[a-zäöü]{3}/i.test(t)){out.name=t;break}}
+  // Zirkel-Tabelle (Stabi): Kopf z. B. „Übung // 3 Sätze á 40/20 mit 2min Pause | Anmerkung“
+  const ZRE=l=>/[üu]bung/i.test(l.text)&&/\d+\s*s[äa]tze?/i.test(l.text)&&/\d+\s*\/\s*\d+/.test(l.text);
+  const zi=lines.findIndex(ZRE);
   // Tabellenkopf finden
   const KEY=t=>{t=t.toLowerCase().replace(/[.:]/g,'');if(/^übung$|^uebung$|^ubung$/.test(t))return'name';if(/^sätze$|^saetze$|^satze$|^sätz$/.test(t))return'sets';if(/^wdh$|^wiederholungen$/.test(t))return'reps';
     if(/^pause$/.test(t))return'rest';if(/^%|max|maxkraft|intensität/.test(t))return'pct';if(/^bemerkung|^anmerkung|^gerät|^ausführung|^hinweis/.test(t))return'note';if(/^\d$/.test(t))return'digit';return null};
   let hi=-1,cols=null;
-  for(let i=0;i<lines.length;i++){const l=lines[i];if(isCap(l.text))continue;const ks=l.ws.map(w=>KEY(w.t));if(ks.includes('name')&&(ks.includes('sets')||ks.includes('reps')||ks.includes('rest'))){hi=i;
+  for(let i=0;i<lines.length;i++){const l=lines[i];if(isCap(l.text)||ZRE(l))continue;const ks=l.ws.map(w=>KEY(w.t));if(ks.includes('name')&&(ks.includes('sets')||ks.includes('reps')||ks.includes('rest'))){hi=i;
     cols=[];l.ws.forEach((w,j)=>{let k=ks[j];if(!k){const prev=cols[cols.length-1];if(prev&&/^\//.test(w.t)){prev.x1=w.x1;return}if(prev){prev.x1=w.x1;return}return}
       if(k==='digit'){const prev=cols[cols.length-1];if(prev&&(prev.key==='reps'||prev.key==='set')){prev.key='set';prev.k=+w.t;prev.x1=w.x1}return}
       const prev=cols[cols.length-1];if(k==='pct'&&prev&&prev.key==='pct'){prev.x1=w.x1;return}
@@ -1385,8 +1390,20 @@ function parsePlanWords(pages){
       if(/^[—–-]$/.test(note))note='';
       const pn=note.match(/^\s*(\d{2,3}(?:\s*%?\s*\/\s*\d{2,3})+)\s*%?\s*(.*)$/);if(pn&&!pct){pct=pn[1].replace(/[%\s]/g,'');note=pn[2].trim()}
       out.items.push({name:name.replace(/\s*\((pro\s*seite)\)\s*$/i,''),sub:/\.\d/.test(r.nr),sets:setN||(per.length||3),reps:repsTxt.replace(/\(?pro\s*seite\)?/i,'').trim()||'',rest:g('rest'),pct,note})}}
+  // Zirkel-Tabelle auslesen
+  if(zi>=0){const z=lines[zi],t=z.text,m1=t.match(/(\d+)\s*s[äa]tze?/i),m2=t.match(/(\d+)\s*\/\s*(\d+)/),mp=t.match(/(\d+)\s*(min|["“”″'’]|sek|s\b)?\s*\)?\s*pause/i);
+    let pause=120;if(mp){const v=+mp[1],u=(mp[2]||'').toLowerCase();pause=u==='s'||u==='sek'?v:u?v*60:(v<=10?v*60:v)}
+    const an=z.ws.find(w=>/^anmerkung|^bemerkung/i.test(w.t)),items=[];let lastY=z.yc,gap=null;const lh=z.h;
+    const junk=w=>/^[=_—–\-|~u»«.:,;]+$/i.test(w.t);
+    for(let i=zi+1;i<lines.length;i++){const l=lines[i];if(l.pi!==z.pi)break;if(isCap(l.text)||/cool\s*-?\s*down|gangplan|^\s*warm\s*-?\s*up/i.test(l.text)||l.yc-lastY>(gap?Math.max(gap*1.7,lh*2.5):lh*5))break;
+      const f=l.ws[0]&&l.ws[0].t.match(/^(\d{1,2})[.:,]?(?:\s*(\D.*))?$/);let ws=[...l.ws];
+      if(f&&ws[0].x0<(an?an.x0:l.pw*.5)){if(f[2])ws[0]={...ws[0],t:f[2]};else ws=ws.slice(1)}
+      else{const last=items[items.length-1],tx=ws.filter(w=>!junk(w)&&(!an||w.x0<an.x0-8)).map(w=>w.t).join(' ');if(last&&/[a-zäöü]{3}/i.test(tx))last.name+=' '+tx;lastY=l.yc;continue}
+      {const d=l.yc-lastY;gap=gap?Math.min(gap,d):d}lastY=l.yc;const name=ws.filter(w=>(!an||w.x0<an.x0-8)&&!junk(w)).map(w=>w.t).join(' ').replace(/\s+/g,' ').trim(),note=an?ws.filter(w=>w.x0>=an.x0-8&&!junk(w)).map(w=>w.t).join(' ').trim():'';
+      if(name)items.push({name,note})}
+    if(items.length)out.circuit={on:true,zirkel:true,rounds:m1?+m1[1]:3,work:m2?+m2[1]:40,rest:m2?+m2[2]:20,pause,items}}
   // Gangplan
-  const gi=lines.findIndex(l=>/\d+\s*runden/i.test(l.text));
+  const gi=zi>=0&&out.circuit.zirkel?-1:lines.findIndex(l=>/\d+\s*runden/i.test(l.text));
   if(gi>=0){const t=lines[gi].text,n=(re)=>{const m=t.match(re);return m?+m[1]:null};
     out.circuit.on=true;out.circuit.rounds=n(/(\d+)\s*runden/i)||3;out.circuit.work=n(/(\d+)\s*s(?:ek)?\.?\s*(?:übung|belastung|arbeit)/i)||40;out.circuit.rest=n(/(\d+)\s*s(?:ek)?\.?\s*pause/i)??20;
     const rp=t.match(/(\d+)\s*(min|s)\.?\s*pause\s*nach/i);out.circuit.pause=rp?(+rp[1])*(rp[2].toLowerCase()==='min'?60:1):120;
@@ -1405,6 +1422,8 @@ function matchEx(name){const n=normN(name);if(!n)return null;let e=S.ex.find(x=>
   e=S.ex.find(x=>{const m=normN(x.name);return m.length>3&&n.length>3&&(m.includes(n)||n.includes(m))});return e||null}
 const libs={};const loadLib=(url)=>libs[url]||(libs[url]=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=url;sc.onload=res;sc.onerror=()=>{delete libs[url];rej(new Error('Hilfsprogramm konnte nicht geladen werden – Internetverbindung prüfen.'))};document.head.appendChild(sc)}));
 const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',TESS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+function ocrPrep(c){const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const g=o.getContext('2d');g.drawImage(c,0,0);const im=g.getImageData(0,0,o.width,o.height),d=im.data;
+  for(let i=0;i<d.length;i+=4){const v=Math.max(d[i],d[i+1],d[i+2])>140?255:0;d[i]=d[i+1]=d[i+2]=v}g.putImageData(im,0,0);return o}
 async function ocrCanvases(canvases,say){await loadLib(TESS);const w=await Tesseract.createWorker('deu',1,{logger:m=>{if(m.status==='recognizing text')say(`Texterkennung … ${Math.round(m.progress*100)} %`);else if(/load/.test(m.status))say('Texterkennung wird vorbereitet …')}});
   try{const pages=[];for(const c of canvases){const{data}=await w.recognize(c);pages.push({w:c.width,h:c.height,words:(data.words||[]).filter(x=>x.confidence>25).map(x=>({t:x.text,x0:x.bbox.x0,x1:x.bbox.x1,y0:x.bbox.y0,y1:x.bbox.y1}))})}return pages}finally{w.terminate()}}
 async function fileToCanvas(file,max){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return c}finally{URL.revokeObjectURL(url)}}
@@ -1412,17 +1431,18 @@ async function pdfPages(file,say){await loadLib(PDFJS);pdfjsLib.GlobalWorkerOpti
   const doc=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;const n=Math.min(doc.numPages,4),text=[],canv=[];
   for(let i=1;i<=n;i++){say(`Lese Seite ${i} von ${n} …`);const pg=await doc.getPage(i),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent();
     text.push({w:vp.width,h:vp.height,words:tc.items.filter(t=>t.str&&t.str.trim()).map(t=>({t:t.str,x0:t.transform[4],x1:t.transform[4]+t.width,y0:vp.height-t.transform[5]-Math.abs(t.transform[3]||t.height||10),y1:vp.height-t.transform[5]}))})}
-  const parsed=parsePlanWords(text);if(parsed.items.length)return parsed;
+  const parsed=parsePlanWords(text);if(parsed.items.length||parsed.circuit.items.length)return parsed;
   say('Die PDF enthält den Plan als Bild – starte Texterkennung …');
   for(let i=1;i<=n;i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:2.2}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:g,viewport:vp}).promise;canv.push(c)}
-  return parsePlanWords(await ocrCanvases(canv,say))}
+  return ocrParse(canv,say)}
+async function ocrParse(canv,say){const a=parsePlanWords(await ocrCanvases(canv.map(ocrPrep),say));if(a.items.length||a.circuit.items.length)return a;say('Zweiter Versuch …');return parsePlanWords(await ocrCanvases(canv,say))}
 async function importPlan(file){if(!file)return;const pdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name);
   if(/\.pages$/i.test(file.name))return toast('Pages-Dateien kann ich nicht lesen – bitte in Pages als PDF exportieren oder ein Foto machen.');
   if(file.size>25*1024*1024)return toast('Die Datei ist zu groß (max. 25 MB).');
   openSheet(`<h3>Plan wird gelesen …</h3><p id="impS">Einen Moment …</p><div class="ring" style="width:80px;--p:30%;margin:16px auto;animation:spin 1s linear infinite"><div></div></div><p class="note">Fotos: möglichst gerade und scharf, gutes Licht. Bei Fotos dauert die Texterkennung 20–60 Sekunden.</p><p class="err" id="impE"></p><div class="act"><button type="button" data-close>Abbrechen</button></div>`);
   const say=t=>{const e=$('#impS');if(e)e.textContent=t};
-  try{const pl=pdf?await pdfPages(file,say):parsePlanWords(await ocrCanvases([await fileToCanvas(file,2400)],say));
-    const stbI=S.planKind==='stabi';if($('#ov2').hidden)return;if(!pl.items.length&&!(stbI&&pl.circuit&&pl.circuit.items.length))throw new Error('Keine Übungstabelle erkannt. Am besten klappt es mit einer PDF aus Pages (Ablage → Exportieren → PDF) oder einem geraden, scharfen Foto.');
+  try{const pl=pdf?await pdfPages(file,say):await ocrParse([await fileToCanvas(file,2400)],say);
+    const stbI=S.planKind==='stabi'||(!pl.items.length&&!!(pl.circuit&&pl.circuit.zirkel&&pl.circuit.items.length));if($('#ov2').hidden)return;if(!pl.items.length&&!(stbI&&pl.circuit&&pl.circuit.items.length))throw new Error('Keine Übungstabelle erkannt. Am besten klappt es mit einer PDF aus Pages (Ablage → Exportieren → PDF) oder einem geraden, scharfen Foto.');
     const items=pl.items.map(x=>{const e=matchEx(x.name);return{ex:e?e.id:'',name:e?'':String(x.name).slice(0,80),custom:!e,sets:Math.max(1,Math.min(20,parseInt(x.sets)||3)),reps:String(x.reps??'').slice(0,20),rest:String(x.rest??'').slice(0,20),pct:String(x.pct??'').slice(0,60),note:String(x.note??'').slice(0,120),sub:!!x.sub}});
     if(items[0])items[0].sub=false;const c=pl.circuit;
     const circuit={...c,items:c.items.map(x=>{const e=matchEx(x.name);return{ex:e?e.id:'',name:e?'':String(x.name).slice(0,80),custom:!e,note:String(x.note||'').slice(0,80)}})};
