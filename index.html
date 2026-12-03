@@ -1429,8 +1429,17 @@ function parsePlanWords(pages){
 
 // ---------- Plan importieren (Foto/PDF) – kostenlos im Browser ----------
 const normN=t=>String(t||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]/g,'');
+const STOPW=new Set(['der','die','das','und','mit','zum','zur','bei','auf','im','in','am','an','von','ohne','pro','seite','links','rechts']);
+const toks=t=>String(t||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').split(/[^a-z0-9]+/).filter(w=>w.length>1&&!STOPW.has(w));
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+const tokEq=(a,b)=>a===b||(a.length>=5&&b.length>=5&&lev(a,b)<=(Math.min(a.length,b.length)>=7?2:1));
+// Übung zum Namen aus einem Plan finden: genau gleich, sonst beste Wort-Übereinstimmung (kleine Tippfehler erlaubt)
 function matchEx(name){const n=normN(name);if(!n)return null;let e=S.ex.find(x=>normN(x.name)===n);if(e)return e;
-  e=S.ex.find(x=>{const m=normN(x.name);return m.length>3&&n.length>3&&(m.includes(n)||n.includes(m))});return e||null}
+  const nt=toks(name);if(!nt.length)return null;let best=null,bs=0;
+  for(const x of S.ex){const xt=toks(x.name);if(!xt.length)continue;const hit=xt.filter(a=>nt.some(b=>tokEq(a,b))).length;if(!hit)continue;
+    const sc=hit/xt.length+hit/nt.length*.5;if(hit/xt.length>=.5&&sc>bs){bs=sc;best=x}}
+  return best}
 const libs={};const loadLib=(url)=>libs[url]||(libs[url]=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=url;sc.onload=res;sc.onerror=()=>{delete libs[url];rej(new Error('Hilfsprogramm konnte nicht geladen werden – Internetverbindung prüfen.'))};document.head.appendChild(sc)}));
 const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',TESS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 // Bildschirmfoto/Foto: weißes Blatt ausschneiden und auf gut lesbare Größe bringen
@@ -1466,7 +1475,7 @@ async function importPlan(file){if(!file)return;const pdf=file.type==='applicati
     const stbI=S.planKind==='stabi'||(!pl.items.length&&!!(pl.circuit&&pl.circuit.zirkel&&pl.circuit.items.length));if($('#ov2').hidden)return;if(!pl.items.length&&!(stbI&&pl.circuit&&pl.circuit.items.length)){const e=new Error('Keine Übungstabelle erkannt. Am besten klappt es mit einer PDF aus Pages (Ablage → Exportieren → PDF) oder einem geraden, scharfen Foto.');e.txt=pl._txt;throw e}
     const items=pl.items.map(x=>{const e=matchEx(x.name);return{ex:e?e.id:'',name:e?'':String(x.name).slice(0,80),custom:!e,sets:Math.max(1,Math.min(20,parseInt(x.sets)||3)),reps:String(x.reps??'').slice(0,20),rest:String(x.rest??'').slice(0,20),pct:String(x.pct??'').slice(0,60),note:String(x.note??'').slice(0,120),sub:!!x.sub}});
     if(items[0])items[0].sub=false;const c=pl.circuit;
-    const circuit={...c,items:c.items.map(x=>{const e=matchEx(x.name);return{ex:e?e.id:'',name:e?'':String(x.name).slice(0,80),custom:!e,note:String(x.note||'').slice(0,80)}})};
+    const circuit={...c,items:c.items.map(x=>{const e=matchEx(x.name);return{ex:e?e.id:'',name:e?'':String(x.name).slice(0,80),custom:!e,note:String(x.note||(e&&normN(e.name)!==normN(x.name)?x.name:'')).slice(0,80)}})};
     S.importDraft={name:String(pl.name||'').slice(0,80),plan_date:pl.plan_date||todayYmd(),for_whom:'',data:{color:'red',warmup:pl.warmup.join('\n'),items,circuit,cooldown:pl.cooldown.join('\n')}};
     if(stbI){const ci=[...items.map(x=>({ex:x.ex,name:x.name,custom:x.custom,note:String(x.note||'').slice(0,80)})),...circuit.items];const dd=S.importDraft.data;dd.kind='stabi';dd.items=[];dd.circuit={...circuit,on:true,items:ci};
       closeSheet();location.hash='ps-neu';return toast(`${ci.length} Übungen erkannt – bitte Zirkel prüfen und speichern.`)}
