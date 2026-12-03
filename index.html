@@ -1342,16 +1342,16 @@ function parsePlanWords(pages){
     const hs=ws.map(w=>w.h).sort((a,b)=>a-b),med=hs[hs.length>>1]||10;ws=ws.filter(w=>w.h>=med*.45).sort((a,b)=>a.yc-b.yc);
     const ls=[];for(const w of ws){const l=ls.find(l=>Math.abs(l.yc-w.yc)<Math.min(l.h,w.h)*.55);if(l){l.ws.push(w);l.yc=(l.yc*(l.ws.length-1)+w.yc)/l.ws.length}else ls.push({yc:w.yc,h:w.h,ws:[w],pw:pg.w,ph:pg.h,pi})}
     ls.forEach(l=>{l.ws.sort((a,b)=>a.x0-b.x0);l.text=l.ws.map(w=>w.t).join(' ').replace(/\s+/g,' ').trim()});lines.push(...ls.sort((a,b)=>a.yc-b.yc))});
-  const out={name:'',plan_date:null,warmup:[],items:[],circuit:{on:false,rounds:3,work:40,rest:20,pause:120,items:[]},cooldown:[]};
+  const out={_txt:lines.map(l=>l.text).join(' · ').slice(0,260),name:'',plan_date:null,warmup:[],items:[],circuit:{on:false,rounds:3,work:40,rest:20,pause:120,items:[]},cooldown:[]};
   const isCap=t=>/^übung\s*\d+(\.\d+)?\s*:/i.test(t);
   // Kopf: Datum, Name in der Mitte
   for(const l of lines.slice(0,8)){const m=l.text.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);if(m&&!out.plan_date){out.plan_date=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
     const mid=l.ws.filter(w=>{const c=(w.x0+w.x1)/2;return c>l.pw*.28&&c<l.pw*.72&&!/\d{1,2}\.\d{1,2}\.\d{4}/.test(w.t)});
     const near=lines.filter(o=>o.pi===l.pi&&Math.abs(o.yc-l.yc)<l.h*1.6).flatMap(o=>o.ws).filter(w=>{const c=(w.x0+w.x1)/2;return c>l.pw*.28&&c<l.pw*.72&&!/\d{1,2}\.\d{1,2}\.\d{4}/.test(w.t)});
     out.name=(mid.length?mid:near).sort((a,b)=>a.x0-b.x0).map(w=>w.t).join(' ').trim()}}
-  if(!out.name)for(const l of lines.slice(0,4)){if(l.yc>l.ph*.2)break;const mid=l.ws.filter(w=>{const c=(w.x0+w.x1)/2;return c>l.pw*.28&&c<l.pw*.72});const t=mid.map(w=>w.t).join(' ').trim();if(t.length>3&&/[a-zäöü]{3}/i.test(t)){out.name=t;break}}
+  if(!out.name)for(const l of lines.slice(0,6)){if(/warm\s*-?\s*up|hauptteil|übung/i.test(l.text))break;const mid=l.ws.filter(w=>{const c=(w.x0+w.x1)/2;return c>l.pw*.28&&c<l.pw*.72});const t=mid.map(w=>w.t).join(' ').trim();if(t.length>3&&/[a-zäöü]{3}/i.test(t)){out.name=t;break}}
   // Zirkel-Tabelle (Stabi): Kopf z. B. „Übung // 3 Sätze á 40/20 mit 2min Pause | Anmerkung“
-  const ZRE=l=>/[üu]bung/i.test(l.text)&&/\d+\s*s[äa]tze?/i.test(l.text)&&/\d+\s*\/\s*\d+/.test(l.text);
+  const ZRE=l=>/[üuÜU]bung/.test(l.text)&&(/s[äa]tze?\b/i.test(l.text)||/\d+\s*\/\s*\d+/.test(l.text))&&!/\bwdh\b|wiederholung/i.test(l.text);
   const zi=lines.findIndex(ZRE);
   // Tabellenkopf finden
   const KEY=t=>{t=t.toLowerCase().replace(/[.:]/g,'');if(/^übung$|^uebung$|^ubung$/.test(t))return'name';if(/^sätze$|^saetze$|^satze$|^sätz$/.test(t))return'sets';if(/^wdh$|^wiederholungen$/.test(t))return'reps';
@@ -1394,14 +1394,25 @@ function parsePlanWords(pages){
   if(zi>=0){const z=lines[zi],t=z.text,m1=t.match(/(\d+)\s*s[äa]tze?/i),m2=t.match(/(\d+)\s*\/\s*(\d+)/),mp=t.match(/(\d+)\s*(min|["“”″'’]|sek|s\b)?\s*\)?\s*pause/i);
     let pause=120;if(mp){const v=+mp[1],u=(mp[2]||'').toLowerCase();pause=u==='s'||u==='sek'?v:u?v*60:(v<=10?v*60:v)}
     const an=z.ws.find(w=>/^anmerkung|^bemerkung/i.test(w.t)),items=[];let lastY=z.yc,gap=null;const lh=z.h;
-    const junk=w=>/^[=_—–\-|~u»«.:,;]+$/i.test(w.t);
+    const junk=w=>/^[=_—–\-|~u»«.:,;®©]+$/i.test(w.t);
     for(let i=zi+1;i<lines.length;i++){const l=lines[i];if(l.pi!==z.pi)break;if(isCap(l.text)||/cool\s*-?\s*down|gangplan|^\s*warm\s*-?\s*up/i.test(l.text)||l.yc-lastY>(gap?Math.max(gap*1.7,lh*2.5):lh*5))break;
       const f=l.ws[0]&&l.ws[0].t.match(/^(\d{1,2})[.:,]?(?:\s*(\D.*))?$/);let ws=[...l.ws];
       if(f&&ws[0].x0<(an?an.x0:l.pw*.5)){if(f[2])ws[0]={...ws[0],t:f[2]};else ws=ws.slice(1)}
+      else if(gap&&l.yc-lastY>=gap*.7){if(ws[0]&&!/[a-zäöü]/i.test(ws[0].t)&&ws[0].t.length<=3)ws=ws.slice(1)}
       else{const last=items[items.length-1],tx=ws.filter(w=>!junk(w)&&(!an||w.x0<an.x0-8)).map(w=>w.t).join(' ');if(last&&/[a-zäöü]{3}/i.test(tx))last.name+=' '+tx;lastY=l.yc;continue}
-      {const d=l.yc-lastY;gap=gap?Math.min(gap,d):d}lastY=l.yc;const name=ws.filter(w=>(!an||w.x0<an.x0-8)&&!junk(w)).map(w=>w.t).join(' ').replace(/\s+/g,' ').trim(),note=an?ws.filter(w=>w.x0>=an.x0-8&&!junk(w)).map(w=>w.t).join(' ').trim():'';
+      {const d=l.yc-lastY;gap=gap?Math.min(gap,d):d}lastY=l.yc;const name=ws.filter(w=>(!an||w.x0<an.x0-8)&&!junk(w)).map(w=>w.t).join(' ').replace(/\s+/g,' ').replace(/\}/g,')').replace(/\{/g,'(').trim(),note=an?ws.filter(w=>w.x0>=an.x0-8&&!junk(w)).map(w=>w.t).join(' ').trim():'';
       if(name)items.push({name,note})}
     if(items.length)out.circuit={on:true,zirkel:true,rounds:m1?+m1[1]:3,work:m2?+m2[1]:40,rest:m2?+m2[2]:20,pause,items}}
+  // Notlösung: nummerierte Liste 1., 2., 3. … ohne erkannten Tabellenkopf
+  if(!out.items.length&&!out.circuit.items.length){const runs=[];
+    for(let i=0;i<lines.length;i++){const m=lines[i].text.match(/^1[.:,]?\s+(\S.*)$/);if(!m||isCap(lines[i].text))continue;const run=[{l:lines[i],name:m[1]}];let gap=null;
+      for(let j=i+1;j<lines.length;j++){const l=lines[j],prev=run[run.length-1].l,d=l.yc-prev.yc;if(isCap(l.text)||l.pi!==prev.pi)break;const mm=l.text.match(/^(\S{1,3}?)[.:,]?\s+(\S.*)$/),num=l.text.match(/^(\d{1,2})[.:,]?\s+(\S.*)$/);
+        if(gap?(d<gap*.7||d>gap*1.45):!(num&&+num[1]===2))break;if(!gap)gap=d;
+        const nm=num?num[2]:(mm&&!/[a-zäöü]{2}/i.test(mm[1])?mm[2]:l.text);if(!/[a-zäöü]{3}/i.test(nm))break;run.push({l,name:nm})}
+      runs.push(run)}
+    const best=runs.sort((a,b)=>b.length-a.length)[0];
+    if(best&&best.length>=3){const hdr=lines.find(l=>/s[äa]tze?/i.test(l.text))?.text||'',m1=hdr.match(/(\d+)\s*s[äa]tze?/i),m2=hdr.match(/(\d+)\s*\/\s*(\d+)/),mp=hdr.match(/(\d+)\s*(min|["“”″'’])\s*\)?\s*pause/i);
+      out.circuit={on:true,zirkel:true,rounds:m1?+m1[1]:3,work:m2?+m2[1]:40,rest:m2?+m2[2]:20,pause:mp?+mp[1]*60:120,items:best.map(r=>({name:r.name.replace(/(\s+[=_—–\-|~u»«]+)+$/g,'').replace(/\}/g,')').replace(/\{/g,'(').trim(),note:''}))}}}
   // Gangplan
   const gi=zi>=0&&out.circuit.zirkel?-1:lines.findIndex(l=>/\d+\s*runden/i.test(l.text));
   if(gi>=0){const t=lines[gi].text,n=(re)=>{const m=t.match(re);return m?+m[1]:null};
@@ -1422,6 +1433,16 @@ function matchEx(name){const n=normN(name);if(!n)return null;let e=S.ex.find(x=>
   e=S.ex.find(x=>{const m=normN(x.name);return m.length>3&&n.length>3&&(m.includes(n)||n.includes(m))});return e||null}
 const libs={};const loadLib=(url)=>libs[url]||(libs[url]=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=url;sc.onload=res;sc.onerror=()=>{delete libs[url];rej(new Error('Hilfsprogramm konnte nicht geladen werden – Internetverbindung prüfen.'))};document.head.appendChild(sc)}));
 const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',TESS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+// Bildschirmfoto/Foto: weißes Blatt ausschneiden und auf gut lesbare Größe bringen
+function paperCrop(c){try{const W=c.width,H=c.height,g=c.getContext('2d'),d=g.getImageData(0,0,W,H).data,st=4;
+  const white=(x,y)=>{const i=(y*W+x)*4;return Math.min(d[i],d[i+1],d[i+2])>215};
+  const rows=[];for(let y=0;y<H;y+=st){let n=0,t=0;for(let x=0;x<W;x+=st){t++;if(white(x,y))n++}rows.push(n/t>.3)}
+  let best=[0,-1],cur=null,miss=0;for(let i=0;i<rows.length;i++){if(rows[i]){if(!cur)cur=[i,i];cur[1]=i;miss=0}else if(cur&&++miss>12){if(cur[1]-cur[0]>best[1]-best[0])best=cur;cur=null;miss=0}}
+  if(cur&&cur[1]-cur[0]>best[1]-best[0])best=cur;let y0=best[0]*st,y1=Math.min(H,(best[1]+1)*st);
+  const cols=[];for(let x=0;x<W;x+=st){let n=0,t=0;for(let y=y0;y<y1;y+=st){t++;if(white(x,y))n++}cols.push(n/t>.3)}
+  let x0=cols.indexOf(true)*st,x1=(cols.lastIndexOf(true)+1)*st;if(x0<0||x1<=x0||(x1-x0)*(y1-y0)<W*H*.2){x0=0;x1=W;y0=0;y1=H}
+  const k=Math.max(.5,Math.min(2.5,2200/(x1-x0))),o=document.createElement('canvas');o.width=Math.round((x1-x0)*k);o.height=Math.round((y1-y0)*k);
+  const og=o.getContext('2d');og.fillStyle='#fff';og.fillRect(0,0,o.width,o.height);og.imageSmoothingQuality='high';og.drawImage(c,x0,y0,x1-x0,y1-y0,0,0,o.width,o.height);return o}catch(e){return c}}
 function ocrPrep(c){const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const g=o.getContext('2d');g.drawImage(c,0,0);const im=g.getImageData(0,0,o.width,o.height),d=im.data;
   for(let i=0;i<d.length;i+=4){const v=Math.max(d[i],d[i+1],d[i+2])>140?255:0;d[i]=d[i+1]=d[i+2]=v}g.putImageData(im,0,0);return o}
 async function ocrCanvases(canvases,say){await loadLib(TESS);const w=await Tesseract.createWorker('deu',1,{logger:m=>{if(m.status==='recognizing text')say(`Texterkennung … ${Math.round(m.progress*100)} %`);else if(/load/.test(m.status))say('Texterkennung wird vorbereitet …')}});
@@ -1441,8 +1462,8 @@ async function importPlan(file){if(!file)return;const pdf=file.type==='applicati
   if(file.size>25*1024*1024)return toast('Die Datei ist zu groß (max. 25 MB).');
   openSheet(`<h3>Plan wird gelesen …</h3><p id="impS">Einen Moment …</p><div class="ring" style="width:80px;--p:30%;margin:16px auto;animation:spin 1s linear infinite"><div></div></div><p class="note">Fotos: möglichst gerade und scharf, gutes Licht. Bei Fotos dauert die Texterkennung 20–60 Sekunden.</p><p class="err" id="impE"></p><div class="act"><button type="button" data-close>Abbrechen</button></div>`);
   const say=t=>{const e=$('#impS');if(e)e.textContent=t};
-  try{const pl=pdf?await pdfPages(file,say):await ocrParse([await fileToCanvas(file,2400)],say);
-    const stbI=S.planKind==='stabi'||(!pl.items.length&&!!(pl.circuit&&pl.circuit.zirkel&&pl.circuit.items.length));if($('#ov2').hidden)return;if(!pl.items.length&&!(stbI&&pl.circuit&&pl.circuit.items.length))throw new Error('Keine Übungstabelle erkannt. Am besten klappt es mit einer PDF aus Pages (Ablage → Exportieren → PDF) oder einem geraden, scharfen Foto.');
+  try{const pl=pdf?await pdfPages(file,say):await ocrParse([paperCrop(await fileToCanvas(file,3000))],say);
+    const stbI=S.planKind==='stabi'||(!pl.items.length&&!!(pl.circuit&&pl.circuit.zirkel&&pl.circuit.items.length));if($('#ov2').hidden)return;if(!pl.items.length&&!(stbI&&pl.circuit&&pl.circuit.items.length)){const e=new Error('Keine Übungstabelle erkannt. Am besten klappt es mit einer PDF aus Pages (Ablage → Exportieren → PDF) oder einem geraden, scharfen Foto.');e.txt=pl._txt;throw e}
     const items=pl.items.map(x=>{const e=matchEx(x.name);return{ex:e?e.id:'',name:e?'':String(x.name).slice(0,80),custom:!e,sets:Math.max(1,Math.min(20,parseInt(x.sets)||3)),reps:String(x.reps??'').slice(0,20),rest:String(x.rest??'').slice(0,20),pct:String(x.pct??'').slice(0,60),note:String(x.note??'').slice(0,120),sub:!!x.sub}});
     if(items[0])items[0].sub=false;const c=pl.circuit;
     const circuit={...c,items:c.items.map(x=>{const e=matchEx(x.name);return{ex:e?e.id:'',name:e?'':String(x.name).slice(0,80),custom:!e,note:String(x.note||'').slice(0,80)}})};
@@ -1450,7 +1471,7 @@ async function importPlan(file){if(!file)return;const pdf=file.type==='applicati
     if(stbI){const ci=[...items.map(x=>({ex:x.ex,name:x.name,custom:x.custom,note:String(x.note||'').slice(0,80)})),...circuit.items];const dd=S.importDraft.data;dd.kind='stabi';dd.items=[];dd.circuit={...circuit,on:true,items:ci};
       closeSheet();location.hash='ps-neu';return toast(`${ci.length} Übungen erkannt – bitte Zirkel prüfen und speichern.`)}
     closeSheet();location.hash='p-neu';toast(`${items.length} Übungen erkannt – bitte prüfen und speichern.`)}
-  catch(x){console.error(x);const e=$('#impE');if(e)e.textContent=x.message||String(x);say('Das hat nicht geklappt.')}}
+  catch(x){console.error(x);const e=$('#impE');if(e){e.textContent=x.message||String(x);if(x.txt){const n=document.createElement('p');n.className='note';n.style.cssText='font-size:12px;word-break:break-word';n.textContent='Gelesen wurde: '+x.txt;e.after(n)}}say('Das hat nicht geklappt.')}}
 $('#plImp').onchange=e=>{importPlan(e.target.files[0]);e.target.value=''};
 
 // ---------- Plan als PDF / Drucken ----------
