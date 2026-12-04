@@ -180,6 +180,7 @@ mark.fm{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;b
 .cdesc{font-size:16px;line-height:1.35;color:var(--ink);opacity:.85;text-align:center;max-width:520px;align-self:center;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .cov{list-style:none;padding:0;margin:14px 0;display:flex;flex-direction:column;gap:10px}.cov li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
 .cov img{width:84px;height:60px;object-fit:contain;background:#fff;border-radius:8px}.cov .cnr{width:84px;height:60px;display:grid;place-items:center;font:700 24px "Barlow Condensed",sans-serif;color:var(--mute)}.cov b{font-size:17px}.cov small{display:block;color:var(--mute);font-size:13.5px;line-height:1.3;margin-top:2px}
+.more-btn{display:block;margin:14px auto 0;min-width:240px}
 .tlink{color:inherit;text-decoration:none}.tlink .chev{font-size:28px;color:var(--mute);line-height:1}
 .pdwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start;margin-top:10px}.pdpv{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:center;gap:10px;position:sticky;top:12px}.pdopt{grid-column:1;grid-row:1}
 @media(max-width:760px){.pdwrap{grid-template-columns:minmax(0,1fr)}.pdpv{grid-column:1;position:static}.pdopt{grid-row:2}}
@@ -764,26 +765,37 @@ function route(){if(P.pdDirty&&S.setSub==='pushlook'&&location.hash!=='#e-pushlo
 addEventListener('hashchange',route);
 
 // ---------- Daten ----------
-async function loadAll(){const sb=S.sb;
-  const [ex,mx,pr,st]=await Promise.all([
-    sb.from('exercises').select('*'),
-    sb.from('maxes').select('id,user_id,exercise_id,kg,created_at').order('created_at',{ascending:false}),
-    sb.from('profiles').select('*'),
-    sb.from('settings').select('*').eq('id',1).maybeSingle()]);
-  for(const r of[ex,mx,pr,st])if(r.error)throw r.error;
-  const pl=await sb.from('plans').select('*').order('plan_date',{ascending:false});S.plansOk=!pl.error;S.plans=pl.error?[]:pl.data;
-  const fo=await sb.from('photos').select('*').order('taken_on',{ascending:false}).order('created_at',{ascending:false});S.photosOk=!fo.error;S.photos=fo.error?[]:fo.data;
-  const wq=await sb.from('workout_sets').select('*').eq('user_id',S.uid).order('done_at',{ascending:false}).limit(2000);S.wsOk=!wq.error;if(!wq.error){const mine=R&&R.sid?S.wsets.filter(w=>w.session_id===R.sid):[];S.wsets=wq.data;mine.forEach(m=>{if(!S.wsets.some(w=>w.session_id===m.session_id&&w.item_idx===m.item_idx&&w.set_no===m.set_no))S.wsets.unshift(m)})}
-  S.ex=ex.data.sort((a,b)=>a.name.localeCompare(b.name,'de'));
-  const m={};for(const r of mx.data){((m[r.user_id]=m[r.user_id]||{})[r.exercise_id]=m[r.user_id][r.exercise_id]||[]).push({id:r.id,kg:+r.kg,ts:r.created_at})}
-  for(const u in m)for(const x in m[u])m[u][x].sort((a,b)=>new Date(b.ts)-new Date(a.ts));S.maxes=m;
-  S.people={};for(const p of pr.data)S.people[p.id]=p;if(S.people[S.uid])S.me=S.people[S.uid];
-  if(st.data&&Array.isArray(st.data.plates))S.plates=st.data.plates.map(Number);S.barsOk=!!(st.data&&'bars' in st.data);S.bars=st.data&&st.data.bars||null;if(S.me)try{renderBars()}catch(e){}
-  const first=!S.loaded;S.loaded=true;
+// Alle Zeilen holen – Supabase liefert pro Abfrage höchstens 1000, daher seitenweise
+async function fetchAll(mk,page=1000){let out=[];for(let i=0;i<60;i++){const r=await mk().range(i*page,i*page+page-1);if(r.error)return{error:r.error,data:out};out=out.concat(r.data||[]);if(!r.data||r.data.length<page)break}return{data:out,error:null}}
+const WS_DAYS=120;
+const LOAD={
+  exercises:async()=>{const r=await fetchAll(()=>S.sb.from('exercises').select('*').order('id'));if(r.error)throw r.error;S.ex=r.data.sort((a,b)=>a.name.localeCompare(b.name,'de'))},
+  maxes:async()=>{const r=await fetchAll(()=>S.sb.from('maxes').select('id,user_id,exercise_id,kg,created_at').order('created_at',{ascending:false}).order('id'));if(r.error)throw r.error;
+    const m={};for(const x of r.data){((m[x.user_id]=m[x.user_id]||{})[x.exercise_id]=m[x.user_id][x.exercise_id]||[]).push({id:x.id,kg:+x.kg,ts:x.created_at})}
+    for(const u in m)for(const k in m[u])m[u][k].sort((a,b)=>new Date(b.ts)-new Date(a.ts));S.maxes=m},
+  profiles:async()=>{const r=await fetchAll(()=>S.sb.from('profiles').select('*').order('id'));if(r.error)throw r.error;S.people={};for(const p of r.data)S.people[p.id]=p;if(S.people[S.uid])S.me=S.people[S.uid]},
+  settings:async()=>{const st=await S.sb.from('settings').select('*').eq('id',1).maybeSingle();if(st.error)throw st.error;
+    if(st.data&&Array.isArray(st.data.plates))S.plates=st.data.plates.map(Number);S.barsOk=!!(st.data&&'bars' in st.data);S.bars=st.data&&st.data.bars||null;if(S.me)try{renderBars()}catch(e){}},
+  plans:async()=>{const r=await fetchAll(()=>S.sb.from('plans').select('*').order('plan_date',{ascending:false}).order('id'));S.plansOk=!r.error;S.plans=r.error?[]:r.data},
+  photos:async()=>{const r=await fetchAll(()=>S.sb.from('photos').select('*').order('taken_on',{ascending:false}).order('created_at',{ascending:false}).order('id'));S.photosOk=!r.error;S.photos=r.error?[]:r.data},
+  wsets:async()=>{const since=new Date(Date.now()-WS_DAYS*864e5).toISOString();const r=await fetchAll(()=>S.sb.from('workout_sets').select('*').eq('user_id',S.uid).gte('done_at',since).order('done_at',{ascending:false}).order('id'));
+    S.wsOk=!r.error;S.buchO={};if(r.error)return;const keep=S.wsets.filter(w=>(R&&R.sid&&w.session_id===R.sid)||(w.done_at&&w.done_at<since));S.wsets=wsMerge(r.data,keep);S.wsMore=S.wsMore!==false}};
+function wsMerge(a,b){const seen=new Set(),out=[];for(const w of[...a,...b]){const k=w.id||(w.session_id+'|'+w.item_idx+'|'+w.set_no);if(seen.has(k))continue;seen.add(k);out.push(w)}return out.sort((x,y)=>String(y.done_at||'').localeCompare(String(x.done_at||'')))}
+// Sätze eines Plans/seiner Übungen gezielt nachladen (für „Letztes Mal“ und Steigerung, auch wenn das Training länger her ist)
+async function loadPlanSets(p){if(!S.wsOk||!p)return;try{const ids=[...new Set([...(p.data.items||[]),...((p.data.circuit||{}).items||[])].map(x=>x.ex).filter(Boolean))];
+  const qs=[S.sb.from('workout_sets').select('*').eq('user_id',S.uid).eq('plan_id',p.id).order('done_at',{ascending:false}).limit(400)];
+  if(ids.length)qs.push(S.sb.from('workout_sets').select('*').eq('user_id',S.uid).in('exercise_id',ids).order('done_at',{ascending:false}).limit(600));
+  const rs=await Promise.all(qs);for(const r of rs)if(!r.error)S.wsets=wsMerge(S.wsets,r.data||[])}catch(e){console.warn(e)}}
+async function loadAll(){
+  await Promise.all([LOAD.exercises(),LOAD.maxes(),LOAD.profiles()]);await LOAD.settings();
+  await Promise.all([LOAD.plans(),LOAD.photos(),LOAD.wsets()]);
+  afterLoad()}
+function afterLoad(){const first=!S.loaded;S.loaded=true;
   if(S.view==='edit'&&S.edit){if(first)startEdit(S.editReq);else if(S.edit._exn!==S.ex.length){renderItems();renderCItems()}}
-  render();
-}
+  render()}
 let rt;const reload=()=>{clearTimeout(rt);rt=setTimeout(()=>loadAll().catch(console.error),300)};
+// Änderungen anderer: nur die betroffene Tabelle neu laden
+const rtT={},rtQ=new Set();const reloadT=t=>{rtQ.add(t);clearTimeout(rtT.x);rtT.x=setTimeout(async()=>{const ts=[...rtQ];rtQ.clear();try{await Promise.all(ts.map(k=>LOAD[k]&&LOAD[k]()));afterLoad()}catch(e){console.error(e)}},300)};
 
 // Max-Kraft
 $('#maxForm').addEventListener('submit',async ev=>{ev.preventDefault();const kg=num($('#maxIn').value);
@@ -1044,7 +1056,7 @@ function buildSteps(p,start){const d=p.data||{},items=d.items||[],st=[],order=[]
   for(const i of order){const n=Math.max(1,+items[i].sets||1);for(let k=0;k<n;k++)st.push({t:'set',i,k,n})}
   if(d.circuit&&d.circuit.on&&(d.circuit.items||[]).length)st.push({t:'circ'});
   if((d.cooldown||'').trim())st.push({t:'cool'});st.push({t:'done'});return st}
-async function openRun(p,start){R.p=p;R.circDone=0;R.u=S.pwho||S.uid;R.sid=crypto.randomUUID();R.log={};R.saved=0;R.steps=buildSteps(p,start);R.i=0;R.rest=null;R.ci=null;
+async function openRun(p,start){R.p=p;R.circDone=0;await loadPlanSets(p);R.u=S.pwho||S.uid;R.sid=crypto.randomUUID();R.log={};R.saved=0;R.steps=buildSteps(p,start);R.i=0;R.rest=null;R.ci=null;
   $('#run').hidden=false;document.body.style.overflow='hidden';$('#rPlan').textContent=p.name;
   try{R.wl=await navigator.wakeLock.request('screen')}catch(e){R.wl=null}
   clearInterval(R.tick);R.tick=setInterval(tick,250);renderRun()}
@@ -1565,7 +1577,9 @@ async function renderBuch(){const box=$('#buchList');if(!S.loaded){box.innerHTML
   if(perm('buch')){const ppl=Object.values(S.people).filter(p=>p.status==='active').sort((a,b)=>nameOf(a.id).localeCompare(nameOf(b.id),'de'));sel.hidden=false;
     if(sel.options.length!==ppl.length)sel.innerHTML=ppl.map(p=>`<option value="${esc(p.id)}"${p.id===who?' selected':''}>${esc(p.id===S.uid?'Mein Trainingsbuch':nameOf(p.id))}</option>`).join('')}else sel.hidden=true;
   let list=S.wsets.filter(w=>w.user_id===who);
-  if(who!==S.uid){box.innerHTML='<p class="note">Lade …</p>';const r=await S.sb.from('workout_sets').select('*').eq('user_id',who).order('done_at',{ascending:false}).limit(1500);list=r.data||[]}
+  S.buchO=S.buchO||{};if(who!==S.uid){let c=S.buchO[who];if(!c){box.innerHTML='<p class="note">Lade …</p>';const r=await S.sb.from('workout_sets').select('*').eq('user_id',who).order('done_at',{ascending:false}).limit(1000);c=S.buchO[who]={list:r.data||[],more:(r.data||[]).length===1000}}
+    if(($('#buchWho').value||S.uid)!==who)return;list=c.list}
+  const more=who===S.uid?S.wsMore!==false:S.buchO[who].more;
   const all=sessionsOf(list),f=F.bu,q=$('#bq').value.trim(),terms=fTerms(q),catOfS=x=>{const pp=S.plans.find(p=>p.id===x.ws[0].plan_id);return pp?pp.category:null};
   const pnames=[...new Set(all.map(x=>x.plan).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));if(f.plan&&!pnames.includes(f.plan))f.plan='';
   fPanel('bu',{plans:pnames.map(n=>[n,n])},renderBuch);fUi('bu','#bq');
@@ -1577,6 +1591,11 @@ async function renderBuch(){const box=$('#buchList');if(!S.loaded){box.innerHTML
     return`<details class="sess2"${exHit?' open':''}><summary><b>${fMark(x.plan||'Training',terms)}${catOfS(x)?` <span class="tagc">${esc(CAT[catOfS(x)])}</span>`:''}</b><span class="note">${esc(fd(x.date+'T12:00'))} · ${exs.size} Übungen · ${x.ws.length} Sätze</span></summary>
     ${[...exs].map(([k,ws])=>`<div class="sx"><h4>${fMark(k.split('|')[1],terms)}</h4>${ws.map(w=>{const d=w.planned_kg!=null&&w.kg!=null?Math.round((w.kg-w.planned_kg)*100)/100:null;return`<div class="sr"><span class="note">Satz ${w.set_no}</span><span><b>${w.kg!=null?nf(w.kg)+' kg':'–'}${w.reps!=null?' × '+w.reps:''}</b>${w.planned_kg!=null?` <span class="note">geplant ${nf(w.planned_kg)} kg</span>`:''}</span>${d==null?'':d>0?`<span class="badge up">+${nf(d)}</span>`:d<0?`<span class="badge dn">${nf(d)}</span>`:'<span class="badge eq">=</span>'}</div>`}).join('')}</div>`).join('')}
     ${who===S.uid?`<button type="button" class="del" data-delsess="${esc(x.sid)}" style="margin:8px 0 4px">Training löschen</button>`:''}</details>`}).join('');
+  if(more&&list.length){const b=document.createElement('button');b.type='button';b.className='more-btn';b.textContent='Ältere Trainings laden';box.appendChild(b);
+    b.onclick=async()=>{b.disabled=true;b.textContent='Lade …';const oldest=list.reduce((m,w)=>w.done_at&&w.done_at<m?w.done_at:m,'9999');
+      const r=await S.sb.from('workout_sets').select('*').eq('user_id',who).lt('done_at',oldest).order('done_at',{ascending:false}).limit(1000);if(r.error){b.disabled=false;b.textContent='Ältere Trainings laden';return fail(r.error)}
+      const got=r.data||[];if(who===S.uid){S.wsets=wsMerge(S.wsets,got);if(got.length<1000)S.wsMore=false}else{const c=S.buchO[who];c.list=wsMerge(c.list,got);c.more=got.length===1000}
+      if(!got.length)toast('Keine älteren Trainings.');renderBuch()}}
   box.querySelectorAll('[data-delsess]').forEach(b=>b.onclick=()=>confirmSheet('Training löschen','Alle Sätze dieses Trainings werden aus deinem Trainingsbuch gelöscht.','Ja, löschen',async()=>{const{error}=await S.sb.from('workout_sets').delete().eq('session_id',b.dataset.delsess).eq('user_id',S.uid);if(error)return error.message;S.wsets=S.wsets.filter(w=>w.session_id!==b.dataset.delsess);toast('Training gelöscht.');renderBuch()}))}
 $('#buchWho').onchange=()=>renderBuch();fWire('bu','#bq',renderBuch);
 function lastCell(it){if(!it.ex)return'–';const ls=lastSession(it.ex);if(!ls)return'–';const kgs=ls.map(w=>w.kg!=null?nf(w.kg):'–'),un=[...new Set(kgs)];
@@ -1628,7 +1647,7 @@ async function enter(){const{data:{session}}=await S.sb.auth.getSession();if(!se
   route();
   pushState().catch(()=>{});
   try{await loadAll()}catch(e){console.error(e);$('#status').textContent='Daten konnten nicht geladen werden. Ist das Supabase-Projekt pausiert?'}
-  if(!chan){chan=S.sb.channel('kraftraum');for(const t of['exercises','maxes','settings','profiles','plans','photos'])chan.on('postgres_changes',{event:'*',schema:'public',table:t},reload);chan.subscribe()}
+  if(!chan){chan=S.sb.channel('kraftraum');for(const t of['exercises','maxes','settings','profiles','plans','photos'])chan.on('postgres_changes',{event:'*',schema:'public',table:t},()=>reloadT(t));chan.subscribe()}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.uid&&S.loaded)reload()});
 
