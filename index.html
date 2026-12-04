@@ -80,6 +80,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 tr.on td{background:color-mix(in srgb,var(--acc) 12%,transparent);font-weight:600}
 .pt tbody tr{cursor:pointer}
 details.card{margin-top:16px}summary{cursor:pointer;font-weight:600;min-height:28px}
+.fplx{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.fplx label{margin-top:0}.fplx small{display:block;margin-top:4px}
 #fPl button:not(.on){opacity:.5}#fPl button.on{background:color-mix(in srgb,var(--acc) 22%,var(--card));border-color:var(--acc)}#fPl button.on .pl::after{content:" ✓";font-weight:800}
 .bcfg{border-top:1px solid var(--line);padding:12px 0 4px}.bcfg h4{margin:0}.bcfg .ptg{margin-top:8px}.bcfg .ptg button:not(.on){opacity:.5}.bcfg .ptg button.on{background:color-mix(in srgb,var(--acc) 22%,var(--card));border-color:var(--acc);box-shadow:none}.bcfg .ptg button.on .pl::after{content:" ✓";font-weight:800}.khw{display:flex;align-items:center;gap:8px;margin-top:8px}.khw input{width:90px;text-align:center}
 .ptg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ptg button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
@@ -348,7 +349,7 @@ a.brand{color:inherit;text-decoration:none}
       <ol class="hist" id="hist"></ol></div>
     <div class="card"><h3>Team bei dieser Übung</h3><ol class="tl" id="teamEx"></ol></div>
   </div>
-  <div class="card kraftonly" style="margin-top:16px"><h3>Prozenttabelle</h3><div class="scroll"><table class="pt"><thead><tr><th class="n">%</th><th class="n">Gewicht</th><th>Pro Seite</th></tr></thead><tbody id="ptab"></tbody></table></div></div>
+  <div class="card kraftonly" style="margin-top:16px"><h3>Prozenttabelle</h3><div class="scroll"><table class="pt"><thead><tr><th class="n">%</th><th class="n">Gewicht</th><th id="ptSide">Pro Seite</th></tr></thead><tbody id="ptab"></tbody></table></div></div>
   <details class="card kraftonly"><summary>Scheiben für diese Stange</summary><p class="note">Der Rechner nutzt nur diese Scheiben (je Seite beliebig viele).</p><div class="ptg" id="ptg"></div></details>
 </div></section>
 
@@ -449,7 +450,7 @@ a.brand{color:inherit;text-decoration:none}
   <label for="fName">Übungsname *</label><input id="fName" required maxlength="80">
   <label for="fDesc">Beschreibung (optional)</label><textarea id="fDesc" maxlength="2000"></textarea>
   <div id="fBarBox"><label for="fBar">Stange</label><select id="fBar" data-bars></select>
-    <div id="fPlBox" hidden><label style="margin-top:12px">Scheiben an diesem Gerät</label><p class="note" style="margin:0 0 6px">Tipp an, welche Scheiben es für das Gerät gibt. Leer lassen, wenn es keine Scheiben hat (dann zählt nur das Gesamtgewicht). Gerechnet wird mit Scheiben auf beiden Seiten.</p><div class="ptg" id="fPl"></div></div></div>
+    <div id="fPlBox" hidden><label style="margin-top:12px">Scheiben an diesem Gerät</label><p class="note" style="margin:0 0 6px">Tipp an, welche Scheiben es für das Gerät gibt. Leer lassen, wenn es keine Scheiben hat (dann zählt nur das Gesamtgewicht).</p><div class="ptg" id="fPl"></div><div class="fplx"><div><label for="fPlBase">Grundgewicht (kg)</label><input id="fPlBase" inputmode="decimal" placeholder="0" aria-describedby="fPlBaseH"><small id="fPlBaseH" class="note">z. B. Schlitten der Beinpresse</small></div><div><label for="fPlSides">Scheiben auf</label><select id="fPlSides"><option value="2">beiden Seiten</option><option value="1">einer Seite</option></select></div></div></div></div>
   <label for="fImg">Bild (optional)</label><input id="fImg" type="file" accept="image/*">
   <img id="prev" alt="" hidden><button type="button" id="fRm" hidden style="margin-top:8px">Bild entfernen</button>
   <div class="act"><button type="button" class="del" id="fDel" hidden>Löschen</button><button type="button" id="fCancel">Abbrechen</button><button class="pri" id="fSave">Speichern</button></div>
@@ -483,8 +484,9 @@ function barsCfg(){const b=S.bars||{},def=[...S.plates];const g=(t,dk,dp)=>({kg:
 function barType(e){if(!e)return null;if(e.bar_type&&BARS.some(b=>b[0]===e.bar_type))return e.bar_type;const k=+e.bar_kg;return k===0?'0':[10,15,20].includes(k)?String(k):null}
 // ld = es werden Scheiben aufgelegt (Stange oder Gerät mit eigenen Scheiben)
 const ownPl=e=>e&&e.plates&&Array.isArray(e.plates.list)&&e.plates.list.length?e.plates.list.map(Number):null;
-function exBar(e,t){t=t||barType(e);if(t==='0'){const own=ownPl(e);return{t,kg:0,plates:own||S.plates,ld:!!own,own:!!own}}const c=barsCfg();if(t&&c[t])return{t,kg:c[t].kg,plates:c[t].plates,ld:true};const kg=+(e&&e.bar_kg)||0;return{t:null,kg,plates:S.plates,ld:kg>0}}
-const baseTxt=(XB,kg)=>XB&&XB.own?'Gerät':(XB&&XB.t==='kh'?'Griff ':'Stange ')+nf(kg)+' kg';
+function exBar(e,t){t=t||barType(e);if(t==='0'){const own=ownPl(e),o=own?e.plates:{};return{t,kg:own?+o.base||0:0,plates:own||S.plates,ld:!!own,own:!!own,sides:own&&+o.sides===1?1:2}}const c=barsCfg();if(t&&c[t])return{t,kg:c[t].kg,plates:c[t].plates,ld:true,sides:2};const kg=+(e&&e.bar_kg)||0;return{t:null,kg,plates:S.plates,ld:kg>0,sides:2}}
+const sideLbl=one=>one?'Auflegen':'Pro Seite auflegen';
+const baseTxt=(XB,kg)=>XB&&XB.own?'Gerät'+(kg?' '+nf(kg)+' kg':'')+(XB.sides===1?' · einseitig':''):(XB&&XB.t==='kh'?'Griff ':'Stange ')+nf(kg)+' kg';
 const PC={25:'#d22f27',20:'#1f5fbf',15:'#e8b41c',10:'#2e9a4a',5:'#f2f1ec',2.5:'#d22f27',2:'#1f5fbf',1.25:'#a3a8ad',1:'#2e9a4a',0.5:'#a3a8ad'};
 const PH={25:1,20:1,15:.88,10:.74,5:.52,2.5:.42,2:.4,1.25:.34,1:.32,0.5:.28};
 const PW={25:30,20:26,15:22,10:18,5:12,2.5:9,2:8,1.25:7,1:6,0.5:5};
@@ -518,25 +520,25 @@ function toast(msg,btn,fn){$('#tMsg').textContent=msg;const b=$('#tBtn');b.hidde
 const fail=e=>{console.error(e);toast(e&&e.message&&/Berechtigung|nicht/.test(e.message)?e.message:'Das hat nicht geklappt. Bitte nochmal versuchen.')};
 
 // ---------- Rechner ----------
-function calc(target,bar,plates){
+function calc(target,bar,plates,sides=2){
   const pl=[...(plates||S.plates)].sort((a,b)=>b-a),t=Math.round(target*100),b=Math.round(bar*100);
   if(!pl.length||t<=b)return{total:Math.max(bar,0),side:[]};
-  const mn=Math.round(pl[pl.length-1]*100);let per=Math.round((t-b)/2/mn)*mn;const side=[];
+  const mn=Math.round(pl[pl.length-1]*100);let per=Math.round((t-b)/sides/mn)*mn;const side=[];
   for(const p of pl){const q=Math.round(p*100);while(per>=q){side.push(p);per-=q}}
-  return{total:(b+2*side.reduce((a,p)=>a+Math.round(p*100),0))/100,side};
+  return{total:(b+sides*side.reduce((a,p)=>a+Math.round(p*100),0))/100,side};
 }
 const group=side=>{const m=new Map();side.forEach(p=>m.set(p,(m.get(p)||0)+1));return[...m]};
 const sideTxt=side=>side.length?group(side).map(([p,n])=>(n>1?n+' × ':'')+nf(p)).join(' + '):'nur Stange';
 
-function draw(){barSvg($('#barSvg'),S.side)}
-function barSvg(s,side,labels){const W=s.clientWidth,H0=s.clientHeight;if(!W||!H0)return;
+function draw(){barSvg($('#barSvg'),S.side,false,S.one)}
+function barSvg(s,side,labels,one){const W=s.clientWidth,H0=s.clientHeight;if(!W||!H0)return;
   const top=labels?14:0,H=H0-top,cy=top+H/2,cx=W/2,gap=Math.max(34,W*.17),avail=cx-gap-18;
   const tot=side.reduce((a,p)=>a+PW[p]+2,0)||1,k=Math.min(1.5,avail/tot);
   let g=`<rect x="${cx-gap}" y="${cy-4}" width="${gap*2}" height="8" rx="3" fill="var(--steel)"/>`;
-  for(const d of[-1,1]){const c=cx+d*gap;
+  for(const d of[-1,1]){const c=cx+d*gap,sd=one&&d<0?[]:side;
     g+=`<rect x="${d<0?6:c}" y="${cy-8}" width="${cx-gap-6}" height="16" rx="4" fill="var(--steel)"/>`;
     g+=`<rect x="${c-(d<0?10:0)}" y="${cy-H*.13}" width="10" height="${H*.26}" rx="3" fill="var(--ink)" opacity=".75"/>`;
-    let x=c+d*10;for(const p of side){const w=PW[p]*k,h=PH[p]*H*.94,rx=d>0?x+1:x-1-w;
+    let x=c+d*10;for(const p of sd){const w=PW[p]*k,h=PH[p]*H*.94,rx=d>0?x+1:x-1-w;
       g+=`<rect x="${rx}" y="${cy-h/2}" width="${w}" height="${h}" rx="3" fill="${PC[p]}" stroke="rgba(0,0,0,.35)"/>`;
       if(labels)g+=`<text x="${rx+w/2}" y="${cy-h/2-3}" text-anchor="middle" font-size="10" font-weight="700" font-family="Barlow,sans-serif" fill="var(--mute)">${String(p).replace('.',',')}</text>`;x+=d*(w+2*k)}}
   s.innerHTML=g}
@@ -576,13 +578,13 @@ function renderCalc(){const e=exById(S.cur);if(!e)return;
   $('#ptg').innerHTML=(B.t==='0'&&!B.own?'<p class="note" style="margin:0">Ohne Stange (Gerät).</p>':B.plates.slice().sort((a,b)=>b-a).map(p=>`<span class="pl"><i style="background:${PC[p]||'#a3a8ad'}"></i>${nf(p)} kg</span>`).join(''))+(B.own?'<p class="note" style="width:100%;margin:6px 0 0">Eigene Scheiben dieses Geräts – ändern über „Bearbeiten“.</p>':S.me&&S.me.is_super?'<p class="note" style="width:100%;margin:6px 0 0">Ändern unter <a href="#e-stangen">Einstellungen → Stangen &amp; Scheiben</a>.</p>':'');
   $('#maxVal').textContent=m?nf(m.kg):'–';$('#maxDate').textContent=m?'eingetragen am '+fd(m.ts):'Noch kein Max-Wert eingetragen';
   if(!m){$('#resKg').textContent='–';$('#resNote').textContent='Trag zuerst eine Max-Kraft ein.';S.side=[];draw();$('#perSide').innerHTML='';$('#ptab').innerHTML='';return}
-  const target=m.kg*S.pct/100,r=calc(target,bar,B.plates);if(!B.ld)r.side=[];S.side=r.side;
-  $('#resKg').textContent=nf(r.total);
-  $('#resNote').textContent=target<bar?`Ziel ${nf(target)} kg liegt unter dem Stangengewicht`:Math.abs(r.total-target)>.009?`Rechnerisch ${nf(target)} kg – gerundet auf auflegbare Scheiben`:`${nf(S.pct)} % von ${nf(m.kg)} kg`;
+  const target=m.kg*S.pct/100,r=calc(target,bar,B.plates,B.sides);if(!B.ld)r.side=[];S.side=r.side;S.one=B.sides===1;
+  $('#resKg').textContent=nf(r.total);$('#ptSide').textContent=B.sides===1?'Auflegen':'Pro Seite';
+  $('#resNote').textContent=target<bar?`Ziel ${nf(target)} kg liegt unter dem ${B.own?'Grundgewicht':'Stangengewicht'}`:Math.abs(r.total-target)>.009?`Rechnerisch ${nf(target)} kg – gerundet auf auflegbare Scheiben`:`${nf(S.pct)} % von ${nf(m.kg)} kg`;
   draw();
   const sum=r.side.reduce((a,p)=>a+p,0);
-  $('#perSide').innerHTML=r.side.length?'<span>Pro Seite:</span>'+group(r.side).map(([p,n])=>`<span class="pl"><i style="background:${PC[p]}"></i>${n>1?n+' × ':''}${nf(p)} kg</span>`).join('')+`<span class="note">= ${nf(sum)} kg je Seite</span>`:(B.t==='0'&&!B.own?'<span>Ohne Stange – Gesamtgewicht</span>':B.own?'<span>Keine Scheiben</span>':'<span>Nur die Stange, keine Scheiben</span>');
-  $('#ptab').innerHTML=[30,35,40,45,50,55,60,65,70,75,80,85,90,95,100].map(p=>{const x=calc(m.kg*p/100,bar,B.plates);if(!B.ld)x.side=[];return`<tr data-p="${p}" class="${p===S.pct?'on':''}"><td class="n">${p} %</td><td class="n">${nf(x.total)} kg</td><td>${B.ld?(x.side.length||!B.own?sideTxt(x.side):'keine Scheiben'):'–'}</td></tr>`}).join('');
+  $('#perSide').innerHTML=r.side.length?`<span>${B.sides===1?'Auflegen:':'Pro Seite:'}</span>`+group(r.side).map(([p,n])=>`<span class="pl"><i style="background:${PC[p]}"></i>${n>1?n+' × ':''}${nf(p)} kg</span>`).join('')+`<span class="note">= ${nf(sum)} kg ${B.sides===1?'aufgelegt':'je Seite'}</span>`:(B.t==='0'&&!B.own?'<span>Ohne Stange – Gesamtgewicht</span>':B.own?'<span>Keine Scheiben</span>':'<span>Nur die Stange, keine Scheiben</span>');
+  $('#ptab').innerHTML=[30,35,40,45,50,55,60,65,70,75,80,85,90,95,100].map(p=>{const x=calc(m.kg*p/100,bar,B.plates,B.sides);if(!B.ld)x.side=[];return`<tr data-p="${p}" class="${p===S.pct?'on':''}"><td class="n">${p} %</td><td class="n">${nf(x.total)} kg</td><td>${B.ld?(x.side.length||!B.own?sideTxt(x.side):'keine Scheiben'):'–'}</td></tr>`}).join('');
 }
 
 S.teamSel=new Set();
@@ -679,16 +681,16 @@ function pushTxt(X,O,kind){const s=O.show,e=O.emoji;
   const ps=s.scheiben&&X.ld?plates():'',sum=X.side.reduce((a,b)=>a+b,0);
   const wg=[s.wdh&&X.reps?X.reps:'',s.gesamt&&X.total!=null?nf(X.total)+' kg':''].filter(Boolean).join(' · ');
   const satzK=s.satz?` · Satz ${X.k}/${X.n}`:'',satzL=s.satz?`Satz ${X.k} von ${X.n}`:'';
-  const extra=[s.summe&&X.ld&&X.side.length?'= '+nf(sum)+' kg je Seite':'',s.stange&&X.bar?(X.barT==='kh'?'Griff ':'Stange ')+nf(X.bar)+' kg':''];
+  const extra=[s.summe&&X.ld&&X.side.length?'= '+nf(sum)+(X.one?' kg aufgelegt':' kg je Seite'):'',s.stange&&X.bar?(X.barT==='kh'?'Griff ':'Stange ')+nf(X.bar)+' kg':''];
   if(kind==='pre'){if(O.len==='mini')return{t:(e?'⏱ ':'')+`Noch ${O.pre} s: ${X.ex}`,b:ps||wg};
-    const w2=[satzL,wg].filter(Boolean).join(' · ');return{t:(e?'⏱ ':'')+`Noch ${O.pre} s – gleich ${X.ex}`,b:O.len==='lang'?[w2,ps?'Pro Seite: '+ps:''].filter(Boolean).join('\n'):(ps||w2)}}
+    const w2=[satzL,wg].filter(Boolean).join(' · ');return{t:(e?'⏱ ':'')+`Noch ${O.pre} s – gleich ${X.ex}`,b:O.len==='lang'?[w2,ps?(X.one?'Auflegen: ':'Pro Seite: ')+ps:''].filter(Boolean).join('\n'):(ps||w2)}}
   const t=O.len==='mini'?X.ex+(s.satz?` ${X.k}/${X.n}`:''):(e?'💪 ':'')+'Los: '+X.ex+satzK;let L=[];
-  if(O.len==='lang')L=[wg,ps?'Pro Seite: '+ps:'',...extra];
+  if(O.len==='lang')L=[wg,ps?(X.one?'Auflegen: ':'Pro Seite: ')+ps:'',...extra];
   else if(O.len==='kurz')L=[[wg,ps].filter(Boolean).join(' · '),extra.filter(Boolean).join(' · ')];
   else L=[[wg,ps].filter(Boolean).join(' · ')];
   return{t,b:L.filter(Boolean).join('\n')}}
 function pushData(nx){const it=R.p.data.items[nx.i],e=it.ex&&exById(it.ex),nl=nextLoad(nx),XB=e?exBar(e):null,reps=/^\s*[\d\s,.-]+\s*$/.test(it.reps||'')?it.reps+' Wdh.':(it.reps||'');
-  return{ex:itemName(it),k:nx.k+1,n:nx.n,reps,total:nl?nl.total:null,side:nl?nl.side:[],bar:nl?nl.bar:0,ld:!!(nl&&nl.ld),own:!!(nl&&nl.own),barT:XB?XB.t:null}}
+  return{ex:itemName(it),k:nx.k+1,n:nx.n,reps,total:nl?nl.total:null,side:nl?nl.side:[],bar:nl?nl.bar:0,ld:!!(nl&&nl.ld),own:!!(nl&&nl.own),one:!!(nl&&nl.one),barT:XB?XB.t:null}}
 function pdMiniShow(){const m=$('#pdMini');if(!m)return;const on=S.view==='set'&&S.setSub==='pushlook'&&matchMedia('(max-width:760px)').matches;m.classList.toggle('show',on&&!!P.pdOff);document.body.style.paddingBottom=on?(m.offsetHeight||190)+24+'px':''}
 addEventListener('hashchange',()=>setTimeout(pdMiniShow,0));
 const PD_X={ex:'Bankdrücken',k:2,n:4,reps:'5 Wdh.',total:75,side:[20,10,2.5],bar:10,ld:true,barT:'10'};
@@ -833,13 +835,13 @@ $('#q').addEventListener('input',renderList);
 // Übung anlegen / bearbeiten
 // Eigene Scheiben nur für Geräte („Ohne Stange“), je Übung
 function fPlUi(){const show=S.dlgKind!=='stabi'&&$('#fBar').value==='0'&&S.exPlOk;$('#fPlBox').hidden=!show;if(!show)return;
-  $('#fPl').innerHTML=ALL.map(p=>`<button type="button" data-fp="${p}" class="${S.fPl.includes(p)?'on':''}" aria-pressed="${S.fPl.includes(p)}"><span class="pl" style="border:0;padding:0"><i style="background:${PC[p]}"></i>${nf(p)} kg</span></button>`).join('')}
+  $('#fPlBox .fplx').hidden=!S.fPl.length;$('#fPl').innerHTML=ALL.map(p=>`<button type="button" data-fp="${p}" class="${S.fPl.includes(p)?'on':''}" aria-pressed="${S.fPl.includes(p)}"><span class="pl" style="border:0;padding:0"><i style="background:${PC[p]}"></i>${nf(p)} kg</span></button>`).join('')}
 $('#fBar').addEventListener('change',fPlUi);
 $('#fPl').addEventListener('click',e=>{const b=e.target.closest('[data-fp]');if(!b)return;const p=+b.dataset.fp;S.fPl=S.fPl.includes(p)?S.fPl.filter(x=>x!==p):[...S.fPl,p].sort((a,b)=>b-a);fPlUi()});
 function openDlg(id){const e=id?exById(id):null;S.editId=id||null;S.img=undefined;S.dlgKind=e?(isStabi(e)?'stabi':'kraft'):(S.listKind==='stabi'?'stabi':'kraft');
   $('#fBarBox').hidden=S.dlgKind==='stabi';
   $('#dlgT').textContent=(e?'Übung bearbeiten':S.dlgKind==='stabi'?'Neue Stabi-Übung':'Neue Übung');$('#fName').value=e?e.name:'';$('#fDesc').value=e?e.description||'':'';
-  $('#fBar').value=(e&&barType(e))||'10';$('#fImg').value='';S.fPl=ownPl(e)||[];fPlUi();
+  $('#fBar').value=(e&&barType(e))||'10';$('#fImg').value='';S.fPl=ownPl(e)||[];{const o=e&&e.plates||{};$('#fPlBase').value=o.base?nfIn(o.base):'';$('#fPlSides').value=+o.sides===1?'1':'2'}fPlUi();
   const s=e?imgSrc(e):'';$('#prev').hidden=!s;if(s)$('#prev').src=s;$('#fRm').hidden=!s;
   $('#fDel').hidden=!e||!perm('exercises');$('#fDel').textContent='Löschen';$('#fDel').dataset.c='';$('#ov').hidden=false;$('#fName').focus()}
 const closeDlg=()=>{$('#ov').hidden=true};
@@ -855,7 +857,7 @@ async function shrink(file){const url=URL.createObjectURL(file);const im=new Ima
 const rmImg=p=>p&&!p.startsWith('vorlage-')&&S.sb.storage.from('uebungen').remove([p]).catch(()=>{});
 $('#exForm').addEventListener('submit',async ev=>{ev.preventDefault();
   const name=$('#fName').value.trim(),bt=S.dlgKind==='stabi'?'0':$('#fBar').value,bar=exBar(null,bt).kg;if(!name){$('#fName').focus();return}
-  const old=S.editId?exById(S.editId):null,body={name,description:$('#fDesc').value.trim()||null,bar_kg:bar,kind:S.dlgKind==='stabi'?'stabi':'kraft'};if(S.barsOk)body.bar_type=bt;if(S.exPlOk)body.plates=bt==='0'&&S.dlgKind!=='stabi'&&S.fPl.length?{list:S.fPl}:null;$('#fSave').disabled=true;
+  const old=S.editId?exById(S.editId):null,body={name,description:$('#fDesc').value.trim()||null,bar_kg:bar,kind:S.dlgKind==='stabi'?'stabi':'kraft'};if(S.barsOk)body.bar_type=bt;if(S.exPlOk)body.plates=bt==='0'&&S.dlgKind!=='stabi'&&S.fPl.length?{list:S.fPl,base:Math.max(0,num($('#fPlBase').value)||0),sides:$('#fPlSides').value==='1'?1:2}:null;$('#fSave').disabled=true;
   try{
     if(S.img===null)body.image_path=null;
     else if(S.img){const path=crypto.randomUUID()+'.jpg';const up=await S.sb.storage.from('uebungen').upload(path,S.img,{contentType:'image/jpeg',cacheControl:'31536000'});if(up.error)throw up.error;body.image_path=path}
@@ -908,7 +910,7 @@ function classify(items){const w={};let R=0,W=0,P=0,pn=0,Sx=0,sn=0;
 function numbering(items){let n=0,k=0;return items.map(it=>{if(it.sub&&n){k++;return n+'.'+(k+1)}n++;k=0;return String(n)})}
 const itemName=it=>{const e=it.ex&&exById(it.ex);return e?e.name:(it.name||'Übung')};
 function setLoad(it,k,u){const e=it.ex&&exById(it.ex);if(!e)return null;const ps=pctSets(it.pct,it.sets);if(!ps)return null;const m=ents(u,e.id)[0];if(!m)return{nomax:true,e};
-  const[lo,hi]=ps[Math.min(k,ps.length-1)],XB=exBar(e),bar=XB.kg,cc=x=>calc(x,bar,XB.plates);return{e,lo,hi,max:m.kg,bar,ld:XB.ld,own:XB.own,a:cc(m.kg*lo/100),b:hi!==lo?cc(m.kg*hi/100):null}}
+  const[lo,hi]=ps[Math.min(k,ps.length-1)],XB=exBar(e),bar=XB.kg,cc=x=>calc(x,bar,XB.plates,XB.sides);return{e,lo,hi,max:m.kg,bar,ld:XB.ld,own:XB.own,one:XB.sides===1,a:cc(m.kg*lo/100),b:hi!==lo?cc(m.kg*hi/100):null}}
 const loadTxt=L=>L.a.total===(L.b?L.b.total:L.a.total)?nf(L.a.total):nf(L.a.total)+'–'+nf(L.b.total);
 const pctTxt=t=>{const p=String(t??'').trim();return p?p.replace(/\s*%/g,'').split('/').map(x=>x.trim()).join(' / ')+' %':''};
 
@@ -1084,10 +1086,10 @@ async function openRun(p,start){R.p=p;R.circDone=0;await loadPlanSets(p);R.u=S.p
   try{R.wl=await navigator.wakeLock.request('screen')}catch(e){R.wl=null}
   clearInterval(R.tick);R.tick=setInterval(tick,250);renderRun()}
 function nextLoad(nx){const it=R.p.data.items[nx.i],e=it.ex&&exById(it.ex);if(!e||isStabi(e))return null;const E=R.log[nx.i+'-'+nx.k]||(canLog(it)?logEntry(nx):null),L=setLoad(it,nx.k,R.u);
-  const kg=E&&E.kg!=null?E.kg:(L&&L.a?L.a.total:null);if(kg==null)return null;const XB=exBar(e),bar=XB.kg,C2=XB.ld?calc(kg,bar,XB.plates):null;return{total:C2?C2.total:kg,side:C2?C2.side:[],bar,ld:XB.ld,own:XB.own}}
+  const kg=E&&E.kg!=null?E.kg:(L&&L.a?L.a.total:null);if(kg==null)return null;const XB=exBar(e),bar=XB.kg,C2=XB.ld?calc(kg,bar,XB.plates,XB.sides):null;return{total:C2?C2.total:kg,side:C2?C2.side:[],bar,ld:XB.ld,own:XB.own,one:XB.sides===1}}
 function nextTxt(after){const nx=R.steps[after];if(!nx)return'';if(nx.t==='wu'){const it=R.p.data.items[nx.i];return`Weiter mit: ${itemName(it)} – WarmUp-Satz ${it.wur||10} Wdh., nur Stange`}if(nx.t!=='set')return nx.t==='circ'?'Weiter mit: '+circLbl(R.p):nx.t==='cool'?'Weiter mit: CoolDown':'Training geschafft!';
   const it=R.p.data.items[nx.i],L=setLoad(it,nx.k,R.u),reps=/^\s*[\d\s,.-]+\s*$/.test(it.reps)?it.reps+' Wdh.':it.reps;
-  let t=`Nächster Satz: ${itemName(it)} – Satz ${nx.k+1} von ${nx.n} · ${reps}`;if(L&&L.a){t+=` · ${loadTxt(L)} kg`;if(L.ld)t+=L.a.side.length?` · pro Seite: ${sideTxt(L.a.side)} kg`:(L.own?'':' · nur Stange')}return t}
+  let t=`Nächster Satz: ${itemName(it)} – Satz ${nx.k+1} von ${nx.n} · ${reps}`;if(L&&L.a){t+=` · ${loadTxt(L)} kg`;if(L.ld)t+=L.a.side.length?` · ${L.one?'auflegen':'pro Seite'}: ${sideTxt(L.a.side)} kg`:(L.own?'':' · nur Stange')}return t}
 function tpSchedule(){if(!R.rest||!P.on||!P.prefs.timer||!S.sb)return;const sec=Math.round((R.rest.end-Date.now())/1000);if(sec<3)return;R.rest.tp=true;R.rest.cx=false;
   const nx=R.steps[R.rest.after],O=pd();let main={t:'Pause vorbei',b:nextTxt(R.rest.after)},pre=null;
   if(nx&&nx.t==='set'){const X=pushData(nx);main=pushTxt(X,O,'main');if(O.pre&&sec-O.pre>=3)pre=pushTxt(X,O,'pre')}
@@ -1141,11 +1143,11 @@ function setView(st){const p=R.p,it=p.data.items[st.i],nr=numbering(p.data.items
   const kg=E&&E.kg!=null?E.kg:(L&&L.a?L.a.total:null);
   const pc=pk?`${nf(pk[0])}${pk[1]!==pk[0]?'–'+nf(pk[1]):''} %${L&&L.max?' von '+nf(L.max)+' kg':''}`:'';
   if(L&&L.nomax)w+=`<div class="card"><b>Kein Max-Wert für ${esc(e.name)}${R.u===S.uid?'':' bei '+esc(nameOf(R.u))}.</b>${R.u===S.uid&&perm('max')?`<form class="add" id="rMax" style="margin-top:8px"><input id="rMaxIn" inputmode="decimal" placeholder="Max in kg" aria-label="Max-Kraft in kg"><button class="pri">Speichern</button></form>`:''}</div>`;
-  if(kg!=null&&e&&!isStabi(e)){const C2=XB.ld?calc(kg,bar,XB.plates):null,sd=C2?C2.side:[],sum=sd.reduce((a,x)=>a+x,0),tot=C2?C2.total:kg;
+  if(kg!=null&&e&&!isStabi(e)){const C2=XB.ld?calc(kg,bar,XB.plates,XB.sides):null,sd=C2?C2.side:[],sum=sd.reduce((a,x)=>a+x,0),tot=C2?C2.total:kg;
     const diff=E&&E.planned!=null?Math.round((E.kg-E.planned)*100)/100:null;
     const badge=diff==null?'':diff>0?`<span class="badge up">+${nf(diff)} kg über Plan</span>`:diff<0?`<span class="badge dn">${nf(diff)} kg unter Plan</span>`:'';
     if(!XB.ld)w+=`<div class="rw"><span class="num">${nf(tot)}</span><span class="u">kg</span><span class="rk">${pc}</span></div><div class="note">Gesamtgewicht (ohne Stange) ${badge}</div>`;
-    else w+=`<div class="psbig"><div class="rk">Pro Seite auflegen</div>${sd.length?`<div class="pbig">${group(sd).map(([q,n])=>`<span class="pl"><i style="background:${PC[q]}"></i>${n>1?n+' × ':''}${nf(q)}</span>`).join('')}</div><div class="psum">= ${nf(sum)} kg je Seite${L&&L.b&&!E?` <span class="note">(bis ${loadTxt(L)} kg gesamt)</span>`:''}</div>`:`<div class="pbig"><span class="pl">${XB.own?'Keine Scheiben':'Nur die Stange'}</span></div>`}</div>
+    else w+=`<div class="psbig"><div class="rk">${sideLbl(XB.sides===1)}</div>${sd.length?`<div class="pbig">${group(sd).map(([q,n])=>`<span class="pl"><i style="background:${PC[q]}"></i>${n>1?n+' × ':''}${nf(q)}</span>`).join('')}</div><div class="psum">= ${nf(sum)} kg ${XB.sides===1?'aufgelegt':'je Seite'}${L&&L.b&&!E?` <span class="note">(bis ${loadTxt(L)} kg gesamt)</span>`:''}</div>`:`<div class="pbig"><span class="pl">${XB.own?'Keine Scheiben':'Nur die Stange'}</span></div>`}</div>
     <div class="rtot">Gesamt <b>${nf(tot)} kg</b>${pc?' · '+pc:''} · ${baseTxt(XB,bar)} ${badge}</div>${sd.length?'<div class="fig" style="min-height:96px;margin:0"><svg id="runSvg" aria-hidden="true"></svg></div>':''}`}
   else if(pk&&!(L&&L.nomax))w+=`<div class="rr">${pc}</div>`;
   const lastIn=last?`Letztes Mal (${fd(last.date+'T12:00').slice(0,6)}): <b>${last.kg!=null?nf(last.kg)+' kg':'–'}${last.reps!=null?' × '+last.reps:''}</b>`:'';
@@ -1164,10 +1166,10 @@ function renderRun(){const st=R.steps[R.i],m=$('#rMain'),tot=R.steps.length-1,li
   $('#rNext').textContent=nextLabel();$('#rPrev').disabled=R.i===0&&!R.rest;
   if(R.rest){const nx=R.steps[R.rest.after];let nt='';let nl=null;if(nx&&nx.t==='wu'){const it=R.p.data.items[nx.i],XB=it.ex&&exById(it.ex)?exBar(exById(it.ex)):null;nt=`${esc(itemName(it))} – WarmUp-Satz ${esc(it.wur||10)} Wdh.${XB&&XB.kg?' – nur '+(XB.t==='kh'?'Griff':'Stange')+' '+nf(XB.kg)+' kg':''}`}else if(nx&&nx.t==='set'){const it=R.p.data.items[nx.i];nl=nextLoad(nx);nt=`${esc(itemName(it))} – Satz ${nx.k+1} von ${nx.n}${nl?' – '+nf(nl.total)+' kg':''}${nl&&nl.ld&&nl.side.length?'<br><span style="font-size:26px;color:var(--acc)">pro Seite: '+esc(sideTxt(nl.side))+' kg</span>':''}`}else if(nx)nt=nx.t==='circ'?circLbl(R.p):nx.t==='cool'?'CoolDown':'Fertig';
     m.innerHTML=`<div class="timer"><div class="rk">Pause</div><div class="ring" id="tRing"><div><span class="num" id="tNum">${mmss((R.rest.end-Date.now())/1000)}</span></div></div><div class="tb"><button id="tMinus">− 15 s</button><button id="tPlus">+ 15 s</button></div><div><div class="rk">Als Nächstes</div><b style="font-size:20px">${nt}</b>${nl&&nl.ld&&nl.side.length?'<div class="fig" style="min-height:92px;margin:6px 0 0;width:min(100%,420px)"><svg id="restSvg" aria-hidden="true"></svg></div>':''}</div>${R.rest.dino?`<img src="dinos/${R.rest.dino}.webp" class="dino dino-run" alt="">`:''}</div>`;
-    if(R.ro)R.ro.disconnect();if($('#restSvg')){const sv=$('#restSvg'),sd=nl.side;R.ro=new ResizeObserver(()=>barSvg(sv,sd,true));R.ro.observe(sv)}$('#tPlus').onclick=()=>{R.rest.end+=15000;R.rest.total+=15;tpSchedule()};$('#tMinus').onclick=()=>{R.rest.end-=15000;if(R.rest.end-Date.now()>3000)tpSchedule();else tpCancel()};return}
+    if(R.ro)R.ro.disconnect();if($('#restSvg')){const sv=$('#restSvg'),sd=nl.side;R.ro=new ResizeObserver(()=>barSvg(sv,sd,true,nl.one));R.ro.observe(sv)}$('#tPlus').onclick=()=>{R.rest.end+=15000;R.rest.total+=15;tpSchedule()};$('#tMinus').onclick=()=>{R.rest.end-=15000;if(R.rest.end-Date.now()>3000)tpSchedule();else tpCancel()};return}
   if(st.t==='warm')m.innerHTML=`<div class="rk">Zuerst</div><div class="rn">WarmUp</div><ul class="hist">${lines(R.p.data.warmup).map(x=>`<li style="font-size:18px">${esc(x)}</li>`).join('')}</ul>`;
   else if(st.t==='wu'){m.innerHTML=wuView(st);if(R.ro)R.ro.disconnect();const sv=$('#runSvg');if(sv){R.ro=new ResizeObserver(()=>barSvg(sv,[]));R.ro.observe(sv)}}
-  else if(st.t==='set'){m.innerHTML=setView(st);if(R.ro)R.ro.disconnect();const sv=$('#runSvg');if(sv){const it=R.p.data.items[st.i],e=it.ex&&exById(it.ex),E=R.log[logKey(st)],L=setLoad(it,st.k,R.u),kg=E&&E.kg!=null?E.kg:(L&&L.a?L.a.total:0),sd=(()=>{const XB=exBar(e);return XB.kg?calc(kg,XB.kg,XB.plates).side:[]})();R.ro=new ResizeObserver(()=>barSvg(sv,sd));R.ro.observe(sv)}
+  else if(st.t==='set'){m.innerHTML=setView(st);if(R.ro)R.ro.disconnect();const sv=$('#runSvg');if(sv){const it=R.p.data.items[st.i],e=it.ex&&exById(it.ex),E=R.log[logKey(st)],L=setLoad(it,st.k,R.u),kg=E&&E.kg!=null?E.kg:(L&&L.a?L.a.total:0),XB=exBar(e),sd=XB.ld?calc(kg,XB.kg,XB.plates,XB.sides).side:[];R.ro=new ResizeObserver(()=>barSvg(sv,sd,false,XB.sides===1));R.ro.observe(sv)}
     const E=R.log[logKey(st)];if(E){m.querySelectorAll('[data-kg]').forEach(b=>b.onclick=()=>{E.kg=Math.max(0,Math.round(((E.kg??0)+ +b.dataset.kg)/1.25)*1.25);renderRun()});
       const lb=$("#rLastKg");if(lb)lb.onclick=()=>{const l=lastFor(R.p.data.items[st.i].ex,st.k+1);if(l&&l.kg!=null){E.kg=+l.kg;renderRun()}};
       const ki=$('#rKg');if(ki)ki.onchange=()=>{const v=num(ki.value);E.kg=v>=0&&v<1000?Math.round(v*100)/100:null;renderRun()};
