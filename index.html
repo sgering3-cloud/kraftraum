@@ -23,7 +23,7 @@ h2{font-size:clamp(32px,6vw,48px);text-wrap:balance}h3{font-size:22px;margin-bot
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto}.brand h1{font-size:28px}
 .tabs{display:flex;gap:4px;flex-wrap:wrap}.tabs a{color:#f1efea;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:600;opacity:.7}
 .tabs a.on{opacity:1;background:#2a2e32}
-.acct{display:flex;align-items:center;gap:8px;font-size:14px;opacity:.85}.acct button{min-height:36px;padding:0 12px;font-size:14px;background:#2a2e32;color:#f1efea;border-color:#3a3f44}
+
 button,.btn{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button:disabled{opacity:.5;cursor:default}
 .pri{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -113,7 +113,7 @@ details.card{margin-top:16px}summary{cursor:pointer;font-weight:600;min-height:2
 .it .ih{display:flex;gap:8px;align-items:center}.it .ih b{font:700 22px "Barlow Condensed",sans-serif;min-width:34px}.it .ih select,.it .ih input{flex:1}
 .it .ig{display:grid;grid-template-columns:70px 1fr 1fr 1.4fr;gap:0 8px}.it label{margin:8px 0 4px;font-size:13px}
 .it .if{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}.it .if .chk{margin:0 auto 0 0;font-size:14px}.it .if button{min-height:36px;padding:0 10px;font-size:14px}
-.ci{display:flex;gap:8px;margin-bottom:8px}.ci input:first-child{flex:2}.ci input{flex:1.3}.ci button{min-height:44px;padding:0 12px}
+.ci button{min-height:44px;padding:0 12px}
 .pl-l{display:grid;gap:10px}.pc{display:grid;grid-template-columns:8px 1fr auto;gap:0 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 0;text-decoration:none;color:inherit;overflow:hidden}
 .pc i{align-self:stretch;margin:-12px 0}.pc b{font-size:18px}.pc small{display:block;color:var(--mute);font-size:14px}.pc .d{font:700 20px "Barlow Condensed",sans-serif;text-align:right;white-space:nowrap}
 .ftool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}.ftool select{flex:1 1 200px;max-width:360px;margin:0}
@@ -267,6 +267,7 @@ a.brand{color:inherit;text-decoration:none}
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 </head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-s" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></symbol><symbol id="i-f" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol></svg>
 
 <div class="inst" id="inst" hidden role="region" aria-label="App installieren"><img src="icon-192.png" alt=""><span>Als App installieren<small>Kraftraum auf den Home-Bildschirm legen</small></span><button class="go" id="instGo">Installieren</button><button class="x" id="instX" aria-label="Hinweis schließen">✕</button></div>
 <!-- Anmeldung -->
@@ -328,7 +329,7 @@ a.brand{color:inherit;text-decoration:none}
       <div class="pctRow"><label for="pct">Prozent</label><output id="pctOut">50 %</output></div>
       <input id="pct" type="range" min="30" max="110" step="2.5" value="50">
       <div class="chips" id="chips"></div>
-      <label for="barIn">Stange</label><select id="barIn"><option value="kh">Kleinhantel</option><option value="10">10-kg-Stange</option><option value="15">15-kg-Stange</option><option value="20">20-kg-Stange</option><option value="0">Ohne Stange (Gerät)</option></select>
+      <label for="barIn">Stange</label><select id="barIn" data-bars></select>
     </div>
     <div class="cout">
       <div class="res"><span class="num" id="resKg">–</span><span>kg</span></div>
@@ -349,7 +350,7 @@ a.brand{color:inherit;text-decoration:none}
 
 <section id="vPlans" class="band" hidden><div class="wrap">
   <div class="row" style="justify-content:space-between;flex-wrap:wrap"><h2 id="plTitle">Trainingspläne</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn" id="plImpL" style="display:inline-grid;place-items:center;cursor:pointer" title="Foto oder PDF eines bestehenden Plans einlesen">⇪ Plan hochladen<input type="file" id="plImp" accept="image/*,application/pdf,.pdf" hidden></label><a class="btn pri" id="plNew" href="#p-neu" style="display:inline-grid;place-items:center;text-decoration:none">+ Neuer Plan</a></div></div><div class="subtabs" hidden><a href="#stabi" data-st="ex">Übungen</a><a href="#stabi-plaene" data-st="pl">Pläne</a></div>
-  <div class="ftool"><div class="fbar"><button type="button" class="fbt" id="plSBtn" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Suche</span></button><button type="button" class="fbt" id="plFBtn" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filter</span><span class="fcnt" id="plFCnt" hidden></span></button></div></div>
+  <div class="ftool"><div class="fbar"><button type="button" class="fbt" id="plSBtn" aria-expanded="false"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><use href="#i-s"/></svg><span>Suche</span></button><button type="button" class="fbt" id="plFBtn" aria-expanded="false"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><use href="#i-f"/></svg><span>Filter</span><span class="fcnt" id="plFCnt" hidden></span></button></div></div>
   <div class="fsearch" id="plSWrap" hidden><input id="pq" type="search" placeholder="Suchen: Name, Art, Übung, Person, Datum …" aria-label="Pläne durchsuchen"></div>
   <div class="fpanel" id="plFPanel" hidden></div>
   <div id="planList"></div>
@@ -409,7 +410,7 @@ a.brand{color:inherit;text-decoration:none}
 </div></section>
 <section id="vBuch" class="band" hidden><div class="wrap">
   <h2 style="margin-bottom:6px">Trainingsbuch</h2><p class="note" style="margin-top:0">Alle gespeicherten Sätze aus dem Trainingsmodus – geplant und tatsächlich gemacht. Sichtbar für dich und die Trainer.</p>
-  <div class="ftool"><select id="buchWho" hidden aria-label="Trainingsbuch von"></select><div class="fbar"><button type="button" class="fbt" id="buSBtn" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Suche</span></button><button type="button" class="fbt" id="buFBtn" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filter</span><span class="fcnt" id="buFCnt" hidden></span></button></div></div>
+  <div class="ftool"><select id="buchWho" hidden aria-label="Trainingsbuch von"></select><div class="fbar"><button type="button" class="fbt" id="buSBtn" aria-expanded="false"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><use href="#i-s"/></svg><span>Suche</span></button><button type="button" class="fbt" id="buFBtn" aria-expanded="false"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><use href="#i-f"/></svg><span>Filter</span><span class="fcnt" id="buFCnt" hidden></span></button></div></div>
   <div class="fsearch" id="buSWrap" hidden><input id="bq" type="search" placeholder="Suchen: Übung, Plan, Art, Datum …" aria-label="Trainingsbuch durchsuchen"></div>
   <div class="fpanel" id="buFPanel" hidden></div>
   <div id="buchList"></div>
@@ -425,7 +426,7 @@ a.brand{color:inherit;text-decoration:none}
 </div></section>
 <section id="vTeam" class="band" hidden><div class="wrap">
   <div id="teamFotos"></div><h2 style="margin-bottom:14px">Team-Übersicht</h2><p class="note">Aktuelle Max-Kraft jeder Person pro Übung. Tipp: Namen antippen, um die Zeile zu markieren.</p>
-  <div class="ftool"><div class="fbar"><button type="button" class="fbt" id="tmSBtn" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Suche</span></button><button type="button" class="fbt" id="tmFBtn" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filter</span><span class="fcnt" id="tmFCnt" hidden></span></button></div></div>
+  <div class="ftool"><div class="fbar"><button type="button" class="fbt" id="tmSBtn" aria-expanded="false"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><use href="#i-s"/></svg><span>Suche</span></button><button type="button" class="fbt" id="tmFBtn" aria-expanded="false"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><use href="#i-f"/></svg><span>Filter</span><span class="fcnt" id="tmFCnt" hidden></span></button></div></div>
   <div class="fsearch" id="tmSWrap" hidden><input id="tq" type="search" placeholder="Suchen: Person oder Übung …" aria-label="Team-Übersicht durchsuchen"></div>
   <div class="fpanel" id="tmFPanel" hidden></div>
   <div class="scroll card" id="teamTab"></div>
@@ -443,7 +444,7 @@ a.brand{color:inherit;text-decoration:none}
   <h3 id="dlgT">Neue Übung</h3>
   <label for="fName">Übungsname *</label><input id="fName" required maxlength="80">
   <label for="fDesc">Beschreibung (optional)</label><textarea id="fDesc" maxlength="2000"></textarea>
-  <div id="fBarBox"><label for="fBar">Stange</label><select id="fBar"><option value="kh">Kleinhantel</option><option value="10">10-kg-Stange</option><option value="15">15-kg-Stange</option><option value="20">20-kg-Stange</option><option value="0">Ohne Stange (Gerät)</option></select></div>
+  <div id="fBarBox"><label for="fBar">Stange</label><select id="fBar" data-bars></select></div>
   <label for="fImg">Bild (optional)</label><input id="fImg" type="file" accept="image/*">
   <img id="prev" alt="" hidden><button type="button" id="fRm" hidden style="margin-top:8px">Bild entfernen</button>
   <div class="act"><button type="button" class="del" id="fDel" hidden>Löschen</button><button type="button" id="fCancel">Abbrechen</button><button class="pri" id="fSave">Speichern</button></div>
@@ -470,6 +471,7 @@ const fd=ts=>new Date(ts).toLocaleDateString('de-DE',{day:'2-digit',month:'2-dig
 const num=v=>{const n=parseFloat(String(v).trim().replace(',','.'));return isFinite(n)?n:NaN};
 const ALL=[25,20,15,10,5,2.5,2,1.25,1,0.5];
 const BARS=[['kh','Kleinhantel'],['10','10-kg-Stange'],['15','15-kg-Stange'],['20','20-kg-Stange'],['0','Ohne Stange (Gerät)']];
+document.querySelectorAll('select[data-bars]').forEach(x=>x.innerHTML=BARS.map(([v,l])=>`<option value="${v}">${l}</option>`).join(''));
 const barName=t=>(BARS.find(b=>b[0]===t)||[,''])[1];
 function barsCfg(){const b=S.bars||{},def=[...S.plates];const g=(t,dk,dp)=>({kg:t==='kh'?(b.kh&&b.kh.kg!=null?+b.kh.kg:dk):dk,plates:b[t]&&Array.isArray(b[t].plates)&&b[t].plates.length?b[t].plates.map(Number):dp});
   return{kh:g('kh',2,[5,2.5,1.25].filter(x=>true)),'10':g('10',10,def),'15':g('15',15,def),'20':g('20',20,def)}}
@@ -591,7 +593,7 @@ function renderTeam(){renderTeamFotos();const f=F.tm,terms=fTerms($('#tq').value
 function renderUsers(){
   const tbl=(rows,cols,fn,empty)=>rows.length?`<table class="stack"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map(fn).join('')}</tbody></table>`:`<p class="note" style="margin:0">${empty}</p>`;
   const ps=Object.values(S.people),pend=ps.filter(p=>p.status==='pending').sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
-  const act=ps.filter(p=>p.status==='active').sort((a,b)=>nameOf(a.id).localeCompare(nameOf(b.id),'de'));
+  const act=byName(ps.filter(p=>p.status==='active'));
   $('#uPendN').textContent='('+pend.length+')';$('#uActN').textContent='('+act.length+')';
   $('#uPend').innerHTML=tbl(pend,['Name','Benutzername','Telefon','E-Mail','Am'],p=>`<tr><td><b>${esc(nameOf(p.id))}</b></td><td>${esc(p.username)}</td><td class="t">${esc(p.phone||'–')}</td><td>${esc(p.email)}</td><td class="t">${fd(p.created_at)}</td><td class="a"><button class="pri" data-appr="${esc(p.id)}">Freigeben …</button> <button class="del" data-rm="${esc(p.id)}" data-rj="1">Ablehnen</button></td></tr>`,'Keine offenen Registrierungen.');
   $('#uAct').innerHTML=tbl(act,['Name','Rolle','Benutzername','Telefon','E-Mail','Rechte'],p=>`<tr><td><b>${esc(nameOf(p.id))}</b></td><td><span class="rl${p.is_super?' su':''}">${esc(roleOf(p))}</span></td><td>${esc(p.username)}</td><td class="t">${esc(p.phone||'–')}</td><td>${esc(p.email)}</td><td>${esc(rightsTxt(p))}</td><td class="a">${p.is_super?'':`<button data-perm="${esc(p.id)}">Rechte</button> <button data-reset="${esc(p.id)}">Passwort-Link</button> ${p.id===S.uid?'':`<button class="del" data-rm="${esc(p.id)}">Entfernen</button>`}`}</td></tr>`,'Noch niemand freigeschaltet.');
@@ -621,7 +623,7 @@ $('#vUsers').addEventListener('click',e=>{const b=e.target.closest('button');if(
 function renderBars(){const box=$('#barsBox');if(!box||!S.me)return;$('#tileStangen').hidden=!S.me.is_super;
   if(!S.me.is_super){box.innerHTML='<p class="note">Nur Super-Admins können Stangen und Scheiben festlegen.</p>';return}
   if(!S.barsOk){box.innerHTML='<p class="note">Zuerst den SQL-Nachtrag <b>stangen.sql</b> im Supabase-SQL-Editor ausführen.</p>';return}
-  const c=barsCfg();box.innerHTML='<p class="note" style="margin-top:0">Tipp die Scheiben an, die es für die jeweilige Stange gibt. Gilt für alle und für den Rechner im Training.</p>'+[['kh','Kleinhantel'],['10','10-kg-Stange'],['15','15-kg-Stange'],['20','20-kg-Stange']].map(([t,n])=>`<div class="bcfg"><h4>${n}</h4>${t==='kh'?`<label class="khw">Gewicht Griff <input id="khKg" inputmode="decimal" value="${esc(nfIn(c.kh.kg))}" aria-label="Gewicht Kleinhantel-Griff in kg"> kg</label>`:''}<div class="ptg">${ALL.map(p=>`<button type="button" data-bt="${t}" data-pl="${p}" class="${c[t].plates.includes(p)?'on':''}" aria-pressed="${c[t].plates.includes(p)}"><span class="pl" style="border:0;padding:0"><i style="background:${PC[p]}"></i>${nf(p)} kg</span></button>`).join('')}</div></div>`).join('');
+  const c=barsCfg();box.innerHTML='<p class="note" style="margin-top:0">Tipp die Scheiben an, die es für die jeweilige Stange gibt. Gilt für alle und für den Rechner im Training.</p>'+BARS.filter(b=>b[0]!=='0').map(([t,n])=>`<div class="bcfg"><h4>${n}</h4>${t==='kh'?`<label class="khw">Gewicht Griff <input id="khKg" inputmode="decimal" value="${esc(nfIn(c.kh.kg))}" aria-label="Gewicht Kleinhantel-Griff in kg"> kg</label>`:''}<div class="ptg">${ALL.map(p=>`<button type="button" data-bt="${t}" data-pl="${p}" class="${c[t].plates.includes(p)?'on':''}" aria-pressed="${c[t].plates.includes(p)}"><span class="pl" style="border:0;padding:0"><i style="background:${PC[p]}"></i>${nf(p)} kg</span></button>`).join('')}</div></div>`).join('');
   const save=async nb=>{const{error}=await S.sb.from('settings').update({bars:nb}).eq('id',1);if(error)return fail(error);S.bars=nb;toast('Gespeichert.');renderBars();if(S.view==='ex')renderCalc()};
   const cur=()=>{const c2=barsCfg();return{kh:{kg:c2.kh.kg,plates:c2.kh.plates},'10':{plates:c2['10'].plates},'15':{plates:c2['15'].plates},'20':{plates:c2['20'].plates}}};
   box.querySelectorAll('[data-bt]').forEach(b=>b.onclick=()=>{const nb=cur(),t=b.dataset.bt,p=+b.dataset.pl,l=nb[t].plates;nb[t].plates=l.includes(p)?l.filter(x=>x!==p):[...l,p].sort((a,b)=>b-a);if(!nb[t].plates.length)return toast('Mindestens eine Scheibe muss ausgewählt sein.');save(nb)});
@@ -661,7 +663,8 @@ const DOT={25:'🔴',20:'🔵',15:'🟡',10:'🟢',5:'⚪',2.5:'🔴',2:'🔵',1
 const jc=o=>JSON.parse(JSON.stringify(o));
 function pd(){const d=P.prefs&&P.prefs.design;if(!d||typeof d!=='object')return jc(PD_DEF);return{...jc(PD_DEF),...d,show:{...PD_DEF.show,...(d.show||{})}}}
 const prefRow=()=>{const r={user_id:S.uid,plans:!!P.prefs.plans,timer:!!P.prefs.timer};if(P.designOk)r.design=P.prefs.design||null;return r};
-function pdSummary(){const O=pd(),n=Object.keys(PD_PRE).find(k=>JSON.stringify(PD_PRE[k])===JSON.stringify(O));return(n?PD_NAME[n]:'Eigene Einstellung')+' · Vorab-Meldung '+(O.pre?O.pre+' s vorher':'aus')}
+const pdPreset=O=>Object.keys(PD_PRE).find(k=>JSON.stringify(PD_PRE[k])===JSON.stringify(O));
+function pdSummary(){const O=pd(),n=pdPreset(O);return(n?PD_NAME[n]:'Eigene Einstellung')+' · Vorab-Meldung '+(O.pre?O.pre+' s vorher':'aus')}
 function pushTxt(X,O,kind){const s=O.show,e=O.emoji;
   const pl=p=>(O.dots?(DOT[p]||'⚪')+' ':'')+nf(p)+(O.kg==='klein'?'ᵏᵍ':O.kg==='normal'?' kg':'');
   const plates=()=>X.bar?(X.side.length?group(X.side).map(([p,n])=>(n>1?n+'× ':'')+pl(p)).join(O.dots?'  ':' + '):'nur '+(X.barT==='kh'?'Griff':'Stange')):'';
@@ -681,7 +684,7 @@ function pushData(nx){const it=R.p.data.items[nx.i],e=it.ex&&exById(it.ex),nl=ne
 function pdMiniShow(){const m=$('#pdMini');if(!m)return;const on=S.view==='set'&&S.setSub==='pushlook'&&matchMedia('(max-width:760px)').matches;m.classList.toggle('show',on&&!!P.pdOff);document.body.style.paddingBottom=on?(m.offsetHeight||190)+24+'px':''}
 addEventListener('hashchange',()=>setTimeout(pdMiniShow,0));
 const PD_X={ex:'Bankdrücken',k:2,n:4,reps:'5 Wdh.',total:75,side:[20,10,2.5],bar:10,barT:'10'};
-let pdTab='main',pdT=null;
+let pdTab='main';
 function pdAsk(to){history.replaceState(null,'','#e-pushlook');openSheet(`<h3>Änderungen speichern?</h3><p>Du hast das Aussehen der Nachricht geändert, aber noch nicht gespeichert.</p><p class="err"></p><div class="act"><button type="button" id="pdDiscard">Verwerfen</button><button type="button" class="pri" id="pdSaveGo">Speichern</button></div>`);
   const go=()=>{closeSheet();location.hash=to||'#einstellungen'};
   $('#pdDiscard').onclick=()=>{P.pdDraft=null;P.pdDirty=false;go()};
@@ -691,7 +694,7 @@ async function pdSave(){const d=P.pdDraft;if(!d)return true;const old=P.prefs.de
 addEventListener('beforeunload',e=>{if(P.pdDirty){e.preventDefault();e.returnValue=''}});
 function renderPd(){const box=$('#pdBox');if(!box||!S.me)return;if(P.designOk===undefined){if(!P.pdL){P.pdL=true;pushPrefs().then(renderPd,()=>{})}box.innerHTML='<p class="note" style="margin-top:0">Lade …</p>';return}const O=P.pdDraft?jc(P.pdDraft):pd();
   if(P.prefsOk===false||P.designOk===false){box.innerHTML='<p class="note" style="margin-top:0">Dafür fehlt noch der SQL-Nachtrag <b>push-design.sql</b> in Supabase.</p>';return}
-  const cur=Object.keys(PD_PRE).find(k=>JSON.stringify(PD_PRE[k])===JSON.stringify(O));
+  const cur=pdPreset(O);
   const seg=(g,opts,v)=>`<div class="chips pdseg">${opts.map(([x,l,h])=>`<button type="button" data-g="${g}" data-v="${x}" class="${String(v)===String(x)?'on':''}" aria-pressed="${String(v)===String(x)}">${l}${h?`<small>${h}</small>`:''}</button>`).join('')}</div>`;
   const tg=(k,l,h,on)=>`<div class="tgl"><span><b>${l}</b>${h?`<small>${h}</small>`:''}</span><label class="sw"><input type="checkbox" data-k="${k}"${on?' checked':''} aria-label="${l}"><span></span></label></div>`;
   if(pdTab==='pre'&&!O.pre)pdTab='main';
@@ -817,10 +820,6 @@ $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if
 $('#ptab').addEventListener('click',e=>{const r=e.target.closest('[data-p]');if(r)setPct(+r.dataset.p)});
 $('#whoSel').addEventListener('change',e=>{S.who=e.target.value;renderCalc()});
 $('#barIn').addEventListener('change',e=>{S.barT=e.target.value||null;renderCalc()});
-$('#ptg').addEventListener('click',async e=>{const b=e.target.closest('[data-pl]');if(!b||!perm('plates'))return;const p=+b.dataset.pl;/* alt, nicht mehr genutzt */
-  const list=S.plates.includes(p)?S.plates.filter(x=>x!==p):[...S.plates,p].sort((a,b)=>b-a);
-  if(!list.length){toast('Mindestens eine Scheibe muss ausgewählt sein.');return}S.plates=list;renderCalc();
-  const{error}=await S.sb.from('settings').update({plates:list}).eq('id',1);if(error)fail(error)});
 $('#q').addEventListener('input',renderList);
 
 // Übung anlegen / bearbeiten
@@ -861,8 +860,11 @@ const COLORS={red:'#e2402b',wine:'#8a1f4f',pink:'#c93ac9',green:'#3f9b2c',blue:'
 const CAT={MK:'Maximalkraft',SK:'Schnellkraft',HT:'Hypertrophie',KA:'Kraftausdauer'};
 const RULES={MK:'1–5 Wdh. bei 85–100 % der Max-Kraft, lange Pausen',SK:'wenige, explosive Wdh. bei ca. 30–60 %, lange Pausen',HT:'ca. 6–12 Wdh. bei 60–85 %, 1–2 min Pause',KA:'viele Wdh. (15+) oder Zeit-Belastung bei 30–60 %, kurze Pausen'};
 const todayYmd=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const byName=ps=>ps.sort((a,b)=>nameOf(a.id).localeCompare(nameOf(b.id),'de'));
+const rpcQ=(fn,args)=>S.sb.rpc(fn,args).then(r=>{if(r.error)console.warn(fn,r.error)},()=>{});
 const fdate=ymd=>{const p=String(ymd||'').split('-');return p.length===3?`${p[2]}.${p[1]}.${p[0]}`:''};
 const planById=id=>(S.plans||[]).find(p=>p.id===id);
+const circWord=p=>isStabiPlan(p)?'Zirkel':'Gangplan';
 const circLbl=p=>isStabiPlan(p)?'Hauptteil – Zirkel':'CoolDown – Gangplan';
 const isStabiPlan=p=>!!(p&&p.data&&p.data.kind==='stabi');
 const canEditPlan=p=>!!p&&(p.created_by===S.uid||perm('plans'));
@@ -987,8 +989,10 @@ function renderColors(){const d=S.edit.data;$('#edColors').innerHTML=Object.entr
   const col=COLORS[d.color],cool=d.color==='blue'?COLORS.violet:COLORS.blue;document.querySelectorAll('#vEdit .sh').forEach(h=>h.style.background=h.dataset.c==='cool'?cool:col)}
 $('#edColors').addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(!b)return;S.edit.data.color=b.dataset.col;renderColors()});
 const optList=(list,sel)=>list.map(e=>`<option value="${esc(e.id)}"${e.id===sel?' selected':''}>${esc(e.name)}</option>`).join('');
-function exOptions(x){const sel=x.ex||(x.custom||x.name?'_':'');return`<option value="">– Übung wählen –</option><optgroup label="Kraftübungen">${optList(kraftEx(),sel)}</optgroup>${stabiEx().length?`<optgroup label="Stabi-Übungen">${optList(stabiEx(),sel)}</optgroup>`:''}<option value="_"${sel==='_'?' selected':''}>Andere Übung (ohne Max-Kraft) …</option>`}
-function stabiOptions(x){const sel=x.ex||(x.custom||x.name?'_':'');return`<option value="">– Stabi-Übung wählen –</option>${stabiEx().length?`<optgroup label="Stabi-Übungen">${optList(stabiEx(),sel)}</optgroup>`:''}<optgroup label="Kraftübungen">${optList(kraftEx(),sel)}</optgroup><option value="_"${sel==='_'?' selected':''}>Andere (Name eintippen) …</option>`}
+// Übungsauswahl: Stabi-Liste zuerst, wenn stabi=true
+function exOptions(x,stabi){const sel=x.ex||(x.custom||x.name?'_':''),kr=`<optgroup label="Kraftübungen">${optList(kraftEx(),sel)}</optgroup>`,st=stabiEx().length?`<optgroup label="Stabi-Übungen">${optList(stabiEx(),sel)}</optgroup>`:'';
+  return`<option value="">– ${stabi?'Stabi-Übung':'Übung'} wählen –</option>${stabi?st+kr:kr+st}<option value="_"${sel==='_'?' selected':''}>${stabi?'Andere (Name eintippen)':'Andere Übung (ohne Max-Kraft)'} …</option>`}
+const stabiOptions=x=>exOptions(x,true);
 const cEx=x=>{if(!x)return null;if(x.ex)return exById(x.ex)||null;return x.name?matchEx(x.name):null};
 const cName=x=>{const e=x&&x.ex&&exById(x.ex);return e?e.name:(x&&x.name)||'Übung'};
 function renderItems(){const it=S.edit.data.items,nr=numbering(it);S.edit._exn=S.ex.length;
@@ -1068,11 +1072,11 @@ function nextTxt(after){const nx=R.steps[after];if(!nx)return'';if(nx.t!=='set')
 function tpSchedule(){if(!R.rest||!P.on||!P.prefs.timer||!S.sb)return;const sec=Math.round((R.rest.end-Date.now())/1000);if(sec<3)return;R.rest.tp=true;R.rest.cx=false;
   const nx=R.steps[R.rest.after],O=pd();let main={t:'Pause vorbei',b:nextTxt(R.rest.after)},pre=null;
   if(nx&&nx.t==='set'){const X=pushData(nx);main=pushTxt(X,O,'main');if(O.pre&&sec-O.pre>=3)pre=pushTxt(X,O,'pre')}
-  if(P.designOk){S.sb.rpc('schedule_timer2',{p_seconds:sec,p_title:main.t,p_body:main.b,p_kind:'main'}).then(r=>{if(r.error)console.warn(r.error)},()=>{});
-    if(pre){R.rest.pre=O.pre;S.sb.rpc('schedule_timer2',{p_seconds:sec-O.pre,p_title:pre.t,p_body:pre.b,p_kind:'pre'}).then(r=>{if(r.error)console.warn(r.error)},()=>{})}
-    else{R.rest.pre=0;S.sb.rpc('cancel_timer_kind',{p_kind:'pre'}).then(()=>{},()=>{})}}
-  else S.sb.rpc('schedule_timer',{p_seconds:sec,p_title:main.t,p_body:main.b}).then(r=>{if(r.error)console.warn(r.error)},()=>{})}
-function tpCancel(){if(R.rest&&R.rest.tp&&!R.rest.cx){R.rest.cx=true;S.sb.rpc('cancel_timer').then(()=>{},()=>{})}}
+  if(P.designOk){rpcQ('schedule_timer2',{p_seconds:sec,p_title:main.t,p_body:main.b,p_kind:'main'});
+    if(pre){R.rest.pre=O.pre;rpcQ('schedule_timer2',{p_seconds:sec-O.pre,p_title:pre.t,p_body:pre.b,p_kind:'pre'})}
+    else{R.rest.pre=0;rpcQ('cancel_timer_kind',{p_kind:'pre'})}}
+  else rpcQ('schedule_timer',{p_seconds:sec,p_title:main.t,p_body:main.b})}
+function tpCancel(){if(R.rest&&R.rest.tp&&!R.rest.cx){R.rest.cx=true;rpcQ('cancel_timer')}}
 function maxHit(st){const it=R.p.data.items[st.i],e=it.ex&&exById(it.ex),E=R.log[logKey(st)];if(!e||isStabi(e)||!canLog(it)||!perm('max')||!E||E.kg==null)return null;const m=ents(S.uid,e.id)[0];return m&&+E.kg>+m.kg?e:null}
 function maxPop(st,e){document.querySelectorAll('.mxov').forEach(x=>x.remove());const E=R.log[logKey(st)],kg=E.kg,old=ents(S.uid,e.id)[0],cols=['#d0342c','#2e9a4a','#2f5bbf','#e8b923','#f1efea','#9b4dca'];
   const conf=matchMedia('(prefers-reduced-motion: reduce)').matches?'':Array.from({length:80},()=>`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${pick(cols)};animation-delay:${(Math.random()*.8).toFixed(2)}s;animation-duration:${(2.2+Math.random()*1.8).toFixed(2)}s;--r:${Math.round(Math.random()*900-450)}deg;--x:${Math.round(Math.random()*140-70)}px;width:${Math.round(6+Math.random()*6)}px;height:${Math.round(9+Math.random()*9)}px"></i>`).join('');
@@ -1087,13 +1091,11 @@ function closeRun(){document.querySelectorAll('.mxov').forEach(x=>x.remove());cl
 function beep(n=1){try{R.ac=R.ac||new (window.AudioContext||window.webkitAudioContext)();for(let k=0;k<n;k++){const o=R.ac.createOscillator(),g=R.ac.createGain();o.frequency.value=880;o.connect(g);g.connect(R.ac.destination);const t=R.ac.currentTime+k*.25;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.start(t);o.stop(t+.21)}}catch(e){}try{navigator.vibrate&&navigator.vibrate(n>1?[200,100,200]:200)}catch(e){}}
 const mmss=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function tick(){const now=Date.now();
-  if(R.rest){const left=(R.rest.end-now)/1000;const n=$('#tNum');if(left<=2.5&&!document.hidden)tpCancel();if(R.rest.pre&&!R.rest.preCx&&R.rest.tp&&!document.hidden&&left<=R.rest.pre+2){R.rest.preCx=true;S.sb.rpc('cancel_timer_kind',{p_kind:'pre'}).then(()=>{},()=>{})}if(left<=0){beep(2);R.i=R.rest.after;R.rest=null;renderRun();return}
+  if(R.rest){const left=(R.rest.end-now)/1000;const n=$('#tNum');if(left<=2.5&&!document.hidden)tpCancel();if(R.rest.pre&&!R.rest.preCx&&R.rest.tp&&!document.hidden&&left<=R.rest.pre+2){R.rest.preCx=true;rpcQ('cancel_timer_kind',{p_kind:'pre'})}if(left<=0){beep(2);R.i=R.rest.after;R.rest=null;renderRun();return}
     if(n){n.textContent=mmss(left);$('#tRing').style.setProperty('--p',(left/R.rest.total*100)+'%')}if(left<=3.2&&left>3&&!R.rest.w){R.rest.w=1;beep()}}
   if(R.ci&&!R.ci.done){const ph=R.ci.ph[R.ci.k],left=(R.ci.end-now)/1000;if(left<=0){R.ci.k++;if(R.ci.k>=R.ci.ph.length){R.ci.done=true;beep(3)}else{R.ci.end=now+R.ci.ph[R.ci.k].s*1000;beep(R.ci.ph[R.ci.k].t==='work'?2:1)}renderRun();return}
     const n=$('#cNum');if(n){n.textContent=mmss(left);$('#tRing').style.setProperty('--p',(left/ph.s*100)+'%')}}}
 function circPhases(c){const ph=[];for(let r=1;r<=c.rounds;r++)c.items.forEach((x,i)=>{ph.push({t:'work',s:+c.work,r,x,i});if(i<c.items.length-1&&+c.rest>0)ph.push({t:'rest',s:+c.rest,r,x:c.items[i+1],i:i+1});else if(i===c.items.length-1&&r<c.rounds&&+c.pause>0)ph.push({t:'round',s:+c.pause,r,x:c.items[0],i:0})});return ph}
-function platesHtml(L){if(!L||!L.a)return'';if(!L.bar)return`<div class="note">Gesamtgewicht (ohne Stange)</div>`;const sd=L.a.side;
-  return sd.length?`<div class="side"><span>Pro Seite:</span>${group(sd).map(([p,n])=>`<span class="pl"><i style="background:${PC[p]}"></i>${n>1?n+' × ':''}${nf(p)} kg</span>`).join('')}</div>`:'<div class="side">Nur die Stange</div>'}
 function logKey(st){return st.i+'-'+st.k}
 const repsNum=t=>{const m=String(t||'').trim().match(/^(\d{1,3})$/);return m?+m[1]:null};
 function canLog(it){const e=it.ex&&exById(it.ex);return !!S.wsOk&&R.u===S.uid&&!(e&&isStabi(e))}
@@ -1128,7 +1130,7 @@ function setView(st){const p=R.p,it=p.data.items[st.i],nr=numbering(p.data.items
   <div class="rsatz">Satz ${st.k+1} von ${st.n}</div><div class="rwdh">${esc(it.reps)}${/^\s*[\d\s,.-]+\s*$/.test(it.reps)?' Wdh.':''}</div>${lastHtml}${progHtml}${w}${adj}
   ${it.note?`<div class="note" style="font-size:16px">${esc(it.note)}</div>`:''}${img?`<img class="rimg" src="${esc(img)}" alt="">`:''}
   ${it.rest?`<div class="note">Pause danach: ${esc(it.rest)}${timerOn?'':' (Timer aus)'}</div>`:''}`}
-function nextLabel(){const st=R.steps[R.i];if(R.rest)return'Pause überspringen →';if(!st)return'';if(st.t==='circ')return!R.ci?'▶ '+(isStabiPlan(R.p)?'Zirkel':'Gangplan')+' starten':!R.ci.done?'Phase überspringen ⏭':'Weiter →';return st.t==='set'?'Satz geschafft ✓':st.t==='warm'?"Los geht's →":st.t==='cool'?'Training beenden ✓':st.t==='done'?'Schließen':'Weiter →'}
+function nextLabel(){const st=R.steps[R.i];if(R.rest)return'Pause überspringen →';if(!st)return'';if(st.t==='circ')return!R.ci?'▶ '+circWord(R.p)+' starten':!R.ci.done?'Phase überspringen ⏭':'Weiter →';return st.t==='set'?'Satz geschafft ✓':st.t==='warm'?"Los geht's →":st.t==='cool'?'Training beenden ✓':st.t==='done'?'Schließen':'Weiter →'}
 function renderRun(){const st=R.steps[R.i],m=$('#rMain'),tot=R.steps.length-1,lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
   $('#rBarFill').style.width=(R.i/Math.max(1,tot)*100)+'%';const sets=R.steps.filter(x=>x.t==='set'),done=R.steps.slice(0,R.rest?R.rest.after:R.i).filter(x=>x.t==='set').length;
   $('#rProg').textContent=isStabiPlan(R.p)&&!sets.length?'Stabi · Zirkel':`${done} von ${sets.length} Sätzen · Gewichte für ${R.u===S.uid?'mich':nameOf(R.u)}`;
@@ -1145,9 +1147,9 @@ function renderRun(){const st=R.steps[R.i],m=$('#rMain'),tot=R.steps.length-1,li
     const f=$('#rMax');if(f)f.onsubmit=async ev=>{ev.preventDefault();const kg=num($('#rMaxIn').value);if(!(kg>0&&kg<1000))return toast('Bitte ein gültiges Gewicht eingeben.');const it=R.p.data.items[st.i];const{error}=await S.sb.from('maxes').insert({exercise_id:it.ex,kg:Math.round(kg*100)/100});if(error)return fail(error);await loadAll();renderRun()}}
   else if(st.t==='circ'){const c=R.p.data.circuit;
     if(R.ci&&!R.ci.done){const ph=R.ci.ph[R.ci.k],lbl=ph.t==='work'?'Los!':ph.t==='rest'?'Pause – gleich:':'Rundenpause – gleich:';
-      m.innerHTML=`<div class="rk">${isStabiPlan(R.p)?'Zirkel':'Gangplan'} · Runde ${ph.r} von ${c.rounds}</div><div class="timer${cEx(ph.x)&&(imgSrc(cEx(ph.x))||cEx(ph.x).description)?' wimg':''}"><div class="rr" style="color:${ph.t==='work'?'var(--acc)':'var(--mute)'}">${lbl}</div><div class="rn">${esc(cName(ph.x))}</div>${(()=>{const e=cEx(ph.x),s2=e?imgSrc(e):'';return(s2?`<img class="rimg" src="${esc(s2)}" alt="" style="max-height:22vh;align-self:center">`:'')+(e&&e.description?`<div class="cdesc">${esc(e.description)}</div>`:'')})()}<div class="ring" id="tRing"><div><span class="num" id="cNum">${mmss((R.ci.end-Date.now())/1000)}</span></div></div>${ph.x.note?`<div class="note">${esc(ph.x.note)}</div>`:''}<div class="tb"><button id="cSkip">Phase überspringen</button><button id="cStop">${isStabiPlan(R.p)?'Zirkel':'Gangplan'} abbrechen</button></div></div>`;
+      m.innerHTML=`<div class="rk">${circWord(R.p)} · Runde ${ph.r} von ${c.rounds}</div><div class="timer${cEx(ph.x)&&(imgSrc(cEx(ph.x))||cEx(ph.x).description)?' wimg':''}"><div class="rr" style="color:${ph.t==='work'?'var(--acc)':'var(--mute)'}">${lbl}</div><div class="rn">${esc(cName(ph.x))}</div>${(()=>{const e=cEx(ph.x),s2=e?imgSrc(e):'';return(s2?`<img class="rimg" src="${esc(s2)}" alt="" style="max-height:22vh;align-self:center">`:'')+(e&&e.description?`<div class="cdesc">${esc(e.description)}</div>`:'')})()}<div class="ring" id="tRing"><div><span class="num" id="cNum">${mmss((R.ci.end-Date.now())/1000)}</span></div></div>${ph.x.note?`<div class="note">${esc(ph.x.note)}</div>`:''}<div class="tb"><button id="cSkip">Phase überspringen</button><button id="cStop">${circWord(R.p)} abbrechen</button></div></div>`;
       $('#cSkip').onclick=()=>{R.ci.end=Date.now()};$('#cStop').onclick=()=>{R.ci=null;renderRun()}}
-    else m.innerHTML=`<div class="rk">${isStabiPlan(R.p)?'Hauptteil':'Zum Schluss'}</div><div class="rn">${circLbl(R.p)}</div><div class="rr">${esc(circTitle(c))}</div><ol class="cov">${c.items.map((x,i)=>{const e=cEx(x),s2=e?imgSrc(e):'';return`<li>${s2?`<img src="${esc(s2)}" alt="" loading="lazy">`:`<span class="cnr">${i+1}</span>`}<div><b>${esc(cName(x))}</b>${x.note?` <span class="note">– ${esc(x.note)}</span>`:''}${e&&e.description?`<small>${esc(e.description)}</small>`:''}</div></li>`}).join('')}</ol>${R.ci&&R.ci.done&&!R.ci.skipped?'<div class="rr" style="color:var(--acc)">'+(isStabiPlan(R.p)?'Zirkel':'Gangplan')+' geschafft! ✓</div>':R.ci&&R.ci.skipped?'<div class="rr">Ohne Timer gemacht – tipp auf „Weiter“.</div>':'<p class="note" style="margin:6px 0 0">Unten auf <b>„▶ '+(isStabiPlan(R.p)?'Zirkel':'Gangplan')+' starten“</b> tippen – der Timer führt dich durch alle Runden.</p><button id="cGo" style="align-self:flex-start">Ohne Timer weiter</button>'}`;
+    else m.innerHTML=`<div class="rk">${isStabiPlan(R.p)?'Hauptteil':'Zum Schluss'}</div><div class="rn">${circLbl(R.p)}</div><div class="rr">${esc(circTitle(c))}</div><ol class="cov">${c.items.map((x,i)=>{const e=cEx(x),s2=e?imgSrc(e):'';return`<li>${s2?`<img src="${esc(s2)}" alt="" loading="lazy">`:`<span class="cnr">${i+1}</span>`}<div><b>${esc(cName(x))}</b>${x.note?` <span class="note">– ${esc(x.note)}</span>`:''}${e&&e.description?`<small>${esc(e.description)}</small>`:''}</div></li>`}).join('')}</ol>${R.ci&&R.ci.done&&!R.ci.skipped?'<div class="rr" style="color:var(--acc)">'+circWord(R.p)+' geschafft! ✓</div>':R.ci&&R.ci.skipped?'<div class="rr">Ohne Timer gemacht – tipp auf „Weiter“.</div>':'<p class="note" style="margin:6px 0 0">Unten auf <b>„▶ '+circWord(R.p)+' starten“</b> tippen – der Timer führt dich durch alle Runden.</p><button id="cGo" style="align-self:flex-start">Ohne Timer weiter</button>'}`;
     if($('#cGo'))$('#cGo').onclick=()=>{R.ci={ph:[],k:0,end:0,done:true,skipped:true};renderRun()}}
   else if(st.t==='cool')m.innerHTML=`<div class="rk">Zum Schluss</div><div class="rn">CoolDown</div><ul class="hist">${lines(R.p.data.cooldown).map(x=>`<li style="font-size:18px">${esc(x)}</li>`).join('')}</ul>`;
   else{const sg=maxSuggestions();m.innerHTML=`${R.saved?`<p class="note" style="text-align:center;margin:0">${R.saved} Sätze im Trainingsbuch gespeichert.</p>`:''}${sg.map(x=>`<div class="sug" data-sx="${esc(x.e.id)}"><b>Du schaffst bei ${esc(x.e.name)} mehr als geplant.</b><p style="margin:4px 0 10px">Deine Sätze entsprechen grob einer Max-Kraft von <b>${nf(x.est)} kg</b> (bisher ${nf(x.max)} kg). Neue Max-Kraft eintragen? Dann passen die Prozente beim nächsten Mal.</p><button type="button" class="pri" data-setmax="${x.est}">Max-Kraft auf ${nf(x.est)} kg setzen</button> <button type="button" data-nomax>Nein, danke</button></div>`).join('')}`+`<div class="timer">${D.dinos?`<img src="dinos/${pick(['posen','daumen','trinken'])}.webp" class="dino" alt="" style="height:min(34vh,260px)">`:''}<div class="rn">Training geschafft!</div><div class="rr">${sets.length||!R.circDone?`${sets.length} Sätze`:`${R.circDone} ${R.circDone===1?'Runde':'Runden'} Zirkel`} aus „${esc(R.p.name)}“</div></div>`;
@@ -1180,7 +1182,7 @@ document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&!$('
   const safari=/Safari/.test(ua)&&!/Chrome|CriOS|FxiOS|EdgiOS|OPiOS|Edg\//.test(ua),iosOther=ios&&/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
   let prompt=null;const bip='onbeforeinstallprompt' in window;
   const known=()=>{try{if(localStorage.getItem('kr_inst')==='1')return true}catch(e){}return !!(S.me&&S.me.app_installed)};
-  const markInstalled=()=>{try{localStorage.setItem('kr_inst','1')}catch(e){}if(S.sb&&S.me&&!S.me.app_installed){S.me.app_installed=true;S.sb.rpc('mark_app_installed').then(()=>{},()=>{})}};
+  const markInstalled=()=>{try{localStorage.setItem('kr_inst','1')}catch(e){}if(S.sb&&S.me&&!S.me.app_installed){S.me.app_installed=true;rpcQ('mark_app_installed')}};
   // Chrome/Edge/Android: Balken nur, wenn der Browser die Installation anbietet (ist sie schon installiert, bietet er nichts an).
   const want=()=>!standalone()&&(bip?!!prompt:!known());
   const show=()=>{$('#inst').hidden=!want()};const hide=()=>{$('#inst').hidden=true};
@@ -1574,7 +1576,7 @@ function sessionsOf(list){const by=new Map();list.forEach(w=>{if(!by.has(w.sessi
 async function renderBuch(){const box=$('#buchList');if(!S.loaded){box.innerHTML='<p class="note">Lade …</p>';return}
   if(!S.wsOk){box.innerHTML='<p class="note">Für das Trainingsbuch fehlt noch der Datenbank-Nachtrag <b>trainingsbuch.sql</b> in Supabase.</p>';return}
   const sel=$('#buchWho');const who=perm('buch')&&sel.value?sel.value:S.uid;
-  if(perm('buch')){const ppl=Object.values(S.people).filter(p=>p.status==='active').sort((a,b)=>nameOf(a.id).localeCompare(nameOf(b.id),'de'));sel.hidden=false;
+  if(perm('buch')){const ppl=byName(Object.values(S.people).filter(p=>p.status==='active'));sel.hidden=false;
     if(sel.options.length!==ppl.length)sel.innerHTML=ppl.map(p=>`<option value="${esc(p.id)}"${p.id===who?' selected':''}>${esc(p.id===S.uid?'Mein Trainingsbuch':nameOf(p.id))}</option>`).join('')}else sel.hidden=true;
   let list=S.wsets.filter(w=>w.user_id===who);
   S.buchO=S.buchO||{};if(who!==S.uid){let c=S.buchO[who];if(!c){box.innerHTML='<p class="note">Lade …</p>';const r=await S.sb.from('workout_sets').select('*').eq('user_id',who).order('done_at',{ascending:false}).limit(1000);c=S.buchO[who]={list:r.data||[],more:(r.data||[]).length===1000}}
