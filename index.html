@@ -350,7 +350,7 @@ a.brand{color:inherit;text-decoration:none}
     <div class="card"><h3>Team bei dieser Übung</h3><ol class="tl" id="teamEx"></ol></div>
   </div>
   <div class="card kraftonly" style="margin-top:16px"><h3>Prozenttabelle</h3><div class="scroll"><table class="pt"><thead><tr><th class="n">%</th><th class="n">Gewicht</th><th id="ptSide">Pro Seite</th></tr></thead><tbody id="ptab"></tbody></table></div></div>
-  <details class="card kraftonly"><summary>Scheiben für diese Stange</summary><p class="note">Der Rechner nutzt nur diese Scheiben (je Seite beliebig viele).</p><div class="ptg" id="ptg"></div></details>
+  <details class="card kraftonly"><summary id="ptgSum">Scheiben für diese Stange</summary><p class="note">Der Rechner nutzt nur diese Scheiben (je Seite beliebig viele).</p><div class="ptg" id="ptg"></div></details>
 </div></section>
 
 <section id="vPlans" class="band" hidden><div class="wrap">
@@ -450,7 +450,7 @@ a.brand{color:inherit;text-decoration:none}
   <label for="fName">Übungsname *</label><input id="fName" required maxlength="80">
   <label for="fDesc">Beschreibung (optional)</label><textarea id="fDesc" maxlength="2000"></textarea>
   <div id="fBarBox"><label for="fBar">Stange</label><select id="fBar" data-bars></select>
-    <div id="fPlBox" hidden><label style="margin-top:12px">Scheiben an diesem Gerät</label><p class="note" style="margin:0 0 6px">Tipp an, welche Scheiben es für das Gerät gibt. Leer lassen, wenn es keine Scheiben hat (dann zählt nur das Gesamtgewicht).</p><div class="ptg" id="fPl"></div><div class="fplx"><div><label for="fPlBase">Grundgewicht (kg)</label><input id="fPlBase" inputmode="decimal" placeholder="0" aria-describedby="fPlBaseH"><small id="fPlBaseH" class="note">z. B. Schlitten der Beinpresse</small></div><div><label for="fPlSides">Scheiben auf</label><select id="fPlSides"><option value="2">beiden Seiten</option><option value="1">einer Seite</option></select></div></div></div></div>
+    <div id="fPlBox" hidden><label style="margin-top:12px">Scheiben an diesem Gerät</label><p class="note" style="margin:0 0 6px">Tipp an, welche Scheiben es für das Gerät gibt. Leer lassen, wenn es keine Scheiben hat (dann zählt nur das Gesamtgewicht).</p><p class="note" id="fPlMiss" hidden style="border:1px dashed var(--acc);border-radius:10px;padding:8px 10px">Dafür fehlt noch eine Zeile in Supabase (SQL-Editor):<br><code>alter table public.exercises add column if not exists plates jsonb;</code></p><div id="fPlOn"><div class="ptg" id="fPl"></div><div class="fplx"><div><label for="fPlBase">Grundgewicht (kg)</label><input id="fPlBase" inputmode="decimal" placeholder="0" aria-describedby="fPlBaseH"><small id="fPlBaseH" class="note">z. B. Schlitten der Beinpresse</small></div><div><label for="fPlSides">Scheiben auf</label><select id="fPlSides"><option value="2">beiden Seiten</option><option value="1">einer Seite</option></select></div></div></div></div></div>
   <label for="fImg">Bild (optional)</label><input id="fImg" type="file" accept="image/*">
   <img id="prev" alt="" hidden><button type="button" id="fRm" hidden style="margin-top:8px">Bild entfernen</button>
   <div class="act"><button type="button" class="del" id="fDel" hidden>Löschen</button><button type="button" id="fCancel">Abbrechen</button><button class="pri" id="fSave">Speichern</button></div>
@@ -575,8 +575,8 @@ function renderCalc(){const e=exById(S.cur);if(!e)return;
   const m=S.who?ents(S.who,e.id)[0]:null,B=exBar(e,S.barT||undefined),bar=B.kg;
   $('#pct').value=S.pct;$('#pctOut').textContent=nf(S.pct)+' %';
   $('#chips').innerHTML=PCTS.map(p=>`<button type="button" data-p="${p}" class="${p===S.pct?'on':''}">${p} %</button>`).join('');
-  $('#ptg').innerHTML=(B.t==='0'&&!B.own?'<p class="note" style="margin:0">Ohne Stange (Gerät).</p>':B.plates.slice().sort((a,b)=>b-a).map(p=>`<span class="pl"><i style="background:${PC[p]||'#a3a8ad'}"></i>${nf(p)} kg</span>`).join(''))+(B.own?'<p class="note" style="width:100%;margin:6px 0 0">Eigene Scheiben dieses Geräts – ändern über „Bearbeiten“.</p>':S.me&&S.me.is_super?'<p class="note" style="width:100%;margin:6px 0 0">Ändern unter <a href="#e-stangen">Einstellungen → Stangen &amp; Scheiben</a>.</p>':'');
-  $('#maxVal').textContent=m?nf(m.kg):'–';$('#maxDate').textContent=m?'eingetragen am '+fd(m.ts):'Noch kein Max-Wert eingetragen';
+  $('#ptg').innerHTML=(B.t==='0'&&!B.own?`<p class="note" style="margin:0;width:100%">Ohne Stange (Gerät) – noch keine Scheiben hinterlegt.</p>${perm('exercises')?'<button type="button" id="ptgEdit" style="margin-top:8px">Scheiben für dieses Gerät einstellen</button>':''}`:B.plates.slice().sort((a,b)=>b-a).map(p=>`<span class="pl"><i style="background:${PC[p]||'#a3a8ad'}"></i>${nf(p)} kg</span>`).join(''))+(B.t==='0'?(B.own?'<p class="note" style="width:100%;margin:6px 0 0">Eigene Scheiben dieses Geräts – ändern über „Bearbeiten“.</p>':''):S.me&&S.me.is_super?'<p class="note" style="width:100%;margin:6px 0 0">Ändern unter <a href="#e-stangen">Einstellungen → Stangen &amp; Scheiben</a>.</p>':'');
+  $('#ptgSum').textContent=B.t==='0'?'Scheiben für dieses Gerät':'Scheiben für diese Stange';{const pe=$('#ptgEdit');if(pe)pe.onclick=()=>openDlg(S.cur)}$('#maxVal').textContent=m?nf(m.kg):'–';$('#maxDate').textContent=m?'eingetragen am '+fd(m.ts):'Noch kein Max-Wert eingetragen';
   if(!m){$('#resKg').textContent='–';$('#resNote').textContent='Trag zuerst eine Max-Kraft ein.';S.side=[];draw();$('#perSide').innerHTML='';$('#ptab').innerHTML='';return}
   const target=m.kg*S.pct/100,r=calc(target,bar,B.plates,B.sides);if(!B.ld)r.side=[];S.side=r.side;S.one=B.sides===1;
   $('#resKg').textContent=nf(r.total);$('#ptSide').textContent=B.sides===1?'Auflegen':'Pro Seite';
@@ -834,7 +834,8 @@ $('#q').addEventListener('input',renderList);
 
 // Übung anlegen / bearbeiten
 // Eigene Scheiben nur für Geräte („Ohne Stange“), je Übung
-function fPlUi(){const show=S.dlgKind!=='stabi'&&$('#fBar').value==='0'&&S.exPlOk;$('#fPlBox').hidden=!show;if(!show)return;
+function fPlUi(){const show=S.dlgKind!=='stabi'&&$('#fBar').value==='0';$('#fPlBox').hidden=!show;if(!show)return;
+  $('#fPlMiss').hidden=!!S.exPlOk;$('#fPlOn').hidden=!S.exPlOk;if(!S.exPlOk)return;
   $('#fPlBox .fplx').hidden=!S.fPl.length;$('#fPl').innerHTML=ALL.map(p=>`<button type="button" data-fp="${p}" class="${S.fPl.includes(p)?'on':''}" aria-pressed="${S.fPl.includes(p)}"><span class="pl" style="border:0;padding:0"><i style="background:${PC[p]}"></i>${nf(p)} kg</span></button>`).join('')}
 $('#fBar').addEventListener('change',fPlUi);
 $('#fPl').addEventListener('click',e=>{const b=e.target.closest('[data-fp]');if(!b)return;const p=+b.dataset.fp;S.fPl=S.fPl.includes(p)?S.fPl.filter(x=>x!==p):[...S.fPl,p].sort((a,b)=>b-a);fPlUi()});
