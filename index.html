@@ -90,6 +90,7 @@ details.card{margin-top:16px}summary{cursor:pointer;font-weight:600;min-height:2
 .rl{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:1px 9px;font-size:13px;font-weight:600;white-space:nowrap}
 .rl.su{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chk{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;font-weight:500;margin-top:12px;cursor:pointer}
+.chk:has(input:disabled){opacity:.55;cursor:default}.subh{display:block;font-size:12px;font-weight:400;color:var(--mute)}
 .chk input{width:22px;height:22px;min-height:0;flex:none;margin-top:1px;accent-color:var(--acc)}
 .chk small{color:var(--mute);font-size:13px}
 .acct .me{background:none;border:0;color:#f1efea;padding:0 6px;min-height:36px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
@@ -1000,7 +1001,7 @@ function renderItems(){const it=S.edit.data.items,nr=numbering(it);S.edit._exn=S
   ${!x.ex&&(x.custom||x.name)?`<input data-f="name" placeholder="Name der Übung, z. B. Flutter Kicks" maxlength="80" value="${esc(x.name)}" style="margin-top:8px">`:''}
   <div class="ig"><div><label>Sätze</label><input data-f="sets" type="number" inputmode="numeric" min="1" max="20" value="${esc(x.sets)}"></div><div><label>Wdh.</label><input data-f="reps" value="${esc(x.reps)}" placeholder="10-12 oder 40s" maxlength="20"></div><div><label>Pause</label><input data-f="rest" value="${esc(x.rest)}" placeholder="1-2 min" maxlength="20"></div>${S.edit.data.kind==='stabi'?'':`<div><label>% Max (optional)</label><input data-f="pct" value="${esc(x.pct)}" placeholder="z. B. 80/85/90/95/85" maxlength="60"></div>`}</div>
   <label>Bemerkung</label><input data-f="note" value="${esc(x.note)}" placeholder="z. B. pro Seite, Erklärung im Bild" maxlength="120">
-  <div class="if"><label class="chk"><input type="checkbox" data-f="sub"${x.sub?' checked':''}${i===0?' disabled':''}><span>Unterübung (x.2)</span></label><button type="button" data-a="up"${i?'':' disabled'} aria-label="nach oben">↑</button><button type="button" data-a="down"${i<it.length-1?'':' disabled'} aria-label="nach unten">↓</button><button type="button" data-a="del" class="del">Entfernen</button></div></div>`).join('');
+  <div class="if"><label class="chk"><input type="checkbox" data-f="sub"${x.sub?' checked':''}${i===0?' disabled':''}><span>Unterübung (x.2)${i===0?'<small class="subh">ab der 2. Übung möglich – hängt sie an die vorherige an</small>':''}</span></label><button type="button" data-a="up"${i?'':' disabled'} aria-label="nach oben">↑</button><button type="button" data-a="down"${i<it.length-1?'':' disabled'} aria-label="nach unten">↓</button><button type="button" data-a="del" class="del">Entfernen</button></div></div>`).join('');
 }
 $('#edItems').addEventListener('input',e=>{const box=e.target.closest('[data-i]'),f=e.target.dataset.f;if(!box||!f||f==='ex'||f==='sub')return;const x=S.edit.data.items[+box.dataset.i];x[f]=f==='sets'?Math.max(1,Math.min(20,+e.target.value||1)):e.target.value;renderEditMeta()});
 $('#edItems').addEventListener('change',e=>{const box=e.target.closest('[data-i]'),f=e.target.dataset.f;if(!box)return;const x=S.edit.data.items[+box.dataset.i];
