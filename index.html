@@ -1122,7 +1122,7 @@ function wuView(st){const p=R.p,it=p.data.items[st.i],nr=numbering(p.data.items)
   <div class="rsatz">Aufwärmen · danach ${st.n} ${st.n===1?'Satz':'Sätze'}</div><div class="rwdh">${esc(it.wur||10)} Wdh.</div>
   <div class="psbig"><div class="rk">${bar?`Nur ${XB.t==='kh'?'der Griff':'die leere Stange'}`:'Gewicht'}</div><div class="pbig"><span class="pl">${bar?nf(bar)+' kg':'leicht'}</span></div><div class="psum">Keine Scheiben auflegen</div></div>
   ${bar?'<div class="fig" style="min-height:110px"><svg id="runSvg" aria-hidden="true"></svg></div>':''}${img?`<img class="rimg" src="${esc(img)}" alt="">`:''}
-  ${it.rest?`<div class="note">Pause danach: ${esc(it.rest)}${timerOn?'':' (Timer aus)'}</div>`:''}`}
+  <div class="note">Danach geht es ohne Pause direkt mit Satz 1 weiter.</div>`}
 function setView(st){const p=R.p,it=p.data.items[st.i],nr=numbering(p.data.items),e=it.ex&&exById(it.ex),L=setLoad(it,st.k,R.u),img=e?imgSrc(e):'';
   const exNo=[...new Set(R.steps.filter(x=>x.t==='set').map(x=>x.i))],pos=exNo.indexOf(st.i)+1;
   const ps=pctSets(it.pct,it.sets),pk=ps?ps[Math.min(st.k,ps.length-1)]:null,lg=canLog(it),E=lg?logEntry(st):null,XB=e?exBar(e):null,bar=XB?XB.kg:0;
@@ -1182,7 +1182,7 @@ $('#rNext').onclick=()=>{try{R.ac=R.ac||new (window.AudioContext||window.webkitA
   if(st.t==='circ'){const c=R.p.data.circuit;if(!R.ci){const ph=circPhases(c);R.ci={ph,k:0,end:0,done:false};R.ci.ph.unshift({t:'rest',s:3,r:1,x:c.items[0],i:0});R.ci.end=Date.now()+3000;beep();renderRun();return}
     if(!R.ci.done){R.ci.end=Date.now();return}if(!R.ci.skipped)R.circDone=(R.circDone||0)+(+c.rounds||0);R.ci=null}
   const nx=R.i+1,ns=R.steps[nx];
-  if((st.t==='set'||st.t==='wu')&&timerOn&&ns&&ns.t!=='done'){const s=restSec(R.p.data.items[st.i].rest);if(s>0){R.rest={end:Date.now()+s*1000,total:s,after:nx,dino:D.dinos&&Math.random()<.5?pick(['trinken','trinken','daumen','scheibe']):null};tpSchedule();renderRun();return}}
+  if(st.t==='set'&&timerOn&&ns&&ns.t!=='done'){const s=restSec(R.p.data.items[st.i].rest);if(s>0){R.rest={end:Date.now()+s*1000,total:s,after:nx,dino:D.dinos&&Math.random()<.5?pick(['trinken','trinken','daumen','scheibe']):null};tpSchedule();renderRun();return}}
   R.i=Math.min(nx,R.steps.length-1);renderRun();$('#rMain').scrollTop=0};
 $('#rPrev').onclick=()=>{if(R.rest){tpCancel();R.rest=null;renderRun();return}R.ci=null;R.i=Math.max(0,R.i-1);renderRun()};
 $('#rClose').onclick=()=>{if(R.steps[R.i]&&R.steps[R.i].t==='done')return closeRun();confirmSheet('Training beenden?','Dein Fortschritt in diesem Durchgang wird nicht gespeichert.','Ja, beenden',async()=>{closeRun()})};
