@@ -91,6 +91,7 @@ details.card{margin-top:16px}summary{cursor:pointer;font-weight:600;min-height:2
 .rl.su{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chk{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:15px;font-weight:500;margin-top:12px;cursor:pointer}
 .chk:has(input:disabled){opacity:.55;cursor:default}.subh{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+.wuh{color:var(--acc);font-size:.62em;white-space:nowrap;vertical-align:.12em;letter-spacing:.01em}
 .wu{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}.wur{display:flex;align-items:center;gap:8px}.wur label{margin:0}.wur input{width:80px}
 .chk input{width:22px;height:22px;min-height:0;flex:none;margin-top:1px;accent-color:var(--acc)}
 .chk small{color:var(--mute);font-size:13px}
@@ -1115,8 +1116,8 @@ function progFor(it,st){if(!it.ex||!R.p.id)return null;const L=setLoad(it,st.k,R
 // WarmUp-Satz: immer nur die leere Stange (bzw. der Kleinhantel-Griff)
 function wuView(st){const p=R.p,it=p.data.items[st.i],nr=numbering(p.data.items),e=it.ex&&exById(it.ex),img=e?imgSrc(e):'',XB=e?exBar(e):null,bar=XB?XB.kg:0;
   const exNo=[...new Set(R.steps.filter(x=>x.t==='set').map(x=>x.i))],pos=exNo.indexOf(st.i)+1;
-  return`<div class="rk">Übung ${pos} von ${exNo.length} · ${esc(nr[st.i])}.</div><div class="rn">${esc(itemName(it))}</div>
-  <div class="rsatz">WarmUp-Satz · danach ${st.n} ${st.n===1?'Satz':'Sätze'}</div><div class="rwdh">${esc(it.wur||10)} Wdh.</div>
+  return`<div class="rk">Übung ${pos} von ${exNo.length} · ${esc(nr[st.i])}.</div><div class="rn">${esc(itemName(it))} <span class="wuh">– WarmUp-Satz</span></div>
+  <div class="rsatz">Aufwärmen · danach ${st.n} ${st.n===1?'Satz':'Sätze'}</div><div class="rwdh">${esc(it.wur||10)} Wdh.</div>
   <div class="psbig"><div class="rk">${bar?`Nur ${XB.t==='kh'?'der Griff':'die leere Stange'}`:'Gewicht'}</div><div class="pbig"><span class="pl">${bar?nf(bar)+' kg':'leicht'}</span></div><div class="psum">Keine Scheiben auflegen</div></div>
   ${bar?'<div class="fig" style="min-height:110px"><svg id="runSvg" aria-hidden="true"></svg></div>':''}${img?`<img class="rimg" src="${esc(img)}" alt="">`:''}
   ${it.rest?`<div class="note">Pause danach: ${esc(it.rest)}${timerOn?'':' (Timer aus)'}</div>`:''}`}
