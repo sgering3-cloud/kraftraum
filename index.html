@@ -1055,12 +1055,14 @@ $('#edForm').addEventListener('submit',async ev=>{ev.preventDefault();const E=S.
 const R={steps:[],i:0,p:null,u:null,rest:null,ci:null,tick:null,wl:null,ac:null};
 let timerOn=true;try{timerOn=localStorage.getItem('kr_timer')!=='0'}catch(e){}
 $('#rTimer').checked=timerOn;$('#rTimer').onchange=e=>{timerOn=e.target.checked;try{localStorage.setItem('kr_timer',timerOn?'1':'0')}catch(x){}};
-function startSheet(p){const d=p.data||{},items=d.items||[],nr=numbering(items);
-  openSheet(`<h3>Wo steigst du ein?</h3><p class="note">Das Training läuft ab dort bis zum Ende und holt danach die übersprungenen Übungen nach.</p><div class="olist">
-  ${(d.warmup||'').trim()?'<button data-s="-1"><span><b>Von vorn mit WarmUp</b></span><span>▶</span></button>':''}
+// Einstieg wählen – beim Start (mit WarmUp-Option) und nach dem WarmUp (nur Hauptteil)
+function startSheet(p,afterWarm){const d=p.data||{},items=d.items||[],nr=numbering(items);
+  openSheet(`<h3>${afterWarm?'Mit welcher Übung startest du?':'Wo steigst du ein?'}</h3><p class="note">${afterWarm?'Ab dort geht es bis zum Ende, danach kommen die übersprungenen Übungen.':'Das Training läuft ab dort bis zum Ende und holt danach die übersprungenen Übungen nach.'}</p><div class="olist">
+  ${!afterWarm&&(d.warmup||'').trim()?'<button data-s="-1"><span><b>Von vorn mit WarmUp</b></span><span>▶</span></button>':''}
   ${items.map((it,i)=>`<button data-s="${i}"><span>${esc(nr[i])}. <b>${esc(itemName(it))}</b></span><span class="note">${esc(it.sets)} × ${esc(it.reps)}</span></button>`).join('')}
   ${d.circuit&&d.circuit.on&&(d.circuit.items||[]).length?`<button data-s="c"><span><b>${circLbl(p)}</b></span><span>▶</span></button>`:''}</div><div class="act"><button type="button" data-close>Abbrechen</button></div>`);
-  $('#sheet').querySelector('.olist').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;closeSheet();openRun(p,b.dataset.s==='c'?'c':+b.dataset.s)}}
+  $('#sheet').querySelector('.olist').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;closeSheet();const s0=b.dataset.s==='c'?'c':+b.dataset.s;
+    if(afterWarm){R.steps=R.steps.slice(0,R.i+1).concat(buildSteps(p,s0));R.i++;renderRun()}else openRun(p,s0)}}
 function buildSteps(p,start){const d=p.data||{},items=d.items||[],st=[],order=[];
   if(start!=='c'){const s0=Math.max(0,start);for(let i=s0;i<items.length;i++)order.push(i);for(let i=0;i<s0;i++)order.push(i)}
   if(start===-1&&(d.warmup||'').trim())st.push({t:'warm'});
@@ -1174,6 +1176,7 @@ function renderRun(){const st=R.steps[R.i],m=$('#rMain'),tot=R.steps.length-1,li
 $('#rNext').onclick=()=>{try{R.ac=R.ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
   if(R.rest){tpCancel();R.i=R.rest.after;R.rest=null;renderRun();return}
   const st=R.steps[R.i];if(!st)return;if(st.t==='done'){closeRun();return}
+  if(st.t==='warm'&&(R.p.data.items||[]).length>1){startSheet(R.p,true);return}
   if(st.t==='set'&&R.log[logKey(st)])saveSet(st);
   const mh=st.t==='set'?maxHit(st):null;if(mh)maxPop(st,mh);
   if(st.t==='circ'){const c=R.p.data.circuit;if(!R.ci){const ph=circPhases(c);R.ci={ph,k:0,end:0,done:false};R.ci.ph.unshift({t:'rest',s:3,r:1,x:c.items[0],i:0});R.ci.end=Date.now()+3000;beep();renderRun();return}
