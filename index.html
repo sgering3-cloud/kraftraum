@@ -540,9 +540,9 @@ function plFill(rest,av,pl){let best={s:-1,l:[]};const ps=pl.filter(p=>av[p]>0),
   (function go(i,s,l){if(++n>20000)return;if(s>best.s||(s===best.s&&l.length<best.l.length))best={s,l:l.slice()};if(i>=ps.length||s===rest)return;const mx=Math.min(av[ps[i]],Math.floor((rest-s)/q[i]));
     for(let k=mx;k>=0;k--){for(let j=0;j<k;j++)l.push(ps[i]);go(i+1,s+k*q[i],l);l.length-=k}})(0,0,[]);return best}
 // Umbau-Plan: wenig Umbau, aber am Ende eine „logische“ Beladung (möglichst wenige Scheiben, keine Sammlung kleiner Scheiben).
-// Kosten = Handgriffe (schwere Scheiben ab 15 kg zählen doppelt) + 2 je Scheibe mehr als bei der kürzesten Beladung.
+// Kosten = Handgriffe (10-kg-Scheibe zählt 1,5, ab 15 kg doppelt) + 2 je Scheibe mehr als bei der kürzesten Beladung.
 // Beispiel: drauf 20+2,5+0,5, Ziel 27 → nicht „+2×2“ (5 Scheiben), sondern 2,5 und 0,5 runter, 5 und 2 drauf.
-function plPlan(per,prev,av,pl){let best=null;prev=(prev||[]).filter(p=>pl.includes(p));const opt=plFill(per,av,pl).l.length,w=p=>p>=15?2:1;
+function plPlan(per,prev,av,pl){let best=null;prev=(prev||[]).filter(p=>pl.includes(p));const opt=plFill(per,av,pl).l.length,w=p=>p>=15?2:p>=10?1.5:1;
   for(let k=prev.length;k>=0;k--){const keep=prev.slice(0,k),ks=keep.reduce((a,p)=>a+Math.round(p*100),0);if(ks>per)continue;const a2={...av};if(keep.some(p=>--a2[p]<0))continue;
     const f=plFill(per-ks,a2,pl),rm=prev.slice(k),n=k+f.l.length,c={keep,add:f.l,rm,miss:per-ks-f.s,mv:rm.length+f.l.length,n};
     c.cost=rm.reduce((a,p)=>a+w(p),0)+f.l.reduce((a,p)=>a+w(p),0)+2*Math.max(0,n-opt);
