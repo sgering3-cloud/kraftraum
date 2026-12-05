@@ -170,6 +170,10 @@ mark.fm{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;b
 .logo img{transform:translateX(-50%)}
 @media(max-width:600px){.perch>.dino-g{height:66px;top:-54px}.dino-c{height:92px}}
 @media(prefers-reduced-motion:reduce){.dino-g,.dino-c,.logo img{animation:none}}
+.tsw{order:2;display:flex;align-items:center;gap:6px;max-width:44vw;min-height:44px;padding:0 12px;background:#2a2e32;border:1px solid #3a3f44;border-radius:99px;color:#f1efea;font:600 14px Barlow,sans-serif}.tsw span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tsw svg{flex:none}
+.mteams{border-top:1px solid var(--line);padding:6px 0}.mteams small{display:block;padding:4px 16px;color:var(--mute);font-size:12px;font-weight:600}.menu .mteams button{border-top:0;min-height:42px;padding:9px 16px;display:flex;justify-content:space-between;gap:8px}.menu .mteams button.on{color:var(--acc)}
+.tchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.tchip{font-size:12px;font-weight:600;background:color-mix(in srgb,var(--ink) 10%,transparent);border-radius:99px;padding:2px 9px}.tchip.req{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}
+.tmrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}.tmrow:first-child{border-top:0}.tmrow .a{display:flex;gap:6px;flex-wrap:wrap}
 .mwrap{position:relative;order:2}.burger{width:44px;height:44px;padding:0;background:#2a2e32;border:1px solid #3a3f44;display:grid;align-content:center;justify-items:center;gap:5px;position:relative}.burger i{display:block;width:20px;height:2px;background:#f1efea;border-radius:2px}
 .mdot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:var(--acc);border:2px solid #2a2e32}
 .menu{position:absolute;right:0;top:52px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.25);min-width:230px;z-index:20;overflow:hidden}
@@ -289,6 +293,7 @@ a.brand{color:inherit;text-decoration:none}
     <label for="rFirst">Vorname</label><input id="rFirst" autocomplete="given-name" required maxlength="40">
     <label for="rLast">Nachname</label><input id="rLast" autocomplete="family-name" required maxlength="40">
     <label for="rEmail">E-Mail</label><input id="rEmail" type="email" autocomplete="email" required>
+    <div id="rTeamBox" hidden><label for="rTeam">Zu welchem Team gehörst du?</label><select id="rTeam"></select></div>
     <label for="rPw">Passwort (mind. 6 Zeichen)</label><input id="rPw" type="password" autocomplete="new-password" minlength="6" required>
     <div class="act"><button class="pri">Registrieren</button><button type="button" class="link" data-go="login">Zur Anmeldung</button></div>
   </form>
@@ -310,8 +315,8 @@ a.brand{color:inherit;text-decoration:none}
 <header class="top"><div class="wrap">
   <a class="brand" id="home" href="#" title="Zur Startseite (lädt neu)"><span id="logo" class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#d22f27"/><circle cx="17" cy="17" r="9" fill="none" stroke="#15171a" stroke-width="2" opacity=".5"/><circle cx="17" cy="17" r="3.5" fill="#f1efea"/></svg></span><h1>Kraftraum</h1></a>
   <nav class="tabs"><a href="#max" id="tMax">Max-Kraft</a><a href="#plaene" id="tPlans">Pläne</a><a href="#team" id="tTeam">Team</a><a href="#buch" id="tBuch">Tagebuch</a><a href="#fotos" id="tFotos">Fotos</a></nav>
-  <div class="mwrap"><button class="burger" id="burger" aria-label="Menü" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i><b class="mdot" id="mDot" hidden></b></button>
-    <div class="menu" id="menu" hidden><div class="mhead"><b id="meName"></b><small id="meRole"></small></div>
+  <button type="button" class="tsw" id="teamSw" hidden aria-label="Team wechseln"><span id="teamSwN"></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><div class="mwrap"><button class="burger" id="burger" aria-label="Menü" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i><b class="mdot" id="mDot" hidden></b></button>
+    <div class="menu" id="menu" hidden><div class="mhead"><b id="meName"></b><small id="meRole"></small></div><div class="mteams" id="mTeams" hidden></div>
       <a href="#" id="tList">Übungen</a><a href="#stabi" id="tStabi">Stabi</a><a href="#zugaenge" id="tUsers" hidden>Zugänge</a><a href="#einstellungen" id="tSet">Einstellungen</a><button id="logout">Abmelden</button></div></div>
 </div></header>
 <main>
@@ -392,7 +397,7 @@ a.brand{color:inherit;text-decoration:none}
 
 <section id="vSet" class="band" hidden><div class="wrap set">
   <a class="back" id="setBack" href="#einstellungen" hidden>← Einstellungen</a><h2 style="margin-bottom:14px" id="setTitle">Einstellungen</h2>
-  <div class="tiles" id="setTiles"><a class="tile2" href="#e-konto"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span><b>Konto</b><small>Name, Telefon, Benutzername, Passwort</small></a><a class="tile2" href="#e-push"><span class="ti"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><b>Push-Benachrichtigungen</b><small>Neuer Plan, Pause vorbei</small></a><a class="tile2" href="#e-design"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></span><b>Design</b><small>Hell/Dunkel, Farbe, Startseite, Schriftgröße, App-Icon</small></a><a class="tile2" href="#e-training"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></span><b>Training</b><small>Pausen-Timer</small></a><a class="tile2" href="#e-app"><span class="ti"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span><b>App</b><small>Auf den Home-Bildschirm</small></a><a class="tile2" href="#e-stangen" id="tileStangen" hidden><span class="ti"><svg viewBox="0 0 24 24"><path d="M2 12h20"/><rect x="5" y="7" width="3" height="10" rx="1"/><rect x="16" y="7" width="3" height="10" rx="1"/></svg></span><b>Stangen &amp; Scheiben</b><small>Nur Super-Admin: welche Scheiben zu welcher Stange</small></a></div>
+  <div class="tiles" id="setTiles"><a class="tile2" href="#e-konto"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span><b>Konto</b><small>Name, Telefon, Benutzername, Passwort</small></a><a class="tile2" href="#e-push"><span class="ti"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><b>Push-Benachrichtigungen</b><small>Neuer Plan, Pause vorbei</small></a><a class="tile2" href="#e-design"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></span><b>Design</b><small>Hell/Dunkel, Farbe, Startseite, Schriftgröße, App-Icon</small></a><a class="tile2" href="#e-training"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></span><b>Training</b><small>Pausen-Timer</small></a><a class="tile2" href="#e-app"><span class="ti"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span><b>App</b><small>Auf den Home-Bildschirm</small></a><a class="tile2" href="#e-stangen" id="tileStangen" hidden><span class="ti"><svg viewBox="0 0 24 24"><path d="M2 12h20"/><rect x="5" y="7" width="3" height="10" rx="1"/><rect x="16" y="7" width="3" height="10" rx="1"/></svg></span><b>Stangen &amp; Scheiben</b><small>Nur Super-Admin: welche Scheiben zu welcher Stange</small></a><a class="tile2" href="#e-teams" id="tileTeams" hidden><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.5c3 0 6 1.8 6 5.5"/></svg></span><b>Teams</b><small>Nur Super-Admin: Teams anlegen und Personen zuordnen</small></a></div>
   <div class="card setc" data-sec="konto"><h3>Konto</h3><p class="note" id="sRole" style="margin-top:0"></p>
     <form id="accF"><div class="g2"><div><label for="aFirst">Vorname</label><input id="aFirst" required maxlength="40"></div><div><label for="aLast">Nachname</label><input id="aLast" required maxlength="40"></div>
     <div><label for="aPhone">Telefon (optional)</label><input id="aPhone" type="tel" maxlength="30"></div><div><label for="aUser">Benutzername (zum Anmelden)</label><input id="aUser" required minlength="3" maxlength="30" autocapitalize="none"></div></div>
@@ -411,6 +416,7 @@ a.brand{color:inherit;text-decoration:none}
   <div class="card setc" data-sec="training" style="margin-top:16px"><h3>Training</h3><label class="chk" style="margin-top:0"><input type="checkbox" id="sTimer"><span><b>Pausen-Timer im Training</b><br><small>Zählt nach jedem Satz die Pause herunter (lässt sich im Training auch oben umschalten).</small></span></label></div>
   <div class="card setc" data-sec="pushlook" style="margin-top:16px"><h3>Aussehen der Nachricht</h3><div id="pdBox"></div></div>
   <div class="card setc" data-sec="stangen" style="margin-top:16px"><h3>Stangen &amp; Scheiben</h3><div id="barsBox"></div></div>
+  <div class="setc" data-sec="teams" style="margin-top:16px" id="teamsBox"></div>
   <div class="card setc" data-sec="app" style="margin-top:16px"><h3>App</h3><p class="note" style="margin-top:0" id="sApp"></p><button id="sInstall">Auf den Home-Bildschirm</button></div>
 </div></section>
 <section id="vBuch" class="band" hidden><div class="wrap">
@@ -438,7 +444,7 @@ a.brand{color:inherit;text-decoration:none}
 </div></section>
 
 <section id="vUsers" class="band" hidden><div class="wrap">
-  <h2 style="margin-bottom:14px">Zugänge</h2>
+  <h2 style="margin-bottom:14px">Zugänge<span id="uTeamN" class="mute" style="font-weight:500"></span></h2>
   <div class="card mem"><h3>Registrierungen <span class="cnt" id="uPendN"></span></h3><div class="scroll" id="uPend"></div></div>
   <div class="card mem" style="margin-top:16px"><h3>Freigeschaltet <span class="cnt" id="uActN"></span></h3><div class="scroll" id="uAct"></div></div>
 </div></section>
@@ -502,17 +508,17 @@ const PERMS=[['max','Eigene Max-Kraft eintragen','Werte speichern und eigene Ein
 const ROLES=['Sportler','Trainer','Admin','Beobachter'];
 const ROLE_PRESET={Sportler:['max'],Trainer:['max','plans','exercises','plates','maxall','fotos','buch'],Admin:['max','plans','exercises','plates','maxall','fotos','buch'],Beobachter:[]};
 const roleOf=p=>p?.is_super?'SuperAdmin':(ROLES.includes(p?.perms?.label)?p.perms.label:'Sportler');
-const perm=k=>!!S.me&&S.me.status==='active'&&(S.me.is_super||!!(S.me.perms||{})[k]);
+const perm=k=>!!S.me&&S.me.status==='active'&&(S.me.is_super||!!(S.me.perms||{})[k]||(k==='exercises'&&!!S.teamsOk&&S.tm.some(x=>x.user_id===S.uid&&x.perms&&x.perms.exercises)));
 const rightsTxt=p=>p.is_super?'alle Rechte':PERMS.filter(x=>(p.perms||{})[x[0]]).map(x=>x[3]).join(', ')||'nur ansehen';
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
-const S={plans:[],sb:null,uid:null,me:null,ex:[],maxes:{},people:{},plates:[25,20,15,10,5,2.5,1.25],view:'list',cur:null,who:null,bar:null,pct:50,loaded:false,side:[],editId:null,img:undefined,recovery:false};
+const S={teamsOk:false,teams:[],tm:[],myTeams:[],team:null,tmSet:new Map(),allP:{},allM:{},plans:[],sb:null,uid:null,me:null,ex:[],maxes:{},people:{},plates:[25,20,15,10,5,2.5,1.25],view:'list',cur:null,who:null,bar:null,pct:50,loaded:false,side:[],editId:null,img:undefined,recovery:false};
 try{const p=+localStorage.getItem('kr_pct');if(p>=30&&p<=110)S.pct=p}catch(e){}
 
 const ents=(u,x)=>(((S.maxes[u]||{})[x])||[]);
 const exById=id=>S.ex.find(e=>e.id===id);
 const isStabi=e=>!!e&&e.kind==='stabi';
 const kraftEx=()=>S.ex.filter(e=>!isStabi(e)),stabiEx=()=>S.ex.filter(isStabi);
-const nameOf=u=>{const p=S.people[u];return p?(p.first_name+' '+p.last_name).trim():'Ehemaliges Mitglied'};
+const nameOf=u=>{const p=(S.allP||S.people)[u];return p?(p.first_name+' '+p.last_name).trim():'Ehemaliges Mitglied'};
 const imgSrc=e=>!e.image_path||!/^[a-z0-9-]+\.jpg$/.test(e.image_path)?'':e.image_path.startsWith('vorlage-')?'vorlagen/'+e.image_path:S.sb.storage.from('uebungen').getPublicUrl(e.image_path).data.publicUrl;
 const thumb=e=>{const s=imgSrc(e);return s?`<img src="${esc(s)}" alt="" loading="lazy">`:`<span class="ph">${esc((e.name||'?').trim().charAt(0).toUpperCase())}</span>`};
 
@@ -603,10 +609,10 @@ function renderTeam(){renderTeamFotos();const f=F.tm,terms=fTerms($('#tq').value
 function renderUsers(){
   const tbl=(rows,cols,fn,empty)=>rows.length?`<table class="stack"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map(fn).join('')}</tbody></table>`:`<p class="note" style="margin:0">${empty}</p>`;
   const ps=Object.values(S.people),pend=ps.filter(p=>p.status==='pending').sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
-  const act=byName(ps.filter(p=>p.status==='active'));
+  const act=byName(ps.filter(p=>p.status==='active'&&(!S.teamsOk||S.tmSet.has(p.id))));
   $('#uPendN').textContent='('+pend.length+')';$('#uActN').textContent='('+act.length+')';
-  $('#uPend').innerHTML=tbl(pend,['Name','Benutzername','Telefon','E-Mail','Am'],p=>`<tr><td><b>${esc(nameOf(p.id))}</b></td><td>${esc(p.username)}</td><td class="t">${esc(p.phone||'–')}</td><td>${esc(p.email)}</td><td class="t">${fd(p.created_at)}</td><td class="a"><button class="pri" data-appr="${esc(p.id)}">Freigeben …</button> <button class="del" data-rm="${esc(p.id)}" data-rj="1">Ablehnen</button></td></tr>`,'Keine offenen Registrierungen.');
-  $('#uAct').innerHTML=tbl(act,['Name','Rolle','Benutzername','Telefon','E-Mail','Rechte'],p=>`<tr><td><b>${esc(nameOf(p.id))}</b></td><td><span class="rl${p.is_super?' su':''}">${esc(roleOf(p))}</span></td><td>${esc(p.username)}</td><td class="t">${esc(p.phone||'–')}</td><td>${esc(p.email)}</td><td>${esc(rightsTxt(p))}</td><td class="a">${p.is_super?'':`<button data-perm="${esc(p.id)}">Rechte</button> <button data-reset="${esc(p.id)}">Passwort-Link</button> ${p.id===S.uid?'':`<button class="del" data-rm="${esc(p.id)}">Entfernen</button>`}`}</td></tr>`,'Noch niemand freigeschaltet.');
+  $('#uPend').innerHTML=tbl(pend,['Name','Benutzername','Telefon','E-Mail','Am'],p=>`<tr><td><b>${esc(nameOf(p.id))}</b></td><td>${esc(p.username)}</td><td class="t">${esc(p.phone||'–')}</td><td>${esc(p.email)}</td><td class="t">${fd(p.created_at)}${S.teamsOk&&S.me.is_super?`<div class="tchips"><span class="tchip req">${p.req_team&&teamName(p.req_team)?'möchte zu: '+esc(teamName(p.req_team)):'kein Team gewählt'}</span></div>`:''}</td><td class="a"><button class="pri" data-appr="${esc(p.id)}">Freigeben …</button> <button class="del" data-rm="${esc(p.id)}" data-rj="1">Ablehnen</button></td></tr>`,'Keine offenen Registrierungen.');
+  $('#uAct').innerHTML=tbl(act,['Name','Rolle','Benutzername','Telefon','E-Mail','Rechte'],p=>`<tr><td><b>${esc(nameOf(p.id))}</b></td><td><span class="rl${p.is_super?' su':''}">${esc(roleOf(p))}</span></td><td>${esc(p.username)}</td><td class="t">${esc(p.phone||'–')}</td><td>${esc(p.email)}</td><td>${esc(rightsTxt(p))}</td><td class="a">${p.is_super?'':`<button data-perm="${esc(p.id)}">Rechte</button> <button data-reset="${esc(p.id)}">Passwort-Link</button> ${p.id===S.uid?'':`<button class="del" data-rm="${esc(p.id)}">${S.teamsOk?'Aus Team entfernen':'Entfernen'}</button>`}`}</td></tr>`,'Noch niemand freigeschaltet.');
 }
 
 // Sheet (Freigeben/Rechte, Konto, Rückfragen)
@@ -614,23 +620,52 @@ const openSheet=h=>{$('#sheet').innerHTML=h;$('#ov2').hidden=false;const f=$('#s
 const closeSheet=()=>{$('#ov2').hidden=true;$('#sheet').innerHTML=''};
 $('#ov2').addEventListener('click',e=>{if(e.target.id==='ov2'||e.target.closest('[data-close]'))closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov2').hidden)closeSheet()});
+function teamCopySheet(p){const ts=S.myTeams.filter(t=>t.id!==S.team);if(!ts.length)return;
+  openSheet(`<h3>„${esc(p.name)}“ in anderes Team kopieren</h3><p class="note">Das andere Team bekommt eine eigene Kopie. Änderungen wirken sich danach nicht mehr aufeinander aus.</p><label for="ctT">Team</label><select id="ctT">${ts.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select><p class="err"></p><div class="act"><button type="button" data-close>Abbrechen</button><button type="button" class="pri" id="ctOk">Kopieren</button></div>`);
+  $('#ctOk').onclick=async()=>{$('#ctOk').disabled=true;const t=$('#ctT').value,row={name:p.name,plan_date:p.plan_date,for_whom:p.for_whom,category:p.category,data:p.data,team_id:t};
+    const{error}=await S.sb.from('plans').insert(row);if(error){$('#ctOk').disabled=false;$('#sheet .err').textContent=error.message;return}closeSheet();toast(`Kopiert nach „${teamName(t)}“.`)}}
 function confirmSheet(title,text,btn,fn){openSheet(`<h3>${esc(title)}</h3><p>${esc(text)}</p><p class="err"></p><div class="act"><button type="button" data-close>Abbrechen</button><button type="button" class="pri" id="cOk">${esc(btn)}</button></div>`);
   $('#cOk').onclick=async()=>{$('#cOk').disabled=true;const er=await fn();if(er){$('#sheet .err').textContent=er;$('#cOk').disabled=false}else closeSheet()}}
 function permSheet(id,ap){const p=S.people[id];if(!p)return;const lab=ap?'Sportler':roleOf(p),cur=ap?Object.fromEntries(ROLE_PRESET.Sportler.map(x=>[x,true])):(p.perms||{});
-  openSheet(`<h3>${ap?'Freigeben':'Rechte'}: ${esc(nameOf(id))}</h3><form id="permF"><label for="pRole">Rolle (Bezeichnung)</label><select id="pRole">${ROLES.map(r=>`<option${r===lab?' selected':''}>${r}</option>`).join('')}</select><p class="note">Beim Wechsel der Rolle werden passende Rechte vorausgewählt – du kannst sie darunter anpassen.</p>
+  openSheet(`<h3>${ap?'Freigeben':'Rechte'}: ${esc(nameOf(id))}</h3>${S.teamsOk&&S.team?`<p class="note">${ap?'Wird freigeschaltet für':'Rechte gelten im Team'} <b>${esc(teamName(S.team))}</b>.</p>`:''}<form id="permF"><label for="pRole">Rolle (Bezeichnung)</label><select id="pRole">${ROLES.map(r=>`<option${r===lab?' selected':''}>${r}</option>`).join('')}</select><p class="note">Beim Wechsel der Rolle werden passende Rechte vorausgewählt – du kannst sie darunter anpassen.</p>
   ${PERMS.map(([q,t,h])=>`<label class="chk"><input type="checkbox" name="${q}"${cur[q]?' checked':''}${q==='users'&&!S.me.is_super?' disabled':''}><span><b>${t}</b><br><small>${h}</small></span></label>`).join('')}
   <p class="err"></p><div class="act"><button type="button" data-close>Abbrechen</button><button class="pri">${ap?'Freigeben':'Speichern'}</button></div></form>`);
   $('#pRole').onchange=e=>{const pr=ROLE_PRESET[e.target.value]||[];$('#permF').querySelectorAll('input[type=checkbox]').forEach(c=>{if(!c.disabled)c.checked=pr.includes(c.name)})};
   $('#permF').onsubmit=async ev=>{ev.preventDefault();const f=ev.target,perms={label:$('#pRole').value};PERMS.forEach(([q])=>{if(q!=='users'||S.me.is_super)perms[q]=f.elements[q].checked});
-    f.querySelector('.pri').disabled=true;const{error}=await S.sb.rpc(ap?'approve_user':'set_perms',{p_id:id,p_perms:perms});
+    f.querySelector('.pri').disabled=true;const{error}=S.teamsOk?await S.sb.rpc(ap?'approve_member':'set_member',ap?{p_id:id,p_team:S.team,p_perms:perms}:{p_team:S.team,p_id:id,p_perms:perms}):await S.sb.rpc(ap?'approve_user':'set_perms',{p_id:id,p_perms:perms});
     if(error){f.querySelector('.pri').disabled=false;f.querySelector('.err').textContent=error.message;return}closeSheet();toast(ap?'Zugang freigegeben.':'Rechte gespeichert.');await loadAll()}}
 $('#vUsers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
   if(D.appr)return permSheet(D.appr,true);if(D.perm)return permSheet(D.perm,false);
   if(D.reset){const p=S.people[D.reset];if(p)confirmSheet('Passwort-Link senden',`${nameOf(p.id)} bekommt eine E-Mail an ${p.email}, um ein neues Passwort festzulegen.`,'Ja, senden',async()=>{const{error}=await S.sb.auth.resetPasswordForEmail(p.email,{redirectTo:location.origin+location.pathname});if(error)return error.message;toast('E-Mail zum Zurücksetzen wurde verschickt.')});return}
+  if(D.rm&&S.teamsOk&&!D.rj){const p=S.people[D.rm];if(p)confirmSheet('Aus Team entfernen',`${nameOf(p.id)} wird aus „${teamName(S.team)}“ entfernt. Das Konto, die Max-Werte und das Tagebuch bleiben erhalten.`,'Ja, entfernen',async()=>{const{error}=await S.sb.rpc('remove_member',{p_team:S.team,p_id:p.id});if(error)return error.message;toast('Aus dem Team entfernt.');await loadAll()});return}
   if(D.rm){const p=S.people[D.rm];if(p)confirmSheet(D.rj?'Registrierung ablehnen':'Zugang entfernen',`${nameOf(p.id)} ${D.rj?'wird abgelehnt':'wird entfernt'}. Das Konto und alle Max-Werte werden gelöscht.`,D.rj?'Ja, ablehnen':'Ja, entfernen',async()=>{const{error}=await S.sb.rpc('remove_user',{p_id:p.id});if(error)return error.message;toast(D.rj?'Registrierung abgelehnt.':'Zugang entfernt.');await loadAll()})}});
 
 // Einstellungen
-function renderBars(){const box=$('#barsBox');if(!box||!S.me)return;$('#tileStangen').hidden=!S.me.is_super;
+// Teams verwalten (nur Super-Admin)
+function renderTeams(){const box=$('#teamsBox');if(!box||!S.me)return;
+  if(!S.me.is_super){box.innerHTML='<div class="card"><p class="note" style="margin:0">Nur Super-Admins können Teams verwalten.</p></div>';return}
+  if(!S.teamsOk){box.innerHTML='<div class="card"><p class="note" style="margin:0">Für Teams fehlt noch der Datenbank-Nachtrag <b>teams.sql</b> in Supabase (SQL Editor).</p></div>';return}
+  const cnt=id=>S.tm.filter(x=>x.team_id===id).length,tOf=u=>S.tm.filter(x=>x.user_id===u).map(x=>teamName(x.team_id)).filter(Boolean).sort((a,b)=>a.localeCompare(b,'de'));
+  const ppl=byName(Object.values(S.allP));
+  box.innerHTML=`<div class="card"><h3>Neues Team</h3><form id="tmNew" class="add" style="margin-top:8px"><input id="tmNewN" maxlength="40" placeholder="Teamname, z. B. Jugend" aria-label="Teamname" required><button class="pri">Team anlegen</button></form></div>
+  <div class="card" style="margin-top:16px"><h3>Teams <span class="cnt">(${S.teams.length})</span></h3>${S.teams.length?S.teams.map(t=>`<div class="tmrow"><div><b>${esc(t.name)}</b>${t.id===S.team?' <span class="tchip">gerade gewählt</span>':''}<br><small class="note">${cnt(t.id)} Mitglied${cnt(t.id)===1?'':'er'}</small></div><div class="a"><button type="button" data-tren="${esc(t.id)}">Umbenennen</button><button type="button" class="del" data-tdel="${esc(t.id)}">Löschen</button></div></div>`).join(''):'<p class="note">Noch keine Teams.</p>'}</div>
+  <div class="card" style="margin-top:16px"><h3>Personen und ihre Teams</h3><p class="note">Tippe auf „Teams“, um festzulegen, in welchen Teams jemand ist. Die Rechte im Team stellst du unter Zugänge ein.</p>${ppl.map(p=>{const ts=tOf(p.id);return`<div class="tmrow"><div><b>${esc(nameOf(p.id))}</b>${p.is_super?' <span class="tchip">SuperAdmin</span>':''}${p.status==='pending'?' <span class="tchip req">wartet auf Freigabe</span>':''}<div class="tchips">${ts.length?ts.map(n=>`<span class="tchip">${esc(n)}</span>`).join(''):'<span class="note" style="font-size:13px">in keinem Team</span>'}${p.status==='pending'&&p.req_team&&teamName(p.req_team)?`<span class="tchip req">möchte zu: ${esc(teamName(p.req_team))}</span>`:''}</div></div><div class="a"><button type="button" data-tset="${esc(p.id)}">Teams</button>${p.is_super||p.id===S.uid?'':`<button type="button" class="del" data-tkill="${esc(p.id)}">Konto löschen</button>`}</div></div>`}).join('')}</div>`;
+  $('#tmNew').onsubmit=async e=>{e.preventDefault();const n=$('#tmNewN').value.trim();if(!n)return;const b=e.target.querySelector('button');b.disabled=true;const{error}=await S.sb.from('teams').insert({name:n});b.disabled=false;if(error)return /duplicate|unique/i.test(error.message)?toast('Diesen Teamnamen gibt es schon.'):fail(error);toast(`Team „${n}“ angelegt.`);await LOAD.teams();afterLoad()};
+  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+    if(D.tren){const t=S.teams.find(x=>x.id===D.tren);if(!t)return;openSheet(`<h3>Team umbenennen</h3><form id="trF"><label for="trN">Name</label><input id="trN" maxlength="40" required value="${esc(t.name)}"><p class="err"></p><div class="act"><button type="button" data-close>Abbrechen</button><button class="pri">Speichern</button></div></form>`);
+      $('#trF').onsubmit=async ev=>{ev.preventDefault();const n=$('#trN').value.trim();if(!n)return;const{error}=await S.sb.from('teams').update({name:n}).eq('id',t.id);if(error){$('#sheet .err').textContent=/duplicate|unique/i.test(error.message)?'Diesen Teamnamen gibt es schon.':error.message;return}closeSheet();toast('Team umbenannt.');await LOAD.teams();afterLoad()};return}
+    if(D.tdel){const t=S.teams.find(x=>x.id===D.tdel);if(!t)return;confirmSheet('Team löschen',`„${t.name}“ wird gelöscht – mit allen Plänen und Fotos dieses Teams. Die Personen, ihre Max-Werte und Tagebücher bleiben erhalten. Das kann nicht rückgängig gemacht werden.`,'Ja, Team löschen',async()=>{const{error}=await S.sb.from('teams').delete().eq('id',t.id);if(error)return error.message;toast('Team gelöscht.');await loadAll()});return}
+    if(D.tkill){const p=S.allP[D.tkill];if(p)confirmSheet('Konto löschen',`Das Konto von ${nameOf(p.id)} wird komplett gelöscht – in allen Teams, mit allen Max-Werten und dem Tagebuch.`,'Ja, Konto löschen',async()=>{const{error}=await S.sb.rpc('remove_user',{p_id:p.id});if(error)return error.message;toast('Konto gelöscht.');await loadAll()});return}
+    if(D.tset)teamSetSheet(D.tset)}}
+function teamSetSheet(uid){const p=S.allP[uid];if(!p)return;const has=new Set(S.tm.filter(x=>x.user_id===uid).map(x=>x.team_id));
+  openSheet(`<h3>Teams: ${esc(nameOf(uid))}</h3>${p.status==='pending'?'<p class="note">Noch nicht freigeschaltet – mit einem Team-Häkchen wird der Zugang direkt freigegeben (als Sportler).</p>':'<p class="note">Neu hinzugefügte Teams starten mit Sportler-Rechten.</p>'}<form id="tsF">${S.teams.map(t=>`<label class="chk"><input type="checkbox" value="${esc(t.id)}"${has.has(t.id)||(p.status==='pending'&&p.req_team===t.id)?' checked':''}><span><b>${esc(t.name)}</b>${p.req_team===t.id&&p.status==='pending'?'<br><small>bei der Registrierung gewählt</small>':''}</span></label>`).join('')}<p class="err"></p><div class="act"><button type="button" data-close>Abbrechen</button><button class="pri">Speichern</button></div></form>`);
+  $('#tsF').onsubmit=async ev=>{ev.preventDefault();const f=ev.target,btn=f.querySelector('.pri');btn.disabled=true;const want=new Set([...f.querySelectorAll('input:checked')].map(c=>c.value));
+    const sport=Object.fromEntries([['label','Sportler'],...ROLE_PRESET.Sportler.map(x=>[x,true])]);
+    try{for(const t of want)if(!has.has(t)){const{error}=await S.sb.rpc('set_member',{p_team:t,p_id:uid,p_perms:sport});if(error)throw error}
+      for(const t of has)if(!want.has(t)){const{error}=await S.sb.rpc('remove_member',{p_team:t,p_id:uid});if(error)throw error}}
+    catch(e){btn.disabled=false;f.querySelector('.err').textContent=e.message;await loadAll();return}
+    closeSheet();toast('Teams gespeichert.');await loadAll()}}
+function renderBars(){const box=$('#barsBox');if(!box||!S.me)return;$('#tileStangen').hidden=!S.me.is_super;$('#tileTeams').hidden=!S.me.is_super;if(S.setSub==='teams')renderTeams();
   if(!S.me.is_super){box.innerHTML='<p class="note">Nur Super-Admins können Stangen und Scheiben festlegen.</p>';return}
   if(!S.barsOk){box.innerHTML='<p class="note">Zuerst den SQL-Nachtrag <b>stangen.sql</b> im Supabase-SQL-Editor ausführen.</p>';return}
   const c=barsCfg();box.innerHTML='<p class="note" style="margin-top:0">Tipp die Scheiben an, die es für die jeweilige Stange gibt. Gilt für alle und für den Rechner im Training.</p>'+BARS.filter(b=>b[0]!=='0').map(([t,n])=>`<div class="bcfg"><h4>${n}</h4>${t==='kh'?`<label class="khw">Gewicht Griff <input id="khKg" inputmode="decimal" value="${esc(nfIn(c.kh.kg))}" aria-label="Gewicht Kleinhantel-Griff in kg"> kg</label>`:''}<div class="ptg">${ALL.map(p=>`<button type="button" data-bt="${t}" data-pl="${p}" class="${c[t].plates.includes(p)?'on':''}" aria-pressed="${c[t].plates.includes(p)}"><span class="pl" style="border:0;padding:0"><i style="background:${PC[p]}"></i>${nf(p)} kg</span></button>`).join('')}</div></div>`).join('');
@@ -761,15 +796,15 @@ function applyPerms(){if(window.instCheck)window.instCheck();const n=Object.valu
   $('#addBtn').hidden=!perm('exercises');$('#editBtn').hidden=!perm('exercises');$('#maxForm').hidden=!perm('max');
   $('#meName').textContent=S.me?S.me.first_name+' '+S.me.last_name:'';$('#meRole').textContent=S.me?roleOf(S.me):'';$('#mDot').hidden=!(perm('users')&&n>0);}
 
-function render(){applyPerms();if(S.view==='list')renderList();else if(S.view==='ex')renderEx();else if(S.view==='team')renderTeam();else if(S.view==='plans')renderPlans();else if(S.view==='plan')renderPlan();else if(S.view==='edit')renderEditMeta();else if(S.view==='set'){if(S.setShown!==true){S.setShown=true;fillSettings();fillDesign()}}else if(S.view==='max')renderMax();else if(S.view==='buch')renderBuch();else if(S.view==='fotos')renderFotos();else renderUsers()}
+function render(){applyPerms();if(S.view==='list')renderList();else if(S.view==='ex')renderEx();else if(S.view==='team')renderTeam();else if(S.view==='plans')renderPlans();else if(S.view==='plan')renderPlan();else if(S.view==='edit')renderEditMeta();else if(S.view==='set'){if(S.setShown!==true){S.setShown=true;fillSettings();fillDesign()}if(S.setSub==='teams')renderTeams()}else if(S.view==='max')renderMax();else if(S.view==='buch')renderBuch();else if(S.view==='fotos')renderFotos();else renderUsers()}
 function route(){if(P.pdDirty&&S.setSub==='pushlook'&&location.hash!=='#e-pushlook'){pdAsk(location.hash);return}
   if(!$('#run').hidden)closeRun();const h=location.hash.slice(1),m=/^u-([0-9a-f-]{36})$/.exec(h),pm=/^p-([0-9a-f-]{36})$/.exec(h),em=/^pe-([0-9a-f-]{36})$/.exec(h);
-  let v=m?'ex':pm?'plan':em||h==='p-neu'||h==='ps-neu'?'edit':h==='plaene'||h==='stabi-plaene'?'plans':h==='stabi'?'list':h==='einstellungen'||/^e-(konto|push|design|training|app|stangen|pushlook)$/.test(h)?'set':h==='max'?'max':h==='buch'?'buch':h==='fotos'?'fotos':h==='team'?'team':h==='zugaenge'&&perm('users')?'users':'list';
+  let v=m?'ex':pm?'plan':em||h==='p-neu'||h==='ps-neu'?'edit':h==='plaene'||h==='stabi-plaene'?'plans':h==='stabi'?'list':h==='einstellungen'||/^e-(konto|push|design|training|app|stangen|pushlook|teams)$/.test(h)?'set':h==='max'?'max':h==='buch'?'buch':h==='fotos'?'fotos':h==='team'?'team':h==='zugaenge'&&perm('users')?'users':'list';
   if(pm&&pm[1]!==S.planId){S.planId=pm[1];S.pwho=null}
   if(v==='plans')S.planKind=h==='stabi-plaene'?'stabi':'kraft';if(v==='edit'&&(S.view!=='edit'||S.editKey!==h)){S.editKey=h;S.editReq=em?em[1]:null;S.newKind=h==='ps-neu'?'stabi':'kraft';startEdit(S.editReq)}
   if(m&&m[1]!==S.cur){S.cur=m[1];S.who=null;S.barT=null}
   if(v==='list')S.listKind=h==='stabi'?'stabi':'kraft';const sub=v==='set'&&h.startsWith('e-')?h.slice(2):'';if(v!==S.view||sub!==S.setSub){window.scrollTo(0,0);S.setShown=false}S.setSub=sub;S.view=v;
-  if(v==='set'){$('#setTiles').hidden=!!sub;$('#setBack').hidden=!sub;$('#setBack').href=sub==='pushlook'?'#e-push':'#einstellungen';$('#setBack').textContent=sub==='pushlook'?'← Push-Benachrichtigungen':'← Einstellungen';document.querySelectorAll('#vSet .setc').forEach(c=>c.hidden=c.dataset.sec!==sub);$('#setTitle').textContent=sub?({konto:'Konto',push:'Push-Benachrichtigungen',design:'Design',training:'Training',app:'App',stangen:'Stangen & Scheiben',pushlook:'Aussehen der Nachricht'})[sub]:'Einstellungen'}
+  if(v==='set'){$('#setTiles').hidden=!!sub;$('#setBack').hidden=!sub;$('#setBack').href=sub==='pushlook'?'#e-push':'#einstellungen';$('#setBack').textContent=sub==='pushlook'?'← Push-Benachrichtigungen':'← Einstellungen';document.querySelectorAll('#vSet .setc').forEach(c=>c.hidden=c.dataset.sec!==sub);$('#setTitle').textContent=sub?({konto:'Konto',push:'Push-Benachrichtigungen',design:'Design',training:'Training',app:'App',stangen:'Stangen & Scheiben',teams:'Teams',pushlook:'Aussehen der Nachricht'})[sub]:'Einstellungen'}
   $('#vList').hidden=v!=='list';$('#vEx').hidden=v!=='ex';$('#vTeam').hidden=v!=='team';$('#vUsers').hidden=v!=='users';$('#vPlans').hidden=v!=='plans';$('#vPlan').hidden=v!=='plan';$('#vEdit').hidden=v!=='edit';$('#vSet').hidden=v!=='set';$('#vMax').hidden=v!=='max';$('#vBuch').hidden=v!=='buch';$('#tBuch').classList.toggle('on',v==='buch');$('#vFotos').hidden=v!=='fotos';$('#tFotos').classList.toggle('on',v==='fotos');$('#tMax').classList.toggle('on',v==='max');$('#tSet').classList.toggle('on',v==='set');menuOpen(false);
   {const sp=(v==='plans'&&S.planKind==='stabi')||(v==='plan'&&isStabiPlan(planById(S.planId)))||(v==='edit'&&S.edit&&S.edit.data.kind==='stabi');
    $('#tPlans').classList.toggle('on',(v==='plans'||v==='plan'||v==='edit')&&!sp);if(sp)$('#tStabi').classList.add('on');
@@ -785,12 +820,14 @@ const LOAD={
   exercises:async()=>{const r=await fetchAll(()=>S.sb.from('exercises').select('*').order('id'));if(r.error)throw r.error;S.ex=r.data.sort((a,b)=>a.name.localeCompare(b.name,'de'));S.exPlOk=!r.data.length||'plates' in r.data[0]},
   maxes:async()=>{const r=await fetchAll(()=>S.sb.from('maxes').select('id,user_id,exercise_id,kg,created_at').order('created_at',{ascending:false}).order('id'));if(r.error)throw r.error;
     const m={};for(const x of r.data){((m[x.user_id]=m[x.user_id]||{})[x.exercise_id]=m[x.user_id][x.exercise_id]||[]).push({id:x.id,kg:+x.kg,ts:x.created_at})}
-    for(const u in m)for(const k in m[u])m[u][k].sort((a,b)=>new Date(b.ts)-new Date(a.ts));S.maxes=m},
-  profiles:async()=>{const r=await fetchAll(()=>S.sb.from('profiles').select('*').order('id'));if(r.error)throw r.error;S.people={};for(const p of r.data)S.people[p.id]=p;if(S.people[S.uid])S.me=S.people[S.uid]},
+    for(const u in m)for(const k in m[u])m[u][k].sort((a,b)=>new Date(b.ts)-new Date(a.ts));S.allM=m;scope()},
+  profiles:async()=>{const r=await fetchAll(()=>S.sb.from('profiles').select('*').order('id'));if(r.error)throw r.error;const a={};for(const p of r.data)a[p.id]=p;S.allP=a;scope()},
+  teams:async()=>{const a=await S.sb.from('teams').select('id,name,created_at').order('name');if(a.error){S.teamsOk=false;S.teams=[];S.tm=[];scope();return}
+    const b=await fetchAll(()=>S.sb.from('team_members').select('team_id,user_id,perms').order('team_id').order('user_id'));S.teamsOk=!b.error;S.teams=(a.data||[]).sort((x,y)=>x.name.localeCompare(y.name,'de'));S.tm=b.data||[];scope()},
   settings:async()=>{const st=await S.sb.from('settings').select('*').eq('id',1).maybeSingle();if(st.error)throw st.error;
     if(st.data&&Array.isArray(st.data.plates))S.plates=st.data.plates.map(Number);S.barsOk=!!(st.data&&'bars' in st.data);S.bars=st.data&&st.data.bars||null;if(S.me)try{renderBars()}catch(e){}},
-  plans:async()=>{const r=await fetchAll(()=>S.sb.from('plans').select('*').order('plan_date',{ascending:false}).order('id'));S.plansOk=!r.error;S.plans=r.error?[]:r.data},
-  photos:async()=>{const r=await fetchAll(()=>S.sb.from('photos').select('*').order('taken_on',{ascending:false}).order('created_at',{ascending:false}).order('id'));S.photosOk=!r.error;S.photos=r.error?[]:r.data},
+  plans:async()=>{const t=S.team;S._pt=t;if(S.teamsOk&&!t){S.plansOk=true;S.plans=[];return}const r=await fetchAll(()=>{let q=S.sb.from('plans').select('*');if(S.teamsOk)q=q.eq('team_id',t);return q.order('plan_date',{ascending:false}).order('id')});if(t!==S.team)return;S.plansOk=!r.error;S.plans=r.error?[]:r.data},
+  photos:async()=>{const t=S.team;S._ft=t;if(S.teamsOk&&!t){S.photosOk=true;S.photos=[];return}const r=await fetchAll(()=>{let q=S.sb.from('photos').select('*');if(S.teamsOk)q=q.eq('team_id',t);return q.order('taken_on',{ascending:false}).order('created_at',{ascending:false}).order('id')});if(t!==S.team)return;S.photosOk=!r.error;S.photos=r.error?[]:r.data},
   wsets:async()=>{const since=new Date(Date.now()-WS_DAYS*864e5).toISOString();const r=await fetchAll(()=>S.sb.from('workout_sets').select('*').eq('user_id',S.uid).gte('done_at',since).order('done_at',{ascending:false}).order('id'));
     S.wsOk=!r.error;S.buchO={};if(r.error)return;const keep=S.wsets.filter(w=>(R&&R.sid&&w.session_id===R.sid)||(w.done_at&&w.done_at<since));S.wsets=wsMerge(r.data,keep);S.wsMore=S.wsMore!==false}};
 function wsMerge(a,b){const seen=new Set(),out=[];for(const w of[...a,...b]){const k=w.id||(w.session_id+'|'+w.item_idx+'|'+w.set_no);if(seen.has(k))continue;seen.add(k);out.push(w)}return out.sort((x,y)=>String(y.done_at||'').localeCompare(String(x.done_at||'')))}
@@ -799,11 +836,31 @@ async function loadPlanSets(p){if(!S.wsOk||!p)return;try{const ids=[...new Set([
   const qs=[S.sb.from('workout_sets').select('*').eq('user_id',S.uid).eq('plan_id',p.id).order('done_at',{ascending:false}).limit(400)];
   if(ids.length)qs.push(S.sb.from('workout_sets').select('*').eq('user_id',S.uid).in('exercise_id',ids).order('done_at',{ascending:false}).limit(600));
   const rs=await Promise.all(qs);for(const r of rs)if(!r.error)S.wsets=wsMerge(S.wsets,r.data||[])}catch(e){console.warn(e)}}
+// ---------- Teams: was ich im gewählten Team sehe ----------
+function scope(){const me=S.allP[S.uid];if(me)S.me=me;
+  if(!S.teamsOk){S.people=S.allP;S.maxes=S.allM;S.myTeams=[];S.team=null;S.tmSet=new Map();teamUi();return}
+  const sup=!!(me&&me.is_super),mine=new Set(S.tm.filter(x=>x.user_id===S.uid).map(x=>x.team_id));
+  S.myTeams=S.teams.filter(t=>sup||mine.has(t.id));
+  let t=S.team;if(!S.myTeams.some(x=>x.id===t)){let ls=null;try{ls=localStorage.getItem('kr_team')}catch(e){}t=(S.myTeams.find(x=>x.id===ls)||S.myTeams.find(x=>mine.has(x.id))||S.myTeams[0]||{}).id||null}
+  S.team=t;const mem=new Map(S.tm.filter(x=>x.team_id===t).map(x=>[x.user_id,x.perms||{}]));S.tmSet=mem;const tids=new Set(S.teams.map(x=>x.id));
+  const ppl={};for(const id in S.allP){const p=S.allP[id];
+    if(p.status==='pending'){if((t&&p.req_team===t)||(sup&&!tids.has(p.req_team)))ppl[id]=p;continue}
+    if(mem.has(id))ppl[id]={...p,perms:mem.get(id)};else if(id===S.uid)ppl[id]={...p,perms:{}}}
+  S.people=ppl;if(ppl[S.uid])S.me=ppl[S.uid];
+  const mx={};for(const u in S.allM)if(mem.has(u)||u===S.uid)mx[u]=S.allM[u];S.maxes=mx;teamUi()}
+const teamName=id=>(S.teams.find(t=>t.id===id)||{}).name||'';
+function teamUi(){const sw=$('#teamSw');if(!sw)return;const many=S.teamsOk&&S.myTeams.length>1;sw.hidden=!many;$('#teamSwN').textContent=teamName(S.team);
+  const box=$('#mTeams');box.hidden=!many;box.innerHTML=many?'<small>Team</small>'+S.myTeams.map(t=>`<button type="button" data-team="${esc(t.id)}"${t.id===S.team?' class="on"':''}><span>${esc(t.name)}</span>${t.id===S.team?'<span>✓</span>':''}</button>`).join(''):'';
+  const un=$('#uTeamN');if(un)un.textContent=S.teamsOk&&S.team?' · '+teamName(S.team):''}
+async function setTeam(id){if(!id||id===S.team)return menuOpen(false);S.team=id;try{localStorage.setItem('kr_team',id)}catch(e){}S.buchO={};S.teamSel=new Set();menuOpen(false);scope();
+  if(S.view==='plan'||S.view==='edit')location.hash='plaene';render();toast('Team: '+teamName(id));await Promise.all([LOAD.plans(),LOAD.photos()]);afterLoad()}
+$('#teamSw').onclick=e=>{e.stopPropagation();menuOpen(true)};
+$('#mTeams').addEventListener('click',e=>{const b=e.target.closest('[data-team]');if(b)setTeam(b.dataset.team)});
 async function loadAll(){
-  await Promise.all([LOAD.exercises(),LOAD.maxes(),LOAD.profiles()]);await LOAD.settings();
+  await Promise.all([LOAD.exercises(),LOAD.maxes(),LOAD.profiles(),LOAD.teams()]);await LOAD.settings();
   await Promise.all([LOAD.plans(),LOAD.photos(),LOAD.wsets()]);
   afterLoad()}
-function afterLoad(){const first=!S.loaded;S.loaded=true;
+function afterLoad(){const first=!S.loaded;S.loaded=true;scope();if(S.teamsOk&&(S._pt!==S.team||S._ft!==S.team)){reloadT('plans');reloadT('photos')}
   if(S.view==='edit'&&S.edit){if(first)startEdit(S.editReq);else if(S.edit._exn!==S.ex.length){renderItems();renderCItems()}}
   render()}
 let rt;const reload=()=>{clearTimeout(rt);rt=setTimeout(()=>loadAll().catch(console.error),300)};
@@ -967,7 +1024,7 @@ function renderPlan(){const p=planById(S.planId),v=$('#planView');{const sb=isSt
   const imgs=items.map((it,i)=>{const e=it.ex&&exById(it.ex),s=e?imgSrc(e):'';return s?`<figure><figcaption>Übung ${esc(nr[i])}: ${esc(e.name)}</figcaption><img src="${esc(s)}" alt="" loading="lazy"></figure>`:''}).join('');
   const c=d.circuit||{};
   v.innerHTML=`<div class="ph-h"><h2>${esc(p.name)}</h2><span>${fdate(p.plan_date)}</span><span>von ${esc(nameOf(p.created_by))}</span>${p.for_whom?`<span>für ${esc(p.for_whom)}</span>`:''}${p.category?`<span class="tagc">${esc(CAT[p.category])}</span>`:stb?'<span class="tagc">Stabi</span>':''}</div>
-  <div class="pa">${items.length||(stb&&c.on&&(c.items||[]).length)?'<button class="pri" id="plStart">▶ Training starten</button>':''}${canEditPlan(p)?`<a class="btn" href="#pe-${esc(p.id)}" style="display:inline-grid;place-items:center;text-decoration:none">Bearbeiten</a>`:''}<button id="plPdf">PDF / Drucken</button>${S.wsOk&&items.length&&!stb?'<button id="plNach">Gewichte nachtragen</button>':''}<button id="plCopy">Kopieren</button>${canEditPlan(p)?'<button class="del" id="plDel">Löschen</button>':''}</div>
+  <div class="pa">${items.length||(stb&&c.on&&(c.items||[]).length)?'<button class="pri" id="plStart">▶ Training starten</button>':''}${canEditPlan(p)?`<a class="btn" href="#pe-${esc(p.id)}" style="display:inline-grid;place-items:center;text-decoration:none">Bearbeiten</a>`:''}<button id="plPdf">PDF / Drucken</button>${S.wsOk&&items.length&&!stb?'<button id="plNach">Gewichte nachtragen</button>':''}<button id="plCopy">Kopieren</button>${S.teamsOk&&S.myTeams.length>1?'<button id="plTeam">In anderes Team kopieren</button>':''}${canEditPlan(p)?'<button class="del" id="plDel">Löschen</button>':''}</div>
   <label for="plWho"${stb?' hidden':''}>Gewichte anzeigen für</label><select id="plWho" style="max-width:360px"${stb?' hidden':''}>${ids.map(x=>`<option value="${esc(x)}"${x===u?' selected':''}>${esc(x===S.uid?'Mich ('+nameOf(x)+')':nameOf(x))}</option>`).join('')}</select>
   ${lines(d.warmup).length?`<div class="box"><h3 style="background:${col}">WarmUp</h3><ul>${lines(d.warmup).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
   <div class="box"><h3 style="background:${col}">Hauptteil</h3><div class="scroll"><table class="stack"><thead><tr><th></th><th>Übung</th><th class="n">Sätze</th><th class="n">Wdh.</th><th class="n">Pause</th>${stb?'':'<th class="n">% Max</th><th class="n">Gewicht</th>'}${u===S.uid&&S.wsOk&&!stb?'<th class="n">Letztes Mal</th>':''}<th>Bemerkung</th></tr></thead><tbody>
@@ -981,7 +1038,7 @@ function renderPlan(){const p=planById(S.planId),v=$('#planView');{const sb=isSt
       wb=[...v.querySelectorAll('.box > h3')].find(h=>h.textContent.trim()==='WarmUp'),anchor=wb?wb.parentElement:v.querySelector('#plWho');anchor.after(box);if(im)box.after(im)}}
   $('#plWho').onchange=e=>{S.pwho=e.target.value;renderPlan()};wirePlanFotos(p);
   if($('#plStart'))$('#plStart').onclick=()=>startSheet(p);
-  $('#plCopy').onclick=()=>{S.copyFrom=p;location.hash='p-neu'};$('#plPdf').onclick=()=>pdfSheet(p);if($('#plNach'))$('#plNach').onclick=()=>nachtragen(p);
+  $('#plCopy').onclick=()=>{S.copyFrom=p;location.hash='p-neu'};if($('#plTeam'))$('#plTeam').onclick=()=>teamCopySheet(p);$('#plPdf').onclick=()=>pdfSheet(p);if($('#plNach'))$('#plNach').onclick=()=>nachtragen(p);
   if($('#plDel'))$('#plDel').onclick=()=>confirmSheet('Plan löschen',`„${p.name}“ wird endgültig gelöscht.`,'Ja, löschen',async()=>{const{error}=await S.sb.from('plans').delete().eq('id',p.id);if(error)return error.message;toast('Plan gelöscht.');location.hash='plaene';await loadAll()});
 }
 const fmtS=s=>s>=60?(s%60?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} min`:`${s/60} min`):`${s} s`;
@@ -1060,6 +1117,7 @@ $('#edForm').addEventListener('submit',async ev=>{ev.preventDefault();const E=S.
     data:{...(stk?{kind:'stabi'}:{}),color:d.color,warmup:$('#edWarm').value.trim(),items,circuit,cooldown:$('#edCool').value.trim()}};
   if(!row.name)return $('#edErr').textContent='Bitte gib dem Plan einen Namen (oder tipp einen Vorschlag an).';
   $('#edSave').disabled=true;
+  if(!E.id&&S.teamsOk){if(!S.team){$('#edSave').disabled=false;return $('#edErr').textContent='Du bist noch in keinem Team. Bitte einen Admin, dich einem Team zuzuordnen.'}row.team_id=S.team}
   const r=E.id?await S.sb.from('plans').update(row).eq('id',E.id).select('id').single():await S.sb.from('plans').insert(row).select('id').single();
   $('#edSave').disabled=false;if(r.error)return $('#edErr').textContent=r.error.message;
   S.edit=null;toast('Plan gespeichert.');await loadAll();location.hash='p-'+r.data.id});
@@ -1357,7 +1415,7 @@ function uploadSheet(files,planId){files=files.filter(f=>/^image\//.test(f.type)
       try{const big=await shrinkTo(f,2048,.86),sm=await shrinkTo(f,480,.75),id=crypto.randomUUID(),path=id+'.jpg',th=id+'-t.jpg',st=S.sb.storage.from('fotos');
         let r=await st.upload(path,big.b,{contentType:'image/jpeg',cacheControl:'31536000'});if(r.error)throw r.error;
         r=await st.upload(th,sm.b,{contentType:'image/jpeg',cacheControl:'31536000'});if(r.error){st.remove([path]).catch(()=>{});throw r.error}
-        const ins=await S.sb.from('photos').insert({path,thumb:th,plan_id:plan,caption:cap,taken_on:day,width:big.w,height:big.h,created_by:S.uid});if(ins.error){st.remove([path,th]).catch(()=>{});throw ins.error}
+        const ins=await S.sb.from('photos').insert({path,thumb:th,plan_id:plan,caption:cap,taken_on:day,width:big.w,height:big.h,created_by:S.uid,...(S.teamsOk?{team_id:S.team}:{})});if(ins.error){st.remove([path,th]).catch(()=>{});throw ins.error}
         ok++}catch(x){console.error(x);$('#upE').textContent=`Foto ${i+1} hat nicht geklappt: ${x.message||x}`}}
     urls.forEach(u=>URL.revokeObjectURL(u));await loadAll();if(ok){closeSheet();toast(`${ok} Foto${ok===1?'':'s'} hochgeladen.`)}else go.disabled=false}}
 
@@ -1654,10 +1712,12 @@ function nachtragen(p){const items=p.data.items||[],nr=numbering(items),sid=cryp
 
 // ---------- Anmeldung ----------
 const aErr=t=>{$('#aErr').textContent=t||''};
-function showAuth(which){$('#app').hidden=true;$('#auth').hidden=false;aErr('');
+function showAuth(which){$('#app').hidden=true;$('#auth').hidden=false;aErr('');if(which==='reg')loadRegTeams();
   for(const[id,k]of[['#fLogin','login'],['#fReg','reg'],['#fForgot','forgot'],['#fNewPw','newpw'],['#pend','pend']])$(id).hidden=k!==which;
   $('#aHint').textContent={login:'Melde dich an, um Übungen und Max-Kraft zu sehen.',reg:'Neu hier? Nach der Registrierung schaltet dich ein Admin frei.',forgot:'Du bekommst eine E-Mail mit einem Link.',newpw:'Lege ein neues Passwort fest.',pend:''}[which]}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showAuth(b.dataset.go));
+async function loadRegTeams(){const box=$('#rTeamBox'),sel=$('#rTeam');try{const{data,error}=await S.sb.rpc('public_teams');if(error||!data||!data.length){box.hidden=true;sel.innerHTML='';sel.required=false;return}
+  const old=sel.value;sel.innerHTML='<option value="">Bitte wählen …</option>'+data.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');if(data.some(t=>t.id===old))sel.value=old;else if(data.length===1)sel.value=data[0].id;sel.required=true;box.hidden=false}catch(e){box.hidden=true;sel.required=false}}
 const busy=(f,on)=>f.querySelectorAll('button').forEach(b=>b.disabled=on);
 const deErr=m=>/Invalid login/i.test(m)?'E-Mail oder Passwort stimmt nicht.':/already registered|already been registered/i.test(m)?'Diese E-Mail ist schon registriert.':/Email not confirmed/i.test(m)?'Bitte bestätige zuerst deine E-Mail.':/rate limit/i.test(m)?'Zu viele Versuche. Bitte später nochmal.':/Password/i.test(m)?'Das Passwort ist zu kurz oder zu einfach.':m;
 $('#fLogin').addEventListener('submit',async e=>{e.preventDefault();busy(e.target,true);aErr('');
@@ -1666,7 +1726,7 @@ $('#fLogin').addEventListener('submit',async e=>{e.preventDefault();busy(e.targe
   const{error}=await S.sb.auth.signInWithPassword({email,password:$('#lPw').value});busy(e.target,false);if(error)aErr(deErr(error.message))});
 $('#fReg').addEventListener('submit',async e=>{e.preventDefault();aErr('');
   busy(e.target,true);
-  const{data,error}=await S.sb.auth.signUp({email:$('#rEmail').value.trim(),password:$('#rPw').value,options:{data:{first_name:$('#rFirst').value.trim(),last_name:$('#rLast').value.trim()},emailRedirectTo:location.origin+location.pathname}});
+  const{data,error}=await S.sb.auth.signUp({email:$('#rEmail').value.trim(),password:$('#rPw').value,options:{data:{first_name:$('#rFirst').value.trim(),last_name:$('#rLast').value.trim(),...($('#rTeam').value?{team:$('#rTeam').value}:{})},emailRedirectTo:location.origin+location.pathname}});
   busy(e.target,false);if(error)return aErr(deErr(error.message));if(!data.session){showAuth('login');aErr('');$('#aHint').textContent='Fast geschafft: Bitte bestätige den Link in deiner E-Mail und melde dich dann an.'}});
 $('#fForgot').addEventListener('submit',async e=>{e.preventDefault();busy(e.target,true);
   const{error}=await S.sb.auth.resetPasswordForEmail($('#fEmail').value.trim(),{redirectTo:location.origin+location.pathname});busy(e.target,false);
@@ -1688,7 +1748,7 @@ async function enter(){const{data:{session}}=await S.sb.auth.getSession();if(!se
   route();
   pushState().catch(()=>{});
   try{await loadAll()}catch(e){console.error(e);$('#status').textContent='Daten konnten nicht geladen werden. Ist das Supabase-Projekt pausiert?'}
-  if(!chan){chan=S.sb.channel('kraftraum');for(const t of['exercises','maxes','settings','profiles','plans','photos'])chan.on('postgres_changes',{event:'*',schema:'public',table:t},()=>reloadT(t));chan.subscribe()}
+  if(!chan){chan=S.sb.channel('kraftraum');for(const t of['exercises','maxes','settings','profiles','plans','photos','teams','team_members'])chan.on('postgres_changes',{event:'*',schema:'public',table:t},()=>reloadT(t==='team_members'?'teams':t));chan.subscribe()}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.uid&&S.loaded)reload()});
 
