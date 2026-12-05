@@ -546,7 +546,7 @@ function plPlan(per,prev,av,pl){let best=null;prev=(prev||[]).filter(p=>pl.inclu
   for(let k=prev.length;k>=0;k--){const keep=prev.slice(0,k),ks=keep.reduce((a,p)=>a+Math.round(p*100),0);if(ks>per)continue;const a2={...av};if(keep.some(p=>--a2[p]<0))continue;
     const f=plFill(per-ks,a2,pl),rm=prev.slice(k),n=k+f.l.length,c={keep,add:f.l,rm,miss:per-ks-f.s,mv:rm.length+f.l.length,n};
     c.cost=rm.reduce((a,p)=>a+w(p),0)+f.l.reduce((a,p)=>a+w(p),0)+2*Math.max(0,n-opt);
-    if(!best||c.miss<best.miss||(c.miss===best.miss&&(c.cost<best.cost||(c.cost===best.cost&&(c.n<best.n||(c.n===best.n&&c.mv<best.mv))))))best=c}
+    if(!best||c.miss<best.miss||(c.miss===best.miss&&(c.cost<best.cost||(c.cost===best.cost&&(c.mv<best.mv||(c.mv===best.mv&&c.n<best.n))))))best=c}
   return best}
 const calcMemo=new Map();
 function calc(target,bar,plates,sides=2,prev=null,inv=null){
